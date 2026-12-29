@@ -1,5 +1,7 @@
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.FileProviders;
 using RestaurantApi.Data;
+using RestaurantApi.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -8,6 +10,13 @@ builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseSqlServer(
         builder.Configuration.GetConnectionString("NhaHangDb")
     ));
+builder.Services.AddHttpClient("GeminiClient", client =>
+{
+    client.Timeout = TimeSpan.FromSeconds(30);
+});
+builder.Services.AddScoped<GeminiService>();
+builder.Services.AddScoped<ChatbotToolExecutor>();
+builder.Services.AddScoped<RagService>();
 builder.Services.AddCors(opt =>
     opt.AddPolicy("ChoPhepAngular", p =>
         p.AllowAnyOrigin().AllowAnyHeader().AllowAnyMethod()));
@@ -15,12 +24,63 @@ builder.Services.AddCors(opt =>
 var app = builder.Build();
 app.UseCors("ChoPhepAngular");
 
-app.MapGet("/", () => Results.Json(new {
+app.MapGet("/api/health", () => Results.Json(new
+{
     thongBao = "Backend Nhà Hàng Phương Nam API đang hoạt động bình thường!",
     trangThai = "Online",
-    cong = 5000,
     thoiGian = DateTime.Now
 }));
 
 app.MapControllers();
-app.Run("http://localhost:5000");
+
+// Ưu tiên phục vụ Angular từ wwwroot (khi deploy lên MonsterASP.NET / IIS / Cloud),
+// nếu chưa có wwwroot thì lấy từ ../frontend-angular/dist/nha-hang-angular/browser (khi chạy local).
+var wwwrootPath = Path.Combine(app.Environment.ContentRootPath, "wwwroot");
+var localAngularDistPath = Path.GetFullPath(
+    Path.Combine(app.Environment.ContentRootPath, "..", "frontend-angular", "dist", "nha-hang-angular", "browser"));
+
+var spaPath = Directory.Exists(wwwrootPath) && File.Exists(Path.Combine(wwwrootPath, "index.html"))
+    ? wwwrootPath
+    : (Directory.Exists(localAngularDistPath) ? localAngularDistPath : null);
+
+if (!string.IsNullOrEmpty(spaPath))
+{
+    var fileProvider = new PhysicalFileProvider(spaPath);
+    app.UseDefaultFiles(new DefaultFilesOptions { FileProvider = fileProvider });
+    app.UseStaticFiles(new StaticFileOptions { FileProvider = fileProvider });
+
+    app.MapFallback(async context =>
+    {
+        if (context.Request.Path.StartsWithSegments("/api"))
+        {
+            context.Response.StatusCode = StatusCodes.Status404NotFound;
+            return;
+        }
+        context.Response.ContentType = "text/html; charset=utf-8";
+        await context.Response.SendFileAsync(Path.Combine(spaPath, "index.html"));
+    });
+}
+else
+{
+    app.MapGet("/", () => Results.Json(new
+    {
+        thongBao = "Backend Nhà Hàng Phương Nam API đang hoạt động bình thường!",
+        trangThai = "Online",
+        thoiGian = DateTime.Now
+    }));
+}
+
+// Khi chạy trên IIS / MonsterASP.NET / Cloud hosting, để hệ thống tự gán cổng qua ASPNETCORE_URLS / IIS In-Process.
+// Khi chạy local trực tiếp bằng dotnet run, giữ nguyên cổng 5000.
+var isCloudOrIis = !string.IsNullOrEmpty(Environment.GetEnvironmentVariable("ASPNETCORE_PORT")) ||
+                   !string.IsNullOrEmpty(Environment.GetEnvironmentVariable("ASPNETCORE_URLS")) ||
+                   !string.IsNullOrEmpty(Environment.GetEnvironmentVariable("WEBSITE_SITE_NAME"));
+
+if (isCloudOrIis)
+{
+    app.Run();
+}
+else
+{
+    app.Run("http://localhost:5000");
+}

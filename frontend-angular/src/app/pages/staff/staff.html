@@ -2,28 +2,46 @@
   <!-- SIDEBAR -->
   <aside class="sidebar">
     <div class="sidebar-logo">
-      <span class="logo-icon">🍽️</span>
-      <span class="logo-text">Phương Nam<br><small>Nghiệp vụ</small></span>
+      <span class="logo-icon" aria-hidden="true">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2v0a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/></svg>
+      </span>
+      <span class="logo-text">Phương Nam<br><small>Nghiệp vụ Staff</small></span>
     </div>
 
-    <nav class="sidebar-nav">
-      <button (click)="tab='datban'" [class.active]="tab==='datban'" class="nav-item">
-        <span class="nav-icon">📅</span> Đặt bàn
+    <nav class="sidebar-nav" aria-label="Menu nhân viên">
+      <button type="button" (click)="tab='datban'" [class.active]="tab==='datban'" class="nav-item">
+        <svg class="nav-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        <span>Quản lý Đặt bàn</span>
       </button>
-      <button (click)="tab='banan';taiBanAn()" [class.active]="tab==='banan'" class="nav-item">
-        <span class="nav-icon">🪑</span> Sơ đồ bàn
+      <button type="button" (click)="tab='banan';taiBanAn()" [class.active]="tab==='banan'" class="nav-item">
+        <svg class="nav-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 9V6a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v3"/><path d="M3 11v5a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-5a2 2 0 0 0-4 0v2H7v-2a2 2 0 0 0-4 0Z"/></svg>
+        <span>Sơ đồ bàn ăn</span>
       </button>
     </nav>
 
     <div class="sidebar-footer">
       <div class="admin-info">
-        <span class="admin-avatar">{{ tenNhanVien.charAt(0) }}</span>
-        <div>
+        <span class="admin-avatar">{{ tenNhanVien.charAt(0).toUpperCase() }}</span>
+        <div class="admin-meta">
           <div class="admin-name">{{ tenNhanVien }}</div>
           <div class="admin-role">Nhân viên</div>
         </div>
       </div>
-      <button (click)="dangXuat()" class="btn-logout">Đăng xuất</button>
+
+      <button
+        type="button"
+        (click)="theme.toggleTheme()"
+        class="btn-toggle-dark"
+        [attr.aria-label]="theme.isDark ? 'Chuyển sang chế độ sáng' : 'Chuyển sang chế độ tối'">
+        <svg *ngIf="theme.isDark" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+        <svg *ngIf="!theme.isDark" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        <span>{{ theme.isDark ? 'Chế độ sáng' : 'Chế độ tối' }}</span>
+      </button>
+
+      <button type="button" (click)="dangXuat()" class="btn-logout">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+        <span>Đăng xuất</span>
+      </button>
     </div>
   </aside>
 
@@ -33,19 +51,26 @@
     <!-- TAB ĐẶT BÀN -->
     <div *ngIf="tab==='datban'">
       <div class="page-header">
-        <h1 class="page-title">📅 Quản lý Đặt bàn</h1>
+        <div>
+          <h1 class="page-title">Quản lý Đặt bàn</h1>
+          <span class="page-sub">Tiếp nhận lịch hẹn, xác nhận tiền cọc và xem chi tiết món đặt trước</span>
+        </div>
       </div>
 
       <div class="filter-bar">
-        <input type="date" [(ngModel)]="ngayLocDon" (change)="locDonTheoNgay()" class="inp" placeholder="Lọc theo ngày đến">
-        <input type="text" [(ngModel)]="tuKhoa" class="inp" placeholder="🔍 Tìm mã đặt bàn, tên khách, bàn, SĐT...">
-        <button (click)="ngayLocDon='';tuKhoa='';taiDonDatBan()" class="btn-ghost">✕ Xoá lọc</button>
-        <button (click)="xuatExcel()" class="btn-xuat-excel" style="margin-left:auto;" title="Xuất file Excel danh sách đặt bàn">
-          📊 Xuất Excel ({{ dsDonLoc.length }})
+        <input type="date" [(ngModel)]="ngayLocDon" (change)="locDonTheoNgay()" class="inp" title="Lọc theo ngày đến" aria-label="Lọc theo ngày đến">
+        <input type="text" [(ngModel)]="tuKhoa" class="inp inp-search" placeholder="Tìm mã đặt bàn, tên khách, bàn, SĐT...">
+        <button type="button" (click)="ngayLocDon='';tuKhoa='';taiDonDatBan()" class="btn-ghost">Xóa lọc</button>
+        <button type="button" (click)="xuatExcel()" class="btn-xuat-excel" title="Xuất file Excel danh sách đặt bàn">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          <span>Xuất Excel ({{ dsDonLoc.length }})</span>
         </button>
       </div>
 
-      <div *ngIf="dangTai" class="loading-box">⏳ Đang tải...</div>
+      <!-- Skeleton Loading -->
+      <div *ngIf="dangTai" class="table-wrap skeleton-table">
+        <div class="skeleton sk-row" *ngFor="let i of [1,2,3,4,5]"></div>
+      </div>
 
       <div class="table-wrap" *ngIf="!dangTai">
         <table class="table">
@@ -55,39 +80,55 @@
               <th>Khách hàng</th>
               <th>Bàn</th>
               <th>Thời gian đến</th>
-              <th>Khách</th>
-              <th>Cọc</th>
+              <th class="text-center">Khách</th>
+              <th>Tiền cọc</th>
               <th>Trạng thái</th>
               <th>Thao tác</th>
             </tr>
           </thead>
           <tbody>
             <tr *ngFor="let don of dsDonLoc">
-              <td><strong>{{ don.maDatBan }}</strong></td>
-              <td>{{ don.hoTenKhach }}<br><small>{{ don.sdtKhach }}</small></td>
-              <td>{{ don.tenBan }}<br><small class="tag">{{ don.loaiBan }}</small></td>
-              <td>{{ don.ngayDen }}</td>
-              <td>{{ don.soNguoi }} người</td>
+              <td><code class="ma-dat-ban">{{ don.maDatBan }}</code></td>
               <td>
-                <span style="font-weight:700;">{{ formatGia(don.tienCoc) }}</span><br>
-                <span [class]="'badge-tt ' + (don.trangThaiCoc==='DaThanhToan' ? 'da-thanh-toan' : don.trangThaiCoc==='KhongCanCoc' ? 'khong-can-coc' : 'chua-coc')" style="font-size:10px; padding:2px 7px; margin-top:3px;">
-                  <span class="tt-dot"></span>
-                  {{ don.trangThaiCoc==='DaThanhToan' ? 'Đã cọc' : don.trangThaiCoc==='KhongCanCoc' ? 'Không cọc' : 'Chưa cọc' }}
-                </span>
+                <strong>{{ don.hoTenKhach }}</strong>
+                <div class="text-sub">{{ don.sdtKhach || '—' }}</div>
               </td>
               <td>
-                <div style="display:flex; flex-direction:column; gap:4px;">
-                  <span [class]="'badge-tt ' + mauTrangThai(don.trangThai)" style="font-size:10px; padding:2px 7px;">
+                <strong>{{ don.tenBan }}</strong>
+                <div><span class="tag">{{ tenLoaiBan(don.loaiBan) }}</span></div>
+              </td>
+              <td class="nowrap">{{ don.ngayDen }}</td>
+              <td class="text-center">{{ don.soNguoi }}</td>
+              <td>
+                <div class="cell-stack">
+                  <strong>{{ formatGia(don.tienCoc) }}</strong>
+                  <span [class]="'badge-tt ' + (don.trangThaiCoc==='DaThanhToan' ? 'da-thanh-toan' : don.trangThaiCoc==='KhongCanCoc' ? 'khong-can-coc' : 'chua-coc')">
+                    <span class="tt-dot"></span>
+                    {{ don.trangThaiCoc==='DaThanhToan' ? 'Đã cọc' : don.trangThaiCoc==='KhongCanCoc' ? 'Không cọc' : 'Chờ cọc' }}
+                  </span>
+                  <button
+                    type="button"
+                    *ngIf="don.tienCoc > 0 && don.trangThaiCoc !== 'DaThanhToan' && don.trangThai !== 'DaHuy'"
+                    (click)="xacNhanCoc(don)"
+                    class="btn-xacnhan-coc"
+                    title="Xác nhận đã nhận tiền cọc VietQR">
+                    Nhận cọc
+                  </button>
+                </div>
+              </td>
+              <td>
+                <div class="cell-stack">
+                  <span [class]="'badge-tt ' + mauTrangThai(don.trangThai)">
                     <span class="tt-dot"></span>
                     {{ tenTrangThai(don.trangThai) }}
                   </span>
-                  <select [(ngModel)]="don.trangThai" (change)="capNhatTrangThaiDon(don)" class="inp-sm">
+                  <select [(ngModel)]="don.trangThai" (change)="capNhatTrangThaiDon(don)" class="inp-sm" aria-label="Cập nhật trạng thái đơn">
                     <option *ngFor="let tt of cacTrangThaiDon" [value]="tt">{{ tenTrangThai(tt) }}</option>
                   </select>
                 </div>
               </td>
               <td>
-                <button (click)="xemChiTiet(don)" class="btn-ghost" style="padding:4px 8px;font-size:12px;">👁️ Chi tiết</button>
+                <button type="button" (click)="xemChiTiet(don)" class="btn-detail">Chi tiết</button>
               </td>
             </tr>
           </tbody>
@@ -100,37 +141,67 @@
     <div class="overlay-modal" *ngIf="hienChiTiet" (click)="dongChiTiet()">
       <div class="modal-box" (click)="$event.stopPropagation()">
         <div class="modal-header">
-          <h3>📋 Chi tiết đặt bàn: {{ chiTietDon?.maDatBan }}</h3>
-          <button (click)="dongChiTiet()" class="btn-close">✕</button>
+          <h3>Chi tiết đặt bàn: {{ chiTietDon?.maDatBan }}</h3>
+          <button type="button" (click)="dongChiTiet()" class="btn-close" aria-label="Đóng">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>
         </div>
         <div class="modal-body" *ngIf="chiTietDon">
           <div class="info-row">
             <strong>Trạng thái đơn:</strong>
-            <span [class]="'badge-tt ' + mauTrangThai(chiTietDon.trangThai)" style="margin-left:6px;">
+            <span [class]="'badge-tt ' + mauTrangThai(chiTietDon.trangThai)">
               <span class="tt-dot"></span>
               {{ tenTrangThai(chiTietDon.trangThai) }}
             </span>
           </div>
-          <div class="info-row"><strong>👤 Khách hàng:</strong> {{ chiTietDon.hoTenKhach }} (SĐT: {{ chiTietDon.sdtKhach || '—' }} | Email: {{ chiTietDon.emailKhach }})</div>
-          <div class="info-row"><strong>🪑 Bàn:</strong> {{ chiTietDon.tenBan }} ({{ tenLoaiBan(chiTietDon.loaiBan) }} · Sức chứa {{ chiTietDon.sucChua }} người)</div>
-          <div class="info-row"><strong>⏰ Thời gian đến:</strong> {{ chiTietDon.ngayDen }}</div>
-          <div class="info-row"><strong>👥 Số người:</strong> {{ chiTietDon.soNguoi }} khách</div>
           <div class="info-row">
-            <strong>💰 Tiền cọc:</strong> {{ formatGia(chiTietDon.tienCoc) }}
-            <span [class]="'badge-tt ' + (chiTietDon.trangThaiCoc === 'DaThanhToan' ? 'da-thanh-toan' : chiTietDon.trangThaiCoc === 'KhongCanCoc' ? 'khong-can-coc' : 'chua-coc')" style="margin-left:6px;">
-              <span class="tt-dot"></span>
-              {{ chiTietDon.trangThaiCoc === 'DaThanhToan' ? 'Đã thanh toán' : chiTietDon.trangThaiCoc === 'KhongCanCoc' ? 'Không cần cọc' : 'Chờ thanh toán' }}
+            <strong>Khách hàng:</strong>
+            <span>{{ chiTietDon.hoTenKhach }} (SĐT: {{ chiTietDon.sdtKhach || '—' }} · {{ chiTietDon.emailKhach }})</span>
+          </div>
+          <div class="info-row">
+            <strong>Bàn ăn:</strong>
+            <span style="display:inline-flex;align-items:center;gap:10px;flex-wrap:wrap;">
+              <img [src]="anhBan({ loai: chiTietDon.loaiBan, sucChua: chiTietDon.sucChua, tenBan: chiTietDon.tenBan })" [alt]="chiTietDon.tenBan" style="width:64px;aspect-ratio:4/3;object-fit:cover;border-radius:6px;border:1px solid var(--border-color);" />
+              <span>{{ chiTietDon.tenBan }} ({{ tenLoaiBan(chiTietDon.loaiBan) }} · {{ chiTietDon.sucChua }} chỗ)</span>
             </span>
           </div>
-          <div class="info-row" *ngIf="chiTietDon.ghiChu"><strong>📝 Ghi chú của khách:</strong> {{ chiTietDon.ghiChu }}</div>
+          <div class="info-row">
+            <strong>Thời gian đến:</strong>
+            <span>{{ chiTietDon.ngayDen }}</span>
+          </div>
+          <div class="info-row">
+            <strong>Số khách:</strong>
+            <span>{{ chiTietDon.soNguoi }} khách</span>
+          </div>
+          <div class="info-row">
+            <strong>Tiền cọc:</strong>
+            <span class="coc-inline">
+              {{ formatGia(chiTietDon.tienCoc) }}
+              <span [class]="'badge-tt ' + (chiTietDon.trangThaiCoc === 'DaThanhToan' ? 'da-thanh-toan' : chiTietDon.trangThaiCoc === 'KhongCanCoc' ? 'khong-can-coc' : 'chua-coc')">
+                <span class="tt-dot"></span>
+                {{ chiTietDon.trangThaiCoc === 'DaThanhToan' ? 'Đã thanh toán' : chiTietDon.trangThaiCoc === 'KhongCanCoc' ? 'Không cọc' : 'Chờ cọc' }}
+              </span>
+              <button
+                type="button"
+                *ngIf="chiTietDon.tienCoc > 0 && chiTietDon.trangThaiCoc !== 'DaThanhToan' && chiTietDon.trangThai !== 'DaHuy'"
+                (click)="xacNhanCoc(chiTietDon)"
+                class="btn-xacnhan-coc">
+                Xác nhận đã nhận cọc
+              </button>
+            </span>
+          </div>
+          <div class="info-row" *ngIf="chiTietDon.ghiChu">
+            <strong>Ghi chú:</strong>
+            <span>{{ chiTietDon.ghiChu }}</span>
+          </div>
 
           <div class="mon-dat-box" *ngIf="chiTietDon.danhSachMon?.length > 0">
-            <h4>🍽️ Danh sách món đặt trước:</h4>
+            <h4>Danh sách món đặt trước</h4>
             <table class="table-mini">
               <thead>
                 <tr>
                   <th>Tên món</th>
-                  <th>SL</th>
+                  <th class="text-center">SL</th>
                   <th>Đơn giá</th>
                   <th>Thành tiền</th>
                 </tr>
@@ -138,20 +209,20 @@
               <tbody>
                 <tr *ngFor="let m of chiTietDon.danhSachMon">
                   <td>{{ m.tenMon }}</td>
-                  <td>{{ m.soLuong }}</td>
+                  <td class="text-center">{{ m.soLuong }}</td>
                   <td>{{ formatGia(m.donGia) }}</td>
                   <td>{{ formatGia(m.thanhTien) }}</td>
                 </tr>
               </tbody>
               <tfoot>
                 <tr>
-                  <td colspan="3" style="text-align:right;font-weight:700;">Tổng tiền món:</td>
-                  <td style="font-weight:700;color:#2D4439;">{{ formatGia(chiTietDon.tongTienMon) }}</td>
+                  <td colspan="3" class="text-right"><strong>Tổng tiền món:</strong></td>
+                  <td class="tong-tien-mon-cell">{{ formatGia(chiTietDon.tongTienMon) }}</td>
                 </tr>
               </tfoot>
             </table>
           </div>
-          <div class="empty-state" *ngIf="!chiTietDon.danhSachMon?.length" style="padding:16px;">
+          <div class="empty-state-mini" *ngIf="!chiTietDon.danhSachMon?.length">
             Khách không đặt món trước.
           </div>
         </div>
@@ -161,29 +232,34 @@
     <!-- TAB SƠ ĐỒ BÀN -->
     <div *ngIf="tab==='banan'">
       <div class="page-header">
-        <h1 class="page-title">🪑 Sơ đồ bàn</h1>
+        <div>
+          <h1 class="page-title">Sơ đồ bàn ăn</h1>
+          <span class="page-sub">Cập nhật nhanh trạng thái trống, đã đặt, đang phục vụ và bảo trì</span>
+        </div>
       </div>
 
       <div class="ban-grid">
-        <div class="ban-card" *ngFor="let ban of dsBanAn" [class]="'ban-card ban-tt-' + ban.trangThai.toLowerCase()">
-          <div class="ban-anh-wrap" *ngIf="ban.hinh">
-            <img [src]="ban.hinh" [alt]="ban.tenBan" loading="lazy" (error)="$any($event.target).src='https://images.unsplash.com/photo-1550966871-3ed3cdb5ed0c?auto=format&fit=crop&w=800&q=80'">
+        <article class="ban-card" *ngFor="let ban of dsBanAn" [ngClass]="'ban-tt-' + (ban.trangThai || '').toLowerCase()">
+          <div class="ban-anh-wrap">
+            <img [src]="anhBan(ban)" [alt]="ban.tenBan" loading="lazy">
           </div>
-          <div class="ban-ten">{{ ban.tenBan }}</div>
-          <div class="ban-loai">{{ tenLoaiBan(ban.loai) }} · {{ ban.sucChua }} chỗ</div>
-          <div class="ban-trangThai">
-            <span [class]="'badge-tt ' + mauTrangThaiBan(ban.trangThai)">
-              <span class="tt-dot"></span>
-              {{ tenTrangThaiBan(ban.trangThai) }}
-            </span>
+          <div class="ban-card-body">
+            <div class="ban-ten"><code class="ma-dat-ban" style="margin-right:6px;">{{ maBan(ban) }}</code>{{ ban.tenBan }}</div>
+            <div class="ban-loai">{{ tenLoaiBan(ban.loai) }} · {{ ban.sucChua }} chỗ</div>
+            <div class="ban-trangThai">
+              <span [class]="'badge-tt ' + mauTrangThaiBan(ban.trangThai)">
+                <span class="tt-dot"></span>
+                {{ tenTrangThaiBan(ban.trangThai) }}
+              </span>
+            </div>
+            <select [(ngModel)]="ban.trangThai" (change)="doiTrangThaiBan(ban)" class="inp-sm" aria-label="Đổi trạng thái bàn">
+              <option value="Trong">Trống</option>
+              <option value="DaDat">Đã đặt</option>
+              <option value="DangPhucVu">Đang phục vụ</option>
+              <option value="BaoDuong">Bảo trì</option>
+            </select>
           </div>
-          <select [(ngModel)]="ban.trangThai" (change)="doiTrangThaiBan(ban)" class="inp-sm">
-            <option value="Trong">Trống</option>
-            <option value="DaDat">Đã đặt</option>
-            <option value="DangPhucVu">Đang sử dụng</option>
-            <option value="BaoDuong">Đang bảo trì</option>
-          </select>
-        </div>
+        </article>
       </div>
     </div>
 

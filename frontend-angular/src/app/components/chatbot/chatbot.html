@@ -1,0 +1,161 @@
+<div class="chatbot-root">
+  <!-- KHUNG CHAT MỞ RỘNG -->
+  <section *ngIf="dangMo" class="chatbot-panel" role="dialog" aria-label="Trợ lý AI Nhà hàng Phương Nam">
+    <header class="chatbot-header">
+      <div class="chatbot-header-left">
+        <div class="chatbot-avatar" aria-hidden="true">
+          <svg class="ai-bot-svg" width="22" height="22" viewBox="0 0 32 32" fill="none">
+            <rect x="6" y="9" width="20" height="16" rx="6.5" fill="rgba(255,255,255,0.18)" stroke="currentColor" stroke-width="2"/>
+            <path d="M16 5.5V9" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            <circle cx="16" cy="4.5" r="1.8" fill="#CDEFE0"/>
+            <circle cx="12.5" cy="16.2" r="1.7" fill="currentColor"/>
+            <circle cx="19.5" cy="16.2" r="1.7" fill="currentColor"/>
+            <path d="M13 20.5C14 21.6 18 21.6 19 20.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+            <path d="M26.5 4L27.3 6.2L29.5 7L27.3 7.8L26.5 10L25.7 7.8L23.5 7L25.7 6.2L26.5 4Z" fill="#CDEFE0"/>
+          </svg>
+        </div>
+        <div class="chatbot-title-wrap">
+          <h3>Trợ lý AI Phương Nam</h3>
+          <span class="chatbot-status">
+            <span class="status-dot"></span> Hybrid RAG • Tra cứu trực tiếp
+          </span>
+        </div>
+      </div>
+
+      <div class="chatbot-header-actions">
+        <button type="button" class="icon-btn" (click)="xoaLichSuChat()" title="Tạo cuộc trò chuyện mới" aria-label="Tạo cuộc trò chuyện mới">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="23 4 23 10 17 10"></polyline>
+            <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+          </svg>
+        </button>
+        <button type="button" class="icon-btn" (click)="batTatKhungChat()" title="Đóng trợ lý" aria-label="Đóng trợ lý">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- DANH SÁCH TIN NHẮN -->
+    <div class="chatbot-messages" #messagesContainer>
+      <div
+        *ngFor="let msg of danhSachTinNhan"
+        class="msg-row"
+        [class.msg-user]="msg.role === 'user'"
+        [class.msg-bot]="msg.role === 'model'">
+        <div class="msg-col">
+          <!-- Bong bóng tin nhắn hoặc hiệu ứng đang trả lời khi chưa có chunk đầu -->
+          <div *ngIf="msg.isStreaming && !msg.text; else textBubble" class="msg-bubble typing-bubble" aria-label="Trợ lý AI đang trả lời">
+            <div class="typing-dots-row">
+              <span class="typing-dot"></span>
+              <span class="typing-dot"></span>
+              <span class="typing-dot"></span>
+            </div>
+            <span *ngIf="trangThaiXuLy" class="typing-status-text">{{ trangThaiXuLy }}</span>
+          </div>
+
+          <ng-template #textBubble>
+            <div class="msg-bubble" [class.msg-error]="msg.isError">
+              <div class="msg-text" [innerHTML]="dinhDangNoiDung(msg.text)"></div>
+              <span *ngIf="msg.isStreaming" class="stream-cursor" aria-hidden="true"></span>
+              <div class="msg-meta" *ngIf="!msg.isStreaming">
+                <span>{{ msg.time }}</span>
+                <button *ngIf="msg.isError && tinNhanCuoiLoi" type="button" class="btn-retry" (click)="thuLai()">
+                  Thử lại
+                </button>
+              </div>
+            </div>
+          </ng-template>
+
+          <!-- THẺ MÓN ĂN CÓ HÌNH ẢNH, TÊN, GIÁ & NÚT XEM THỰC ĐƠN -->
+          <div *ngIf="!msg.isStreaming && msg.dishes && msg.dishes.length > 0" class="dish-cards-strip">
+            <article *ngFor="let dish of msg.dishes" class="chat-dish-card">
+              <div class="chat-dish-img-wrap">
+                <img
+                  [src]="anhMon(dish)"
+                  [alt]="dish.tenMon"
+                  loading="lazy"
+                  (error)="onDishImgError($event)" />
+                <span *ngIf="dish.noiBat" class="chat-dish-badge">Nổi bật</span>
+              </div>
+              <div class="chat-dish-body">
+                <span class="chat-dish-cat">{{ dish.danhMucTen }}</span>
+                <h4 class="chat-dish-name" [title]="dish.tenMon">{{ dish.tenMon }}</h4>
+                <div class="chat-dish-footer">
+                  <span class="chat-dish-price">{{ formatGia(dish.gia) }}</span>
+                  <button type="button" class="chat-dish-btn" (click)="xemThucDon()">
+                    Xem thực đơn
+                  </button>
+                </div>
+              </div>
+            </article>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- GỢI Ý NHANH -->
+    <div class="chatbot-suggestions" *ngIf="!dangTai && goiYNhanh.length > 0">
+      <button
+        type="button"
+        *ngFor="let s of goiYNhanh"
+        class="suggestion-chip"
+        (click)="chonGoiY(s)">
+        {{ s }}
+      </button>
+    </div>
+
+    <!-- Ô NHẬP TIN NHẮN -->
+    <form class="chatbot-input-bar" (ngSubmit)="guiTinNhan()">
+      <input
+        type="text"
+        [(ngModel)]="noiDungNhap"
+        name="chatbotInput"
+        (keydown)="onKeyDown($event)"
+        [disabled]="dangTai"
+        maxlength="1000"
+        placeholder="Hỏi món ăn, ngân sách, bàn trống..."
+        autocomplete="off"
+        class="chatbot-input" />
+      <button
+        type="submit"
+        class="chatbot-send-btn"
+        [disabled]="dangTai || !noiDungNhap.trim()"
+        aria-label="Gửi tin nhắn"
+        title="Gửi tin nhắn">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="22" y1="2" x2="11" y2="13"></line>
+          <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+        </svg>
+      </button>
+    </form>
+  </section>
+
+  <!-- NÚT NỔI MỞ CHATBOT GÓC DƯỚI PHẢI -->
+  <button
+    type="button"
+    class="chatbot-launcher"
+    [class.is-open]="dangMo"
+    (click)="batTatKhungChat()"
+    [attr.aria-label]="dangMo ? 'Đóng Trợ lý AI Phương Nam' : 'Mở Trợ lý AI Phương Nam'"
+    [title]="dangMo ? 'Đóng Trợ lý AI' : 'Trợ lý AI Phương Nam'">
+    <svg *ngIf="!dangMo" class="launcher-icon" width="30" height="30" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+      <rect x="6.5" y="10.5" width="21" height="17" rx="7.5" fill="rgba(255,255,255,0.16)" stroke="currentColor" stroke-width="2.1"/>
+      <path d="M4.5 17.5V20.5" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/>
+      <path d="M29.5 17.5V20.5" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/>
+      <path d="M17 6.5V10.5" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/>
+      <circle cx="17" cy="5.2" r="2" fill="#CDEFE0"/>
+      <circle cx="13.2" cy="18.2" r="1.9" fill="currentColor"/>
+      <circle cx="20.8" cy="18.2" r="1.9" fill="currentColor"/>
+      <path d="M13.8 22.8C15.1 24.1 18.9 24.1 20.2 22.8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+      <path class="ai-sparkle" d="M28.5 3.5L29.6 6.4L32.5 7.5L29.6 8.6L28.5 11.5L27.4 8.6L24.5 7.5L27.4 6.4L28.5 3.5Z" fill="#CDEFE0"/>
+    </svg>
+    <svg *ngIf="dangMo" class="launcher-close-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <line x1="18" y1="6" x2="6" y2="18"></line>
+      <line x1="6" y1="6" x2="18" y2="18"></line>
+    </svg>
+    <span *ngIf="!dangMo" class="launcher-badge" aria-hidden="true">AI</span>
+  </button>
+</div>

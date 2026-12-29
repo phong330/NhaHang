@@ -103,8 +103,15 @@ namespace RestaurantApi.Controllers
         [HttpPost]
         public async Task<IActionResult> TaoDon([FromBody] TaoDonDto dto)
         {
+            var currentUserId = AuthHelper.LayUserId(Request);
+            if (!AuthHelper.LaStaff(Request) && currentUserId > 0 && currentUserId != dto.TaiKhoanId)
+            {
+                return StatusCode(403, new { thongBao = "Bạn chỉ có thể đặt bàn bằng chính tài khoản đang đăng nhập!" });
+            }
+
             if (dto.TaiKhoanId <= 0) return BadRequest(new { thongBao = "Chưa đăng nhập!" });
             if (dto.BanAnId <= 0) return BadRequest(new { thongBao = "Chưa chọn bàn!" });
+            if (dto.SoNguoi <= 0) return BadRequest(new { thongBao = "Số lượng khách phải lớn hơn 0!" });
 
             if (dto.NgayDen.Date < DateTime.Today)
             {
@@ -118,13 +125,38 @@ namespace RestaurantApi.Controllers
 
             var khach = await _db.TaiKhoans.FindAsync(dto.TaiKhoanId);
             if (khach == null) return BadRequest(new { thongBao = "Không tìm thấy tài khoản!" });
+            if (khach.TrangThai == "BiKhoa")
+                return StatusCode(403, new { thongBao = "Tài khoản của bạn đang bị khóa, không thể đặt bàn!" });
 
             var ban = await _db.BanAns.FindAsync(dto.BanAnId);
             if (ban == null) return BadRequest(new { thongBao = "Không tìm thấy bàn!" });
+            if (ban.TrangThai == "BaoDuong")
+                return BadRequest(new { thongBao = "Bàn này hiện đang bảo trì, vui lòng chọn bàn khác!" });
+            if (dto.SoNguoi > ban.SucChua)
+                return BadRequest(new { thongBao = $"Bàn {ban.TenBan} chỉ phục vụ tối đa {ban.SucChua} khách, vui lòng chọn bàn phù hợp hơn!" });
+
+            // Kiểm tra trùng lịch đặt bàn (Khung giờ 2 tiếng)
+            var gioKetThuc = dto.NgayDen.AddHours(2);
+            bool banBiTrung = await _db.DonDatBans.AnyAsync(d =>
+                d.BanAnId == dto.BanAnId &&
+                d.TrangThai != "DaHuy" &&
+                d.TrangThai != "HoanThanh" &&
+                d.NgayDen < gioKetThuc &&
+                d.NgayDen.AddHours(2) > dto.NgayDen);
+            if (banBiTrung)
+            {
+                return BadRequest(new { thongBao = "Bàn này đã có khách đặt trước trong khung giờ này! Vui lòng chọn bàn khác hoặc khung giờ khác." });
+            }
+
+            // Tính tiền cọc chuẩn: nếu cọc (> 0), lấy chính xác từ bàn
+            decimal tienCocThucTe = dto.TienCoc > 0 ? ban.TienCoc : 0;
+
+            // Mã đặt bàn duy nhất, chống xung đột trùng lặp
+            string maDatBan = "DB" + DateTime.Now.ToString("yyyyMMddHHmmss") + Random.Shared.Next(100, 999).ToString();
 
             var don = new DonDatBan
             {
-                MaDatBan = "DB" + DateTime.Now.ToString("yyyyMMddHHmmss"),
+                MaDatBan = maDatBan,
                 TaiKhoanId = dto.TaiKhoanId,
                 BanAnId = dto.BanAnId,
                 NgayDat = DateTime.Now,
@@ -132,8 +164,8 @@ namespace RestaurantApi.Controllers
                 SoNguoi = dto.SoNguoi,
                 GhiChu = dto.GhiChu ?? "",
                 TrangThai = "ChoDuyet",
-                TienCoc = dto.TienCoc,
-                TrangThaiCoc = dto.TienCoc > 0 ? "ChuaThanhToan" : "KhongCanCoc"
+                TienCoc = tienCocThucTe,
+                TrangThaiCoc = tienCocThucTe > 0 ? "ChuaThanhToan" : "KhongCanCoc"
             };
 
             // Cập nhật trạng thái bàn sang 'DaDat'
@@ -141,21 +173,27 @@ namespace RestaurantApi.Controllers
             _db.DonDatBans.Add(don);
             await _db.SaveChangesAsync();
 
-            // Thêm chi tiết món đặt trước (nếu có)
+            // Thêm chi tiết món đặt trước (nếu có) - lấy đúng đơn giá từ bảng MonAn trong database
             if (dto.DanhSachMon != null && dto.DanhSachMon.Count > 0)
             {
+                var monAnIds = dto.DanhSachMon.Select(x => x.MonAnId).Distinct().ToList();
+                var monAns = await _db.MonAns.Where(x => monAnIds.Contains(x.Id)).ToDictionaryAsync(x => x.Id);
+
                 foreach (var m in dto.DanhSachMon)
                 {
-                    _db.ChiTietDatMons.Add(new ChiTietDatMon
+                    if (m.SoLuong > 0 && monAns.TryGetValue(m.MonAnId, out var monDb))
                     {
-                        DonDatBanId = don.Id, MonAnId = m.MonAnId,
-                        SoLuong = m.SoLuong, DonGia = m.DonGia
-                    });
+                        _db.ChiTietDatMons.Add(new ChiTietDatMon
+                        {
+                            DonDatBanId = don.Id,
+                            MonAnId = m.MonAnId,
+                            SoLuong = m.SoLuong,
+                            DonGia = monDb.Gia // Lấy đơn giá chuẩn từ database để đảm bảo tính tổng tiền chính xác
+                        });
+                    }
                 }
                 await _db.SaveChangesAsync();
             }
-
-
 
             return Ok(new { thongBao = "Đặt bàn thành công!", donId = don.Id, maDatBan = don.MaDatBan });
         }
@@ -186,13 +224,21 @@ namespace RestaurantApi.Controllers
             }
 
             don.TrangThai = dto.TrangThai;
-            if (dto.TrangThaiCoc != null) don.TrangThaiCoc = dto.TrangThaiCoc;
+            if (dto.TrangThaiCoc != null)
+            {
+                don.TrangThaiCoc = dto.TrangThaiCoc;
+                // Nếu cọc chuyển sang DaThanhToan và đơn đang ChoDuyet, tự động xác nhận đơn
+                if (dto.TrangThaiCoc == "DaThanhToan" && don.TrangThai == "ChoDuyet")
+                {
+                    don.TrangThai = "DaXacNhan";
+                }
+            }
 
             // Cập nhật lại trạng thái bàn ăn khi thay đổi trạng thái đơn
             var ban = await _db.BanAns.FindAsync(don.BanAnId);
             if (ban != null)
             {
-                if (dto.TrangThai == "DaHuy" || dto.TrangThai == "HoanThanh")
+                if (don.TrangThai == "DaHuy" || don.TrangThai == "HoanThanh")
                 {
                     // Nếu đơn bị hủy hoặc đã hoàn thành: kiểm tra xem bàn có đơn nào khác đang giữ không
                     bool conDonKhac = await _db.DonDatBans.AnyAsync(d =>
@@ -205,18 +251,18 @@ namespace RestaurantApi.Controllers
                         ban.TrangThai = "Trong"; // Trả lại bàn trống, số lượng bàn khả dụng tăng trở lại
                     }
                 }
-                else if (dto.TrangThai == "DangAn")
+                else if (don.TrangThai == "DangAn")
                 {
                     ban.TrangThai = "DangPhucVu";
                 }
-                else if (dto.TrangThai == "DaXacNhan" || dto.TrangThai == "ChoDuyet")
+                else if (don.TrangThai == "DaXacNhan" || don.TrangThai == "ChoDuyet")
                 {
                     ban.TrangThai = "DaDat";
                 }
             }
 
             await _db.SaveChangesAsync();
-            return Ok(new { thongBao = "Cập nhật thành công!", trangThai = don.TrangThai });
+            return Ok(new { thongBao = "Cập nhật thành công!", trangThai = don.TrangThai, trangThaiCoc = don.TrangThaiCoc });
         }
 
         // GET /api/DonDatBan/thong-ke

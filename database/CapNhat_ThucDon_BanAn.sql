@@ -133,7 +133,7 @@ GO
 -- 1. Cập nhật phân loại danh mục chuẩn cho các món hiện có
 -- Chuyển các món hải sản sang danh mục 'HaiSan'
 UPDATE MonAn SET DanhMuc = N'HaiSan', MoTa = N'Vỏ chả giò rế chiên vàng ươm, nhân tôm sú, mực tươi, củ năng chấm sốt mayonnaise chua ngọt.' WHERE TenMon LIKE N'%Chả giò hải sản%' OR Id = 2;
-UPDATE MonAn SET DanhMuc = N'HaiSan', Hinh = N'https://images.unsplash.com/photo-1599488615731-7e5c2823ff28?auto=format&fit=crop&w=600&q=80', MoTa = N'Mực ống tươi cắt khoanh tẩm bột xù chiên giòn rụm, ăn kèm sốt Tartar chua thanh béo ngậy.' WHERE TenMon LIKE N'%Mực khoanh chiên giòn%' OR Id = 9;
+UPDATE MonAn SET DanhMuc = N'HaiSan', Hinh = N'https://images.unsplash.com/photo-1751094069257-7d9a6cf50cce?auto=format&fit=crop&w=600&q=80', MoTa = N'Mực ống tươi cắt khoanh tẩm bột xù chiên giòn rụm, ăn kèm sốt Tartar chua thanh béo ngậy.' WHERE TenMon LIKE N'%Mực khoanh chiên giòn%' OR Id = 9;
 UPDATE MonAn SET DanhMuc = N'HaiSan', MoTa = N'Phi lê cá hồi Nauy áp chảo da giòn rụm thịt mềm ngọt, ăn kèm măng tây sốt bơ chanh thanh mát.' WHERE TenMon LIKE N'%Cá hồi Nauy%' OR Id = 12;
 UPDATE MonAn SET DanhMuc = N'HaiSan', MoTa = N'Tôm càng xanh tự nhiên rang muối tuyết Hồng Kông thơm cay đậm đà, thịt tôm ngọt chắc nịch.' WHERE TenMon LIKE N'%Tôm càng xanh rang muối%' OR Id = 14;
 UPDATE MonAn SET DanhMuc = N'HaiSan', MoTa = N'Tôm hùm bông tươi sống chẻ đôi phủ ngập phô mai Mozzarella đút lò nướng vàng ươm béo ngậy.' WHERE TenMon LIKE N'%Tôm hùm bỏ lò phô mai%' OR Id = 15;
@@ -156,63 +156,63 @@ UPDATE MonAn SET ConHang = 0 WHERE TenMon LIKE N'%Heo quay da giòn%' OR Id = 20
 IF NOT EXISTS (SELECT 1 FROM MonAn WHERE TenMon = N'Cua hoàng đế hấp bia nước dừa')
     INSERT INTO MonAn (TenMon, DanhMuc, Gia, Hinh, MoTa, NoiBat, ConHang) VALUES
     (N'Cua hoàng đế hấp bia nước dừa', N'HaiSan', 520000,
-     'https://images.unsplash.com/photo-1559737558-2f5a35f4523b?auto=format&fit=crop&w=600&q=80',
+     'https://thumb.wikimedia.org/wikipedia/commons/thumb/9/91/Alaskan_King_Crab_Legs_%283241225745%29.jpg/960px-Alaskan_King_Crab_Legs_%283241225745%29.jpg',
      N'Cua hoàng đế tươi sống hấp bia cùng nước dừa xiêm, thịt cua ngọt tự nhiên chắc nịch thơm ngậy.', 1, 1);
 
 IF NOT EXISTS (SELECT 1 FROM MonAn WHERE TenMon = N'Hàu nướng phô mai bơ tỏi')
     INSERT INTO MonAn (TenMon, DanhMuc, Gia, Hinh, MoTa, NoiBat, ConHang) VALUES
     (N'Hàu nướng phô mai bơ tỏi', N'HaiSan', 189000,
-     'https://images.unsplash.com/photo-1758972573163-0b41f3691422?auto=format&fit=crop&w=600&q=80',
+     'https://thumb.wikimedia.org/wikipedia/commons/thumb/8/81/Oysters_Rockefeller_at_a_restaurant.jpg/960px-Oysters_Rockefeller_at_a_restaurant.jpg',
      N'Hàu sữa béo mập nướng than hoa phủ lớp phô mai Mozzarella kéo sợi và sốt bơ tỏi phi thơm phức.', 1, 1);
 
 -- === Thêm 7 Món chay thanh tịnh thơm ngon ===
 IF NOT EXISTS (SELECT 1 FROM MonAn WHERE TenMon = N'Đậu hũ non sốt nấm truffle')
     INSERT INTO MonAn (TenMon, DanhMuc, Gia, Hinh, MoTa, NoiBat, ConHang) VALUES
     (N'Đậu hũ non sốt nấm truffle', N'MonChay', 125000,
-     'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=600&q=80',
+     'https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ad/Vegan_Mapo_Tofu_%2830679011112%29.jpg/960px-Vegan_Mapo_Tofu_%2830679011112%29.jpg',
      N'Đậu hũ non mịn mềm chiên sơ lướt ván, rưới sốt nấm hương và tinh dầu nấm truffle quý giá thơm lừng.', 1, 1);
 
 IF NOT EXISTS (SELECT 1 FROM MonAn WHERE TenMon = N'Cơm chiên ngũ sắc chay hạt sen')
     INSERT INTO MonAn (TenMon, DanhMuc, Gia, Hinh, MoTa, NoiBat, ConHang) VALUES
     (N'Cơm chiên ngũ sắc chay hạt sen', N'MonChay', 89000,
-     'https://images.unsplash.com/photo-1512058564366-18510be2db19?auto=format&fit=crop&w=600&q=80',
+     'https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2a/Kerala_vegetable_fried_rice_2.jpg/960px-Kerala_vegetable_fried_rice_2.jpg',
      N'Cơm rang gạo lứt tơi xốp kết hợp hạt sen Huế bùi bùi, ngô ngọt, đậu Hà Lan và nấm đông cô thanh nhẹ.', 0, 1);
 
 IF NOT EXISTS (SELECT 1 FROM MonAn WHERE TenMon = N'Lẩu nấm thập cẩm chay thanh tịnh')
     INSERT INTO MonAn (TenMon, DanhMuc, Gia, Hinh, MoTa, NoiBat, ConHang) VALUES
     (N'Lẩu nấm thập cẩm chay thanh tịnh', N'MonChay', 275000,
-     'https://images.unsplash.com/photo-1476124369491-e7addf5db371?auto=format&fit=crop&w=600&q=80',
+     'https://thumb.wikimedia.org/wikipedia/commons/thumb/3/35/Mushroom_hot_pot_2.jpg/960px-Mushroom_hot_pot_2.jpg',
      N'Nước lẩu hầm từ củ quả ngọt thanh tự nhiên, ăn kèm 8 loại nấm quý: đùi gà, linh chi, kim châm, mộc nhĩ, bào ngư.', 1, 1);
 
 IF NOT EXISTS (SELECT 1 FROM MonAn WHERE TenMon = N'Nấm đùi gà áp chảo sốt tiêu đen')
     INSERT INTO MonAn (TenMon, DanhMuc, Gia, Hinh, MoTa, NoiBat, ConHang) VALUES
     (N'Nấm đùi gà áp chảo sốt tiêu đen', N'MonChay', 115000,
-     'https://images.unsplash.com/photo-1541832676-9b763b0239ab?auto=format&fit=crop&w=600&q=80',
+     'https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ea/Grilled_mushrooms_Liouhe_Night_Market_Kaohsiung_May_2026.jpg/960px-Grilled_mushrooms_Liouhe_Night_Market_Kaohsiung_May_2026.jpg',
      N'Nấm đùi gà tươi dày thịt áp chảo xém vàng thơm nức, ngập trong nước sốt tiêu đen Phú Quốc sánh mịn.', 0, 1);
 
 IF NOT EXISTS (SELECT 1 FROM MonAn WHERE TenMon = N'Gỏi ngó sen hoa chuối chay')
     INSERT INTO MonAn (TenMon, DanhMuc, Gia, Hinh, MoTa, NoiBat, ConHang) VALUES
     (N'Gỏi ngó sen hoa chuối chay', N'MonChay', 85000,
-     'https://images.unsplash.com/photo-1684675124739-bef0072d108a?auto=format&fit=crop&w=600&q=80',
+     'https://thumb.wikimedia.org/wikipedia/commons/thumb/c/ce/N%E1%BB%99m_hoa_chu%E1%BB%91i.png/960px-N%E1%BB%99m_hoa_chu%E1%BB%91i.png',
      N'Ngó sen giòn sần sật bóp thấu cùng hoa chuối non bào sợi, đậu hũ chiên giòn, rau răm và nước mắm chay chua cay.', 0, 1);
 
 IF NOT EXISTS (SELECT 1 FROM MonAn WHERE TenMon = N'Chả giò chay nấm kim châm giòn rụm')
     INSERT INTO MonAn (TenMon, DanhMuc, Gia, Hinh, MoTa, NoiBat, ConHang) VALUES
     (N'Chả giò chay nấm kim châm giòn rụm', N'MonChay', 79000,
-     'https://images.unsplash.com/photo-1515022376298-7333f33e704b?auto=format&fit=crop&w=600&q=80',
+     'https://thumb.wikimedia.org/wikipedia/commons/thumb/5/51/Vietnamese_fried_spring_rolls_in_Ho_Chi_Minh_City%2C_Vietnam.jpg/960px-Vietnamese_fried_spring_rolls_in_Ho_Chi_Minh_City%2C_Vietnam.jpg',
      N'Chả giò vỏ rế giòn tan cuốn nhân khoai môn, đậu xanh, nấm kim châm và củ sắn, chấm sốt tương ngọt béo bùi.', 0, 1);
 
 IF NOT EXISTS (SELECT 1 FROM MonAn WHERE TenMon = N'Canh rong biển hạt sen đậu hũ non')
     INSERT INTO MonAn (TenMon, DanhMuc, Gia, Hinh, MoTa, NoiBat, ConHang) VALUES
     (N'Canh rong biển hạt sen đậu hũ non', N'MonChay', 75000,
-     'https://images.unsplash.com/photo-1547592180-85f173990554?auto=format&fit=crop&w=600&q=80',
+     'https://thumb.wikimedia.org/wikipedia/commons/thumb/2/22/Clear_Soup_2018-04-02_%281%29.jpg/960px-Clear_Soup_2018-04-02_%281%29.jpg',
      N'Canh thanh nhiệt giải độc với rong biển tươi Hàn Quốc, hạt sen bùi ngậy và đậu hũ non tan trong miệng.', 0, 1);
 
 -- === Thêm 1 món Đồ uống mới ===
 IF NOT EXISTS (SELECT 1 FROM MonAn WHERE TenMon = N'Cà phê trứng Hà Nội truyền thống')
     INSERT INTO MonAn (TenMon, DanhMuc, Gia, Hinh, MoTa, NoiBat, ConHang) VALUES
     (N'Cà phê trứng Hà Nội truyền thống', N'DoUong', 55000,
-     'https://images.unsplash.com/photo-1461023058943-07fcbe16d735?auto=format&fit=crop&w=600&q=80',
+     'https://thumb.wikimedia.org/wikipedia/commons/thumb/2/22/C%C3%A0_ph%C3%AA_tr%E1%BB%A9ng.jpg/960px-C%C3%A0_ph%C3%AA_tr%E1%BB%A9ng.jpg',
      N'Cà phê phin Robusta đậm vị quyện lớp kem lòng đỏ trứng gà ta đánh bông mịn xốp béo ngậy thơm lừng.', 1, 1);
 
 GO

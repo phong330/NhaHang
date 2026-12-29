@@ -6,7 +6,10 @@ import * as XLSX from 'xlsx';
 import { AuthService } from '../../services/auth.service';
 import { DatbanService } from '../../services/datban.service';
 import { BanService } from '../../services/ban.service';
+import { ThanhtoanService } from '../../services/thanhtoan.service';
+import { ThemeService } from '../../services/theme.service';
 import { BanAn } from '../../models/ban-an';
+import { layAnhBanLocal, layMaBan, sapXepBanTheoMa, tenKhuVucChuan } from '../../services/ban-hinh-anh.helper';
 
 @Component({
   selector: 'app-staff',
@@ -28,8 +31,10 @@ export class StaffComponent implements OnInit {
 
   constructor(
     public auth: AuthService,
+    public theme: ThemeService,
     private datbanService: DatbanService,
     private banService: BanService,
+    private thanhtoanService: ThanhtoanService,
     private router: Router,
     private cdr: ChangeDetectorRef
   ) {}
@@ -53,9 +58,20 @@ export class StaffComponent implements OnInit {
 
   taiBanAn() {
     this.banService.layTatCa().subscribe({
-      next: ds => { this.dsBanAn = ds; this.cdr.detectChanges(); },
+      next: ds => {
+        this.dsBanAn = sapXepBanTheoMa(Array.isArray(ds) ? ds : []);
+        this.cdr.detectChanges();
+      },
       error: () => {}
     });
+  }
+
+  anhBan(ban: { loai?: string; sucChua?: number; tenBan?: string } | null): string {
+    return layAnhBanLocal(ban);
+  }
+
+  maBan(ban: { id?: number; tenBan?: string } | null): string {
+    return layMaBan(ban);
   }
 
   locDonTheoNgay() { this.taiDonDatBan(); }
@@ -68,6 +84,22 @@ export class StaffComponent implements OnInit {
         this.taiBanAn();
       },
       error: () => alert('Cập nhật thất bại!')
+    });
+  }
+
+  xacNhanCoc(don: any) {
+    if (!confirm(`Xác nhận đã nhận tiền cọc ${this.formatGia(don.tienCoc)} cho đơn ${don.maDatBan}?`)) return;
+    this.thanhtoanService.xacNhanCoc(don.id).subscribe({
+      next: (res: any) => {
+        alert(res.thongBao || 'Xác nhận cọc thành công!');
+        this.taiDonDatBan();
+        this.taiBanAn();
+        if (this.chiTietDon && this.chiTietDon.id === don.id) {
+          this.chiTietDon.trangThaiCoc = 'DaThanhToan';
+          this.chiTietDon.trangThai = res.trangThai || 'DaXacNhan';
+        }
+      },
+      error: (err: any) => alert(err.error?.thongBao || 'Xác nhận cọc thất bại!')
     });
   }
 
@@ -193,15 +225,7 @@ export class StaffComponent implements OnInit {
   }
 
   tenLoaiBan(l: string): string {
-    const m: any = {
-      KhuA: 'Khu vực A',
-      KhuB: 'Khu vực B',
-      VIP: 'Khu VIP',
-      Thuong: 'Khu vực A',
-      SanVuon: 'Khu vực B',
-      NgoaiTroi: 'Khu vực B'
-    };
-    return m[l] || l;
+    return tenKhuVucChuan(l);
   }
 
   tenTrangThaiBan(tt: string): string {
@@ -215,8 +239,8 @@ export class StaffComponent implements OnInit {
   }
 
   mauTrangThaiBan(tt: string): string {
-    const m: any = { Trong: 'badge-xacnhan', DaDat: 'badge-cho', DangPhucVu: 'badge-dangphucvu', BaoDuong: 'badge-khongkhadung' };
-    return m[tt] || 'badge-cho';
+    const m: any = { Trong: 'ban-trong', DaDat: 'ban-da-dat', DangPhucVu: 'ban-dang-phuc-vu', BaoDuong: 'bao-duong' };
+    return m[tt] || 'ban-trong';
   }
 
   formatGia(g: number): string { return (g || 0).toLocaleString('vi-VN') + 'đ'; }

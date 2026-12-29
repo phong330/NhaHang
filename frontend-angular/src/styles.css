@@ -2,49 +2,224 @@
 @tailwind components;
 @tailwind utilities;
 
-/* ===== BIEN CSS - MODERN FRESH PASTEL ===== */
+/* ==========================================================================
+   HỆ THỐNG DESIGN TOKENS CHÍNH THỨC — BLUE & MINT (LIGHT & DARK MODE)
+   Nhà hàng Phương Nam — Customer • Staff • Admin • Chatbot
+   ========================================================================== */
+
 :root {
-  /* 1. Bảng màu chủ đạo theo quy chuẩn */
-  --mau-mint: #CDEFE0;         /* Xanh mint chính */
-  --mau-mint-hover: #BFEAD5;   /* Xanh mint hover */
-  --mau-mint-dam: #A7DEC4;     /* Xanh mint viền / nhấn */
-  --mau-bac-ha: #E5F5EC;       /* Xanh bạc hà nhạt */
-  --mau-duong-pastel: #B8D8F2;  /* Xanh dương pastel mới rõ nét */
-  --mau-duong-nhan: #8FBCE3;    /* Xanh dương nhấn mới */
-  --mau-duong-nhat: #B8D8F2;    /* Tương thích kế thừa */
-  --mau-duong-chu: #1D4E89;     /* Chữ trên nền xanh dương tương phản cao */
-  --mau-lavender: #EAE4F8;     /* Tím lavender nhạt (điểm nhấn nhỏ) */
-  --mau-trang: #FFFFFF;        /* Trắng */
-  --mau-nen: #F7FBF9;          /* Nền trắng xanh */
-  --mau-chu-chinh: #405C50;    /* Chữ chính */
-  --mau-chu-dam: #2D4439;      /* Chữ đậm / Tiêu đề */
-  --mau-chu-phu: #71847A;      /* Chữ phụ */
-  --mau-vien: #E3EDE7;         /* Đường viền pastel */
+  /* 1. Official Light Mode Palette */
+  --bg-page: #F4F7FA;
+  --bg-nav: #E8F4EF;
+  --bg-sidebar: #E8F4EF;
+  --bg-surface: #FFFFFF;
+  --bg-subtle: #F8FAFC;
+  --bg-footer: #E8F4EF;
+  --bg-hover: #F1F5F9;
+  --bg-input: #FFFFFF;
+  --bg-active-menu: #DBEAFE;
+  --bg-hero: linear-gradient(135deg, #E8F4EF 0%, #EEF4FF 100%);
 
-  /* 2. Biến tương thích kế thừa */
-  --mau-chinh: #CDEFE0;
-  --mau-chinh-dam: #BFEAD5;
-  --mau-toi: #405C50;
-  --mau-xam: #71847A;
-  --mau-xam-nhat: #E3EDE7;
-  --mau-vang: #8FBCE3;
+  --primary: #2563EB;
+  --primary-hover: #1D4ED8;
+  --primary-soft: #DBEAFE;
+  --primary-soft-text: #1D4ED8;
+  --mint-soft: #E8F4EF;
+  --mint-border: #CBE5DA;
 
-  /* 3. Màu trạng thái pastel */
-  --tt-thanhcong-nen: #E5F5EC;
-  --tt-thanhcong-chu: #2D6A4F;
-  --tt-cho-nen: #FEF3C7;
-  --tt-cho-chu: #92400E;
-  --tt-dangxuly-nen: #B8D8F2;
-  --tt-dangxuly-chu: #1D4E89;
-  --tt-thatbai-nen: #FEE2E2;
-  --tt-thatbai-chu: #DC2626;
-  --tt-hoanthanh-nen: #EAE4F8;
-  --tt-hoanthanh-chu: #6D28D9;
-  --tt-khongkhadung-nen: #E5E7EB;
-  --tt-khongkhadung-chu: #4B5563;
+  --text-primary: #1E293B;
+  --text-body: #334155;
+  --text-muted: #64748B;
+
+  --border-color: #E2E8F0;
+  --border-strong: #CBD5E1;
+
+  /* 2. Status Colors (Light Mode: Soft tint bg + rich dark text) */
+  --st-green-bg: #DCFCE7;
+  --st-green-text: #15803D;
+  --st-green-border: #BBF7D0;
+
+  --st-blue-bg: #DBEAFE;
+  --st-blue-text: #1D4ED8;
+  --st-blue-border: #BFDBFE;
+
+  --st-amber-bg: #FEF3C7;
+  --st-amber-text: #B45309;
+  --st-amber-border: #FDE68A;
+
+  --st-purple-bg: #F3E8FF;
+  --st-purple-text: #7E22CE;
+  --st-purple-border: #E9D5FF;
+
+  --st-red-bg: #FEE2E2;
+  --st-red-text: #DC2626;
+  --st-red-border: #FECACA;
+
+  --st-gray-bg: #F1F5F9;
+  --st-gray-text: #475569;
+  --st-gray-border: #CBD5E1;
+
+  /* 3. Action Colors */
+  --act-success: #16A34A;
+  --act-success-hover: #15803D;
+  --act-danger: #DC2626;
+  --act-danger-hover: #B91C1C;
+  --act-warning: #D97706;
+
+  /* 4. Elevation, Radius & Motion */
+  --radius-sm: 8px;
+  --radius-md: 10px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+  --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.04);
+  --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.05);
+  --shadow-card: 0 4px 16px rgba(15, 23, 42, 0.06);
+  --shadow-card-hover: 0 12px 28px rgba(15, 23, 42, 0.10);
+  --shadow-modal: 0 24px 56px rgba(15, 23, 42, 0.18);
+
+  --container-max: 1360px;
+  --theme-transition: background-color 220ms ease, color 220ms ease, border-color 220ms ease, box-shadow 220ms ease;
+
+  /* 5. Legacy Variable Compatibility Layer */
+  --mau-mint: #E8F4EF;
+  --mau-mint-hover: #D6ECE2;
+  --mau-mint-dam: #CBE5DA;
+  --mau-emerald: #2563EB;
+  --mau-emerald-hover: #1D4ED8;
+  --mau-vang-am: #7E22CE;
+  --mau-vang-am-nen: #F3E8FF;
+  --mau-vang-am-chu: #7E22CE;
+  --mau-vang-am-vien: #E9D5FF;
+  --mau-bac-ha: #E8F4EF;
+  --mau-duong-pastel: #DBEAFE;
+  --mau-duong-nhan: #2563EB;
+  --mau-duong-nhat: #DBEAFE;
+  --mau-duong-chu: #1D4ED8;
+  --mau-lavender: #F3E8FF;
+  --mau-trang: #FFFFFF;
+  --mau-nen: #F4F7FA;
+  --mau-chu-chinh: #1E293B;
+  --mau-chu-dam: #1E293B;
+  --mau-chu-phu: #64748B;
+  --mau-vien: #E2E8F0;
+  --mau-chinh: #E8F4EF;
+  --mau-chinh-dam: #CBE5DA;
+  --mau-toi: #1E293B;
+  --mau-xam: #64748B;
+  --mau-xam-nhat: #E2E8F0;
+  --mau-vang: #2563EB;
+
+  --ui-blue: #2563EB;
+  --ui-blue-hover: #1D4ED8;
+  --ui-blue-soft: #DBEAFE;
+  --ui-mint: #E8F4EF;
+  --ui-text: #1E293B;
+  --ui-muted: #64748B;
+  --ui-line: #E2E8F0;
+  --ui-radius: 10px;
 }
 
-/* ===== RESET CO BAN ===== */
+/* ==========================================================================
+   OFFICIAL DARK MODE — SLATE / NAVY (KHÔNG DÙNG XANH LÁ ĐẬM)
+   ========================================================================== */
+:root[data-theme="dark"] {
+  --bg-page: #0F172A;
+  --bg-nav: #111827;
+  --bg-sidebar: #111827;
+  --bg-surface: #1E293B;
+  --bg-subtle: #162032;
+  --bg-footer: #111827;
+  --bg-hover: #293548;
+  --bg-input: #162032;
+  --bg-active-menu: #1E3A8A;
+  --bg-hero: linear-gradient(135deg, #111827 0%, #172554 100%);
+
+  --primary: #3B82F6;
+  --primary-hover: #2563EB;
+  --primary-soft: rgba(59, 130, 246, 0.16);
+  --primary-soft-text: #93C5FD;
+  --mint-soft: #1E293B;
+  --mint-border: #334155;
+
+  --text-primary: #F1F5F9;
+  --text-body: #CBD5E1;
+  --text-muted: #94A3B8;
+
+  --border-color: #334155;
+  --border-strong: #475569;
+
+  /* Status Colors (Dark Mode: Subtle dark tint bg + crisp bright text) */
+  --st-green-bg: rgba(34, 197, 94, 0.16);
+  --st-green-text: #4ADE80;
+  --st-green-border: rgba(34, 197, 94, 0.30);
+
+  --st-blue-bg: rgba(59, 130, 246, 0.18);
+  --st-blue-text: #60A5FA;
+  --st-blue-border: rgba(59, 130, 246, 0.34);
+
+  --st-amber-bg: rgba(245, 158, 11, 0.16);
+  --st-amber-text: #FBBF24;
+  --st-amber-border: rgba(245, 158, 11, 0.32);
+
+  --st-purple-bg: rgba(168, 85, 247, 0.18);
+  --st-purple-text: #C084FC;
+  --st-purple-border: rgba(168, 85, 247, 0.34);
+
+  --st-red-bg: rgba(239, 68, 68, 0.16);
+  --st-red-text: #F87171;
+  --st-red-border: rgba(239, 68, 68, 0.32);
+
+  --st-gray-bg: rgba(148, 163, 184, 0.14);
+  --st-gray-text: #CBD5E1;
+  --st-gray-border: rgba(148, 163, 184, 0.28);
+
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.24);
+  --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.28);
+  --shadow-card: 0 6px 20px rgba(0, 0, 0, 0.32);
+  --shadow-card-hover: 0 14px 32px rgba(0, 0, 0, 0.45);
+  --shadow-modal: 0 24px 60px rgba(0, 0, 0, 0.56);
+
+  /* Legacy Variable Compatibility */
+  --mau-mint: #1E293B;
+  --mau-mint-hover: #293548;
+  --mau-mint-dam: #334155;
+  --mau-emerald: #3B82F6;
+  --mau-emerald-hover: #2563EB;
+  --mau-vang-am: #C084FC;
+  --mau-vang-am-nen: rgba(168, 85, 247, 0.16);
+  --mau-vang-am-chu: #C084FC;
+  --mau-vang-am-vien: rgba(168, 85, 247, 0.32);
+  --mau-bac-ha: #162032;
+  --mau-duong-pastel: #1E3A8A;
+  --mau-duong-nhan: #3B82F6;
+  --mau-duong-nhat: #1E3A8A;
+  --mau-duong-chu: #93C5FD;
+  --mau-lavender: rgba(168, 85, 247, 0.16);
+  --mau-trang: #1E293B;
+  --mau-nen: #0F172A;
+  --mau-chu-chinh: #F1F5F9;
+  --mau-chu-dam: #F1F5F9;
+  --mau-chu-phu: #94A3B8;
+  --mau-vien: #334155;
+  --mau-chinh: #1E293B;
+  --mau-chinh-dam: #293548;
+  --mau-toi: #F1F5F9;
+  --mau-xam: #94A3B8;
+  --mau-xam-nhat: #334155;
+  --mau-vang: #3B82F6;
+
+  --ui-blue: #3B82F6;
+  --ui-blue-hover: #2563EB;
+  --ui-blue-soft: #1E3A8A;
+  --ui-mint: #1E293B;
+  --ui-text: #F1F5F9;
+  --ui-muted: #94A3B8;
+  --ui-line: #334155;
+}
+
+/* ==========================================================================
+   BASE RESET & TYPOGRAPHY
+   ========================================================================== */
 *, *::before, *::after {
   box-sizing: border-box;
   margin: 0;
@@ -53,250 +228,335 @@
 
 html {
   scroll-behavior: smooth;
+  background-color: var(--bg-page);
+  color: var(--text-primary);
+  min-height: 100%;
 }
 
 body {
-  font-family: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, sans-serif;
-  background-color: var(--mau-nen);
-  color: var(--mau-chu-chinh);
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  background-color: var(--bg-page);
+  color: var(--text-primary);
   line-height: 1.6;
   min-height: 100vh;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  transition: var(--theme-transition);
 }
 
 h1, h2, h3, h4, h5, h6 {
-  font-family: 'Playfair Display', Georgia, serif;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   font-weight: 700;
-  line-height: 1.3;
-  color: var(--mau-chu-dam);
+  line-height: 1.28;
+  color: var(--text-primary);
+  letter-spacing: -0.015em;
 }
 
 a {
   text-decoration: none;
   color: inherit;
-  transition: all 0.2s ease;
+  transition: color 200ms ease, background-color 200ms ease, border-color 200ms ease;
 }
 
 img {
   max-width: 100%;
   height: auto;
+  display: block;
 }
 
-/* ===== NUT CHINH (Xanh mint - Chu xanh dam de doc) ===== */
+button, input, select, textarea {
+  font-family: inherit;
+}
+
+input, select, textarea {
+  background-color: var(--bg-input);
+  color: var(--text-primary);
+  border-color: var(--border-color);
+  transition: border-color 200ms ease, box-shadow 200ms ease, background-color 200ms ease;
+}
+
+input::placeholder, textarea::placeholder {
+  color: var(--text-muted);
+}
+
+select option {
+  background-color: var(--bg-surface);
+  color: var(--text-primary);
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+/* Custom Scrollbar synced with Light/Dark Mode */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: var(--bg-page);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--border-strong);
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--text-muted);
+}
+
+/* ==========================================================================
+   SHARED BUTTONS & FORM CONTROLS
+   ========================================================================== */
 .nut-chinh {
-  background-color: var(--mau-mint);
-  color: var(--mau-chu-dam);
-  border: 1.5px solid var(--mau-mint-dam);
-  padding: 0.65rem 1.6rem;
-  border-radius: 8px;
-  font-family: 'Be Vietnam Pro', sans-serif;
+  background-color: var(--primary);
+  color: #FFFFFF;
+  border: 1px solid var(--primary);
+  padding: 0.65rem 1.4rem;
+  border-radius: var(--radius-md);
   font-weight: 600;
-  font-size: 0.95rem;
+  font-size: 0.94rem;
   cursor: pointer;
-  transition: all 0.25s ease;
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 0.45rem;
-  box-shadow: 0 2px 8px rgba(64, 92, 80, 0.08);
+  box-shadow: var(--shadow-xs);
+  transition: background-color 220ms ease, transform 220ms ease, box-shadow 220ms ease;
 }
-
 .nut-chinh:hover {
-  background-color: var(--mau-mint-hover);
-  border-color: #8FD8B3;
+  background-color: var(--primary-hover);
+  border-color: var(--primary-hover);
   transform: translateY(-1px);
-  box-shadow: 0 4px 14px rgba(64, 92, 80, 0.15);
+  box-shadow: 0 6px 16px rgba(37, 99, 235, 0.24);
 }
-
 .nut-chinh:active {
   transform: translateY(0);
 }
 
-/* ===== NUT PHU (Nen trang - Vien xanh mint) ===== */
 .nut-phu {
-  background-color: var(--mau-trang);
-  color: var(--mau-chu-chinh);
-  border: 1.5px solid var(--mau-mint-dam);
-  padding: 0.65rem 1.6rem;
-  border-radius: 8px;
-  font-family: 'Be Vietnam Pro', sans-serif;
+  background-color: var(--bg-surface);
+  color: var(--text-primary);
+  border: 1px solid var(--border-strong);
+  padding: 0.65rem 1.4rem;
+  border-radius: var(--radius-md);
   font-weight: 600;
-  font-size: 0.95rem;
+  font-size: 0.94rem;
   cursor: pointer;
-  transition: all 0.25s ease;
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 0.45rem;
+  transition: background-color 220ms ease, border-color 220ms ease, color 220ms ease;
 }
-
 .nut-phu:hover {
-  background-color: var(--mau-bac-ha);
-  color: var(--mau-chu-dam);
-  transform: translateY(-1px);
-  box-shadow: 0 4px 12px rgba(64, 92, 80, 0.08);
+  background-color: var(--bg-hover);
+  border-color: var(--primary);
+  color: var(--primary);
 }
 
-/* ===== NUT PHU PHONG CACH XANH DUONG NHAN ===== */
-.nut-vang {
-  background-color: var(--mau-duong-nhan);
-  color: var(--mau-duong-chu);
-  border: 1.5px solid #7BAED8;
-  padding: 0.65rem 1.6rem;
-  border-radius: 8px;
-  font-family: 'Be Vietnam Pro', sans-serif;
-  font-weight: 600;
-  font-size: 0.95rem;
-  cursor: pointer;
-  transition: all 0.25s ease;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
+.btn-xacnhan-coc {
+  background-color: var(--st-green-bg) !important;
+  color: var(--st-green-text) !important;
+  border: 1px solid var(--st-green-border) !important;
+  border-radius: 7px !important;
+  padding: 4px 10px !important;
+  font-size: 0.76rem !important;
+  font-weight: 600 !important;
+  cursor: pointer !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 4px !important;
+  transition: all 200ms ease !important;
+}
+.btn-xacnhan-coc:hover {
+  background-color: var(--act-success) !important;
+  border-color: var(--act-success) !important;
+  color: #FFFFFF !important;
 }
 
-.nut-vang:hover {
-  background-color: #7BAED8;
-  color: #123866;
-  transform: translateY(-1px);
-  box-shadow: 0 4px 12px rgba(143, 188, 227, 0.35);
-}
-
-/* ===== THE CARD ===== */
 .the-card {
-  background-color: var(--mau-trang);
-  border-radius: 12px;
-  border: 1px solid var(--mau-vien);
-  box-shadow: 0 2px 10px rgba(64, 92, 80, 0.04);
+  background-color: var(--bg-surface);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border-color);
+  box-shadow: var(--shadow-sm);
   overflow: hidden;
-  transition: box-shadow 0.25s ease, transform 0.25s ease, border-color 0.25s ease;
+  transition: transform 260ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 260ms ease, border-color 220ms ease;
 }
 
-.the-card:hover {
-  box-shadow: 0 8px 24px rgba(64, 92, 80, 0.08);
-  border-color: var(--mau-mint);
-  transform: translateY(-3px);
+.form-nhom {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  margin-bottom: 1rem;
+}
+.form-nhan {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+.form-o-nhap {
+  width: 100%;
+  padding: 0.65rem 0.9rem;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  font-size: 0.92rem;
+  color: var(--text-primary);
+  background-color: var(--bg-input);
+  outline: none;
+}
+.form-o-nhap:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px var(--primary-soft);
+}
+.form-o-nhap.loi {
+  border-color: var(--act-danger);
 }
 
-/* ===== HỆ THỐNG BADGE TRẠNG THÁI CHUẨN ===== */
+/* ==========================================================================
+   HỆ THỐNG BADGE TRẠNG THÁI ĐỒNG BỘ TOÀN WEBSITE
+   - Green: Bàn trống, Đã xác nhận, Hoàn thành, Đã thanh toán/cọc, Hoạt động, Còn món
+   - Blue: Đã đặt bàn
+   - Amber: Chờ duyệt, Chưa thanh toán/cọc
+   - Purple: Đang phục vụ
+   - Red: Đã hủy, Bị khóa
+   - Gray: Không cọc, Ngừng phục vụ/Hết món/Bảo dưỡng
+   ========================================================================== */
 .badge-trang-thai,
 .badge-tt {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 0.28rem 0.8rem;
-  border-radius: 9999px;
-  font-size: 0.78rem;
-  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 0.76rem;
+  font-weight: 600;
+  line-height: 1.4;
   white-space: nowrap;
-  letter-spacing: 0.01em;
-  transition: all 0.2s ease;
+  letter-spacing: 0.005em;
+  transition: var(--theme-transition);
 }
 
 .badge-trang-thai .tt-dot,
 .badge-tt .tt-dot {
-  width: 7px;
-  height: 7px;
+  width: 6px;
+  height: 6px;
   border-radius: 50%;
   display: inline-block;
   flex-shrink: 0;
 }
 
-/* 1. Thành công / Đã xác nhận / Đã thanh toán / Hoạt động / Còn món / Bàn trống: nền #E5F5EC, chữ #2D6A4F */
+/* GREEN: Bàn trống, Đã xác nhận, Hoàn thành, Đã thanh toán/đã cọc, Hoạt động, Còn phục vụ */
 .badge-trang-thai.da-xac-nhan,
 .badge-trang-thai.thanh-cong,
+.badge-trang-thai.hoan-thanh,
 .badge-tt.badge-xacnhan,
+.badge-tt.badge-hoan,
 .badge-tt.tt-thanhcong,
+.badge-tt.tt-hoanthanh,
 .badge-tt.da-thanh-toan,
+.badge-tt.hoan-thanh,
 .badge-tt.con-mon,
 .badge-tt.hoat-dong,
 .badge-tt.ban-trong {
-  background-color: #E5F5EC !important;
-  color: #2D6A4F !important;
-  border: 1px solid #CDEFE0 !important;
+  background-color: var(--st-green-bg) !important;
+  color: var(--st-green-text) !important;
+  border: 1px solid var(--st-green-border) !important;
 }
 .badge-trang-thai.da-xac-nhan .tt-dot,
+.badge-trang-thai.thanh-cong .tt-dot,
+.badge-trang-thai.hoan-thanh .tt-dot,
 .badge-tt.badge-xacnhan .tt-dot,
+.badge-tt.badge-hoan .tt-dot,
 .badge-tt.tt-thanhcong .tt-dot,
+.badge-tt.tt-hoanthanh .tt-dot,
 .badge-tt.da-thanh-toan .tt-dot,
+.badge-tt.hoan-thanh .tt-dot,
 .badge-tt.con-mon .tt-dot,
 .badge-tt.hoat-dong .tt-dot,
 .badge-tt.ban-trong .tt-dot {
-  background-color: #2D6A4F !important;
+  background-color: var(--st-green-text) !important;
 }
 
-/* 2. Chờ xác nhận / Đang chờ / Chờ duyệt / Chờ thanh toán / Bàn đã đặt: nền #FEF3C7, chữ #92400E */
+/* BLUE: Đã đặt bàn */
+.badge-trang-thai.ban-da-dat,
+.badge-tt.ban-da-dat,
+.badge-tt.badge-dadat {
+  background-color: var(--st-blue-bg) !important;
+  color: var(--st-blue-text) !important;
+  border: 1px solid var(--st-blue-border) !important;
+}
+.badge-trang-thai.ban-da-dat .tt-dot,
+.badge-tt.ban-da-dat .tt-dot,
+.badge-tt.badge-dadat .tt-dot {
+  background-color: var(--st-blue-text) !important;
+}
+
+/* AMBER: Chờ duyệt, Chưa thanh toán, Chờ cọc */
 .badge-trang-thai.cho-duyet,
 .badge-trang-thai.cho-xac-nhan,
 .badge-tt.badge-cho,
 .badge-tt.tt-cho,
 .badge-tt.chua-thanh-toan,
-.badge-tt.chua-coc,
-.badge-tt.ban-da-dat {
-  background-color: #FEF3C7 !important;
-  color: #92400E !important;
-  border: 1px solid #FDE68A !important;
+.badge-tt.chua-coc {
+  background-color: var(--st-amber-bg) !important;
+  color: var(--st-amber-text) !important;
+  border: 1px solid var(--st-amber-border) !important;
 }
 .badge-trang-thai.cho-duyet .tt-dot,
+.badge-trang-thai.cho-xac-nhan .tt-dot,
 .badge-tt.badge-cho .tt-dot,
 .badge-tt.tt-cho .tt-dot,
 .badge-tt.chua-thanh-toan .tt-dot,
-.badge-tt.chua-coc .tt-dot,
-.badge-tt.ban-da-dat .tt-dot {
-  background-color: #92400E !important;
+.badge-tt.chua-coc .tt-dot {
+  background-color: var(--st-amber-text) !important;
 }
 
-/* 3. Đang phục vụ / Đang xử lý / Đang ăn: nền #B8D8F2, viền #8FBCE3, chữ #1D4E89 */
+/* PURPLE: Đang phục vụ / Đang ăn */
 .badge-trang-thai.dang-an,
 .badge-trang-thai.dang-phuc-vu,
 .badge-tt.badge-dangphucvu,
 .badge-tt.tt-dangxuly,
 .badge-tt.dang-an,
 .badge-tt.ban-dang-phuc-vu {
-  background-color: #B8D8F2 !important;
-  color: #1D4E89 !important;
-  border: 1px solid #8FBCE3 !important;
+  background-color: var(--st-purple-bg) !important;
+  color: var(--st-purple-text) !important;
+  border: 1px solid var(--st-purple-border) !important;
 }
 .badge-trang-thai.dang-an .tt-dot,
+.badge-trang-thai.dang-phuc-vu .tt-dot,
 .badge-tt.badge-dangphucvu .tt-dot,
 .badge-tt.tt-dangxuly .tt-dot,
 .badge-tt.dang-an .tt-dot,
 .badge-tt.ban-dang-phuc-vu .tt-dot {
-  background-color: #1D4E89 !important;
+  background-color: var(--st-purple-text) !important;
 }
 
-/* 4. Đã hoàn thành: nền #EAE4F8, chữ #6D28D9 */
-.badge-trang-thai.hoan-thanh,
-.badge-tt.badge-hoan,
-.badge-tt.tt-hoanthanh,
-.badge-tt.hoan-thanh {
-  background-color: #EAE4F8 !important;
-  color: #6D28D9 !important;
-  border: 1px solid #DDD6FE !important;
-}
-.badge-trang-thai.hoan-thanh .tt-dot,
-.badge-tt.badge-hoan .tt-dot,
-.badge-tt.tt-hoanthanh .tt-dot,
-.badge-tt.hoan-thanh .tt-dot {
-  background-color: #6D28D9 !important;
-}
-
-/* 5. Đã hủy / Thất bại / Bị khóa: nền #FEE2E2, chữ #DC2626 */
+/* RED: Đã hủy, Tài khoản bị khóa, Thất bại */
 .badge-trang-thai.da-huy,
 .badge-trang-thai.that-bai,
 .badge-tt.badge-huy,
 .badge-tt.tt-thatbai,
 .badge-tt.da-huy,
 .badge-tt.bi-khoa {
-  background-color: #FEE2E2 !important;
-  color: #DC2626 !important;
-  border: 1px solid #FECACA !important;
+  background-color: var(--st-red-bg) !important;
+  color: var(--st-red-text) !important;
+  border: 1px solid var(--st-red-border) !important;
 }
 .badge-trang-thai.da-huy .tt-dot,
+.badge-trang-thai.that-bai .tt-dot,
 .badge-tt.badge-huy .tt-dot,
 .badge-tt.tt-thatbai .tt-dot,
 .badge-tt.da-huy .tt-dot,
 .badge-tt.bi-khoa .tt-dot {
-  background-color: #DC2626 !important;
+  background-color: var(--st-red-text) !important;
 }
 
-/* 6. Không khả dụng / Hết món / Bảo dưỡng / Không cần cọc: nền #E5E7EB, chữ #4B5563 */
+/* GRAY: Không cọc, Món ngừng phục vụ, Hết món, Bảo dưỡng */
 .badge-trang-thai.het-mon,
 .badge-trang-thai.khong-kha-dung,
 .badge-tt.badge-khongkhadung,
@@ -304,213 +564,178 @@ img {
 .badge-tt.het-mon,
 .badge-tt.bao-duong,
 .badge-tt.khong-can-coc {
-  background-color: #E5E7EB !important;
-  color: #4B5563 !important;
-  border: 1px solid #D1D5DB !important;
+  background-color: var(--st-gray-bg) !important;
+  color: var(--st-gray-text) !important;
+  border: 1px solid var(--st-gray-border) !important;
 }
 .badge-trang-thai.het-mon .tt-dot,
+.badge-trang-thai.khong-kha-dung .tt-dot,
 .badge-tt.badge-khongkhadung .tt-dot,
 .badge-tt.tt-khongkhadung .tt-dot,
 .badge-tt.het-mon .tt-dot,
 .badge-tt.bao-duong .tt-dot,
 .badge-tt.khong-can-coc .tt-dot {
-  background-color: #4B5563 !important;
+  background-color: var(--st-gray-text) !important;
 }
 
-/* ===== FORM STYLES ===== */
-.form-nhom {
-  display: flex;
-  flex-direction: column;
-  gap: 0.35rem;
-  margin-bottom: 1rem;
-}
-
-.form-nhan {
-  font-size: 0.875rem;
-  font-weight: 600;
-  color: var(--mau-chu-dam);
-}
-
-.form-o-nhap {
-  width: 100%;
-  padding: 0.65rem 0.9rem;
-  border: 1.5px solid var(--mau-vien);
-  border-radius: 8px;
-  font-family: 'Be Vietnam Pro', sans-serif;
-  font-size: 0.9rem;
-  color: var(--mau-chu-chinh);
-  background-color: var(--mau-trang);
-  transition: border-color 0.2s ease, box-shadow 0.2s ease;
-  outline: none;
-}
-
-.form-o-nhap:focus {
-  border-color: var(--mau-mint-dam);
-  box-shadow: 0 0 0 3px rgba(205, 239, 224, 0.45);
-}
-
-.form-o-nhap.loi {
-  border-color: #EF4444;
-}
-
-.form-o-nhap::placeholder {
-  color: #9CA3AF;
-}
-
-/* ===== TIEU DE SECTION ===== */
+/* ==========================================================================
+   SECTION TITLES, SKELETON LOADING, TOAST & MODALS
+   ========================================================================== */
 .tieu-de-section {
   text-align: center;
   margin-bottom: 2.5rem;
 }
-
 .tieu-de-section h2 {
-  font-size: 2rem;
-  color: var(--mau-chu-dam);
+  font-size: clamp(1.65rem, 2.5vw, 2.25rem);
+  color: var(--text-primary);
   margin-bottom: 0.5rem;
+  font-weight: 800;
 }
-
 .tieu-de-section .duong-ke {
-  width: 60px;
+  width: 52px;
   height: 3px;
-  background: linear-gradient(90deg, #CDEFE0, #8FBCE3, #EAE4F8);
-  margin: 0.5rem auto;
-  border-radius: 2px;
+  background-color: var(--primary);
+  margin: 0.6rem auto;
+  border-radius: 999px;
 }
-
 .tieu-de-section p {
-  color: var(--mau-chu-phu);
+  color: var(--text-muted);
   font-size: 1rem;
 }
 
-/* ===== SPINNER ===== */
+/* Skeleton shimmer cho Staff & Admin & Customer */
+.skeleton {
+  background: linear-gradient(90deg, var(--bg-hover) 25%, var(--border-color) 50%, var(--bg-hover) 75%);
+  background-size: 200% 100%;
+  animation: skeletonShimmer 1.4s ease-in-out infinite;
+  border-radius: var(--radius-sm);
+}
+@keyframes skeletonShimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
 .spinner {
-  width: 36px;
-  height: 36px;
-  border: 3px solid #E5F5EC;
-  border-top: 3px solid var(--mau-chu-chinh);
+  width: 32px;
+  height: 32px;
+  border: 3px solid var(--border-color);
+  border-top-color: var(--primary);
   border-radius: 50%;
-  animation: quay 0.8s linear infinite;
+  animation: spin 0.75s linear infinite;
   margin: 0 auto;
 }
-
-@keyframes quay {
-  0% { transform: rotate(0deg); }
-  100% { transform: rotate(360deg); }
+@keyframes spin {
+  to { transform: rotate(360deg); }
 }
 
-/* ===== HỆ THỐNG HIỆU ỨNG CHUYỂN CẢNH MƯỢT ===== */
+/* Global Toast notification */
+.ui-toast {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  z-index: 10050;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 16px;
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  border: 1px solid var(--border-color);
+  box-shadow: var(--shadow-modal);
+  font-size: 0.88rem;
+  font-weight: 500;
+  max-width: 380px;
+  animation: toastSlideIn 240ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.ui-toast.toast-success { border-left: 4px solid var(--act-success); }
+.ui-toast.toast-error { border-left: 4px solid var(--act-danger); }
+.ui-toast.toast-warning { border-left: 4px solid var(--act-warning); }
+
+@keyframes toastSlideIn {
+  from { opacity: 0; transform: translateX(16px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+/* Shared VietQR Modal Overlay */
+.overlay-qr {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.56);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 9999;
+  padding: 20px;
+  animation: fadeIn 200ms ease;
+}
+.popup-qr {
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  border-radius: var(--radius-xl);
+  padding: 28px 30px;
+  max-width: 440px;
+  width: 100%;
+  max-height: calc(100dvh - 40px);
+  overflow-y: auto;
+  text-align: center;
+  box-shadow: var(--shadow-modal);
+  border: 1px solid var(--border-color);
+  animation: modalPopIn 240ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.popup-qr-header h3 {
+  font-size: 1.25rem;
+  color: var(--text-primary);
+  margin: 0 0 6px 0;
+}
+.popup-qr-header p {
+  font-size: 0.86rem;
+  color: var(--text-muted);
+  margin: 0 0 16px 0;
+}
+
+/* ==========================================================================
+   MOTION & PAGE TRANSITIONS (200-350ms, REDUCED-MOTION SAFE)
+   ========================================================================== */
 @keyframes fadeIn {
   from { opacity: 0; }
   to { opacity: 1; }
 }
-
-@keyframes fadeSlideUp {
-  from {
-    opacity: 0;
-    transform: translateY(18px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+@keyframes modalPopIn {
+  from { opacity: 0; transform: translateY(10px) scale(0.97); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
 }
-
-@keyframes fadeSlideDown {
-  from {
-    opacity: 0;
-    transform: translateY(-14px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-@keyframes scaleIn {
-  from {
-    opacity: 0;
-    transform: scale(0.95);
-  }
-  to {
-    opacity: 1;
-    transform: scale(1);
-  }
-}
-
-@keyframes pulseDot {
-  0%, 100% {
-    transform: scale(1);
-    opacity: 1;
-  }
-  50% {
-    transform: scale(1.45);
-    opacity: 0.65;
-  }
+@keyframes pageFadeIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 
 router-outlet + * {
-  animation: fadeSlideUp 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: pageFadeIn 240ms cubic-bezier(0.16, 1, 0.3, 1);
   display: block;
 }
 
-.badge-tt.badge-dangphucvu .tt-dot,
-.badge-tt.tt-dangxuly .tt-dot,
-.badge-tt.badge-cho .tt-dot,
-.badge-tt.tt-cho .tt-dot,
-.badge-tt.da-thanh-toan .tt-dot,
-.badge-tt.da-xac-nhan .tt-dot {
-  animation: pulseDot 2s infinite ease-in-out;
+/* Scroll Reveal utility */
+.reveal-section {
+  opacity: 0;
+  transform: translateY(16px);
+  transition: opacity 320ms ease, transform 320ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.reveal-section.is-visible {
+  opacity: 1;
+  transform: translateY(0);
 }
 
-.the-card, .the-mon-an, .the-mon, .the-ban, .the-don, .the-khong-gian, .the-dac-diem, .stat-card {
-  transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1), 
-              box-shadow 0.28s cubic-bezier(0.16, 1, 0.3, 1), 
-              border-color 0.28s ease !important;
-}
-
-.the-card:hover, .the-mon-an:hover, .the-mon:hover, .the-ban:hover, .the-don:hover, .the-khong-gian:hover, .the-dac-diem:hover {
-  transform: translateY(-4px) !important;
-}
-
-.nut-chinh, .nut-phu, .nut-vang, .btn-chinh, .btn-ghost, .btn-logout, .nut-tiep-theo, .nut-xac-nhan, .tab-btn, .pill, .btn-xuat-excel, .nut-xuat-excel {
-  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1) !important;
-}
-
-.nut-chinh:hover, .btn-chinh:hover, .nut-tiep-theo:hover, .nut-xac-nhan:hover, .btn-xuat-excel:hover, .nut-xuat-excel:hover {
-  transform: translateY(-2px);
-}
-
-.nut-chinh:active, .btn-chinh:active, .nut-tiep-theo:active, .nut-xac-nhan:active, .tab-btn:active {
-  transform: scale(0.97) !important;
-}
-
-/* ===== THONG BAO TRONG RONG ===== */
-.trang-thai-trong {
-  text-align: center;
-  padding: 3rem 1rem;
-  color: var(--mau-chu-phu);
-}
-
-.trang-thai-trong .icon-trong {
-  font-size: 3rem;
-  margin-bottom: 1rem;
-  opacity: 0.5;
-}
-
-.trang-thai-trong p {
-  font-size: 1rem;
-}
-
-/* ===== RESPONSIVE ===== */
-@media (max-width: 768px) {
-  .tieu-de-section h2 {
-    font-size: 1.6rem;
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
-}
-
-@media (max-width: 480px) {
-  .nut-chinh, .nut-phu, .nut-vang {
-    padding: 0.55rem 1.1rem;
-    font-size: 0.88rem;
+  .reveal-section {
+    opacity: 1 !important;
+    transform: none !important;
   }
 }

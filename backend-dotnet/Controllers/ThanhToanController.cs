@@ -4,6 +4,7 @@ using System.Net;
 using System.Security.Cryptography;
 using System.Text;
 using RestaurantApi.Data;
+using RestaurantApi.Services;
 
 namespace RestaurantApi.Controllers
 {
@@ -77,14 +78,85 @@ namespace RestaurantApi.Controllers
 
         // POST /api/ThanhToan/tao-ma-qr
         [HttpPost("tao-ma-qr")]
-        public IActionResult TaoMaQR([FromBody] QRDto dto)
+        public async Task<IActionResult> TaoMaQR([FromBody] QRDto dto)
         {
+            if (string.IsNullOrWhiteSpace(dto.MaDatBan))
+                return BadRequest(new { thongBao = "Mã đặt bàn không được để trống!" });
+
+            var don = await _db.DonDatBans.FirstOrDefaultAsync(d => d.MaDatBan == dto.MaDatBan.Trim());
+            if (don == null)
+                return NotFound(new { thongBao = "Không tìm thấy đơn đặt bàn!" });
+
+            if (don.TrangThai == "DaHuy")
+                return BadRequest(new { thongBao = "Đơn đặt bàn này đã bị hủy, không thể thanh toán!" });
+
+            if (don.TrangThaiCoc == "DaThanhToan")
+                return BadRequest(new { thongBao = "Đơn đặt bàn này đã được xác nhận thanh toán cọc trước đó!" });
+
+            long soTien = (long)don.TienCoc;
+            if (soTien <= 0)
+                return BadRequest(new { thongBao = "Đơn đặt bàn này không yêu cầu thanh toán tiền cọc!" });
+
             string soTK = "0123456789";
             string nganHang = "MB";
             string chuTK = "NHA HANG PHUONG NAM";
-            string noiDung = $"Dat coc {dto.MaDatBan}";
-            string qrUrl = $"https://img.vietqr.io/image/{nganHang}-{soTK}-compact2.png?amount={dto.SoTien}&addInfo={Uri.EscapeDataString(noiDung)}";
-            return Ok(new { soTaiKhoan = soTK, nganHang = "MB Bank", chuTaiKhoan = chuTK, soTien = dto.SoTien, noiDung, qrUrl });
+            string noiDung = $"Dat coc {don.MaDatBan}";
+            string qrUrl = $"https://img.vietqr.io/image/{nganHang}-{soTK}-compact2.png?amount={soTien}&addInfo={Uri.EscapeDataString(noiDung)}&accountName={Uri.EscapeDataString(chuTK)}";
+
+            return Ok(new
+            {
+                maDatBan = don.MaDatBan,
+                soTaiKhoan = soTK,
+                nganHang = "MB Bank",
+                chuTaiKhoan = chuTK,
+                soTien = soTien,
+                noiDung,
+                qrUrl
+            });
+        }
+
+        // POST /api/ThanhToan/xac-nhan-coc/{id}
+        // Nhân viên / Quản trị viên đối chiếu sao kê tài khoản và xác nhận thanh toán cọc thành công
+        [HttpPost("xac-nhan-coc/{id}")]
+        public async Task<IActionResult> XacNhanCoc(int id)
+        {
+            if (!AuthHelper.LaStaff(Request))
+                return StatusCode(403, new { thongBao = "Chỉ Nhân viên và Quản trị viên mới có quyền xác nhận cọc!" });
+
+            var don = await _db.DonDatBans.FindAsync(id);
+            if (don == null)
+                return NotFound(new { thongBao = "Không tìm thấy đơn đặt bàn!" });
+
+            if (don.TrangThai == "DaHuy")
+                return BadRequest(new { thongBao = "Đơn đặt bàn này đã bị hủy, không thể xác nhận cọc!" });
+
+            if (don.TrangThaiCoc == "DaThanhToan")
+                return BadRequest(new { thongBao = "Đơn đặt bàn này đã được xác nhận thanh toán cọc trước đó!" });
+
+            don.TrangThaiCoc = "DaThanhToan";
+
+            // Nếu đơn đang Chờ duyệt, tự động xác nhận đơn
+            if (don.TrangThai == "ChoDuyet")
+            {
+                don.TrangThai = "DaXacNhan";
+            }
+
+            // Đảm bảo bàn ăn ở trạng thái Đã đặt
+            var ban = await _db.BanAns.FindAsync(don.BanAnId);
+            if (ban != null && ban.TrangThai != "DangPhucVu" && ban.TrangThai != "BaoDuong")
+            {
+                ban.TrangThai = "DaDat";
+            }
+
+            await _db.SaveChangesAsync();
+            return Ok(new
+            {
+                thongBao = "Xác nhận tiền cọc thành công!",
+                id = don.Id,
+                maDatBan = don.MaDatBan,
+                trangThaiCoc = don.TrangThaiCoc,
+                trangThai = don.TrangThai
+            });
         }
 
         private string XayQueryString(SortedList<string, string> data)

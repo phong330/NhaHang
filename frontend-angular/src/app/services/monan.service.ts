@@ -3,10 +3,11 @@ import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { MonAn } from '../models/mon-an';
 import { AuthService } from './auth.service';
+import { API_BASE_URL } from './api.config';
 
 @Injectable({ providedIn: 'root' })
 export class MonanService {
-  private api = 'http://localhost:5000/api/MonAn';
+  private api = `${API_BASE_URL}/MonAn`;
   constructor(private http: HttpClient, private auth: AuthService) {}
 
   layTatCa(danhMuc?: string): Observable<MonAn[]> {

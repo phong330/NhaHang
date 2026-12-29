@@ -46,9 +46,16 @@ namespace RestaurantApi.Controllers
             [FromQuery] DateTime ngayDen,
             [FromQuery] int soNguoi = 1)
         {
+            if (soNguoi < 1) soNguoi = 1;
+
             if (ngayDen.Date < DateTime.Today)
             {
                 return BadRequest(new { thongBao = "Không thể tìm bàn trống cho ngày trong quá khứ! Vui lòng chọn từ hôm nay trở đi." });
+            }
+
+            if (ngayDen < DateTime.Now.AddMinutes(-5))
+            {
+                return BadRequest(new { thongBao = "Khung giờ này đã trôi qua! Vui lòng chọn khung giờ sắp tới hoặc ngày khác." });
             }
 
             // Khung giờ block: 2 tiếng mỗi lượt

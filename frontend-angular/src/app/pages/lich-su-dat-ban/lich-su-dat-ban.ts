@@ -3,6 +3,8 @@ import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { DatbanService } from '../../services/datban.service';
 import { AuthService } from '../../services/auth.service';
+import { ThanhtoanService } from '../../services/thanhtoan.service';
+import { dinhDangTienVND, layAnhBanLocal, layMaBan, tenKhuVucChuan } from '../../services/ban-hinh-anh.helper';
 import * as XLSX from 'xlsx';
 
 @Component({
@@ -17,12 +19,26 @@ export class LichSuDatBanComponent implements OnInit {
   dangTai = true;
   thongBaoLoi = '';
   tabHienTai: 'tatca' | 'hoatdong' | 'dahuy' = 'tatca';
+  thongTinQR: any = null;
+  hienQR = false;
 
   constructor(
     private datbanService: DatbanService,
+    private thanhtoanService: ThanhtoanService,
     public auth: AuthService,
     private cdr: ChangeDetectorRef
   ) {}
+
+  xemLaiQR(don: any) {
+    this.thanhtoanService.taoMaQR(don.maDatBan, don.tienCoc).subscribe({
+      next: (r: any) => {
+        this.thongTinQR = r;
+        this.hienQR = true;
+        this.cdr.detectChanges();
+      },
+      error: (err: any) => alert(err.error?.thongBao || 'Không thể tạo mã QR!')
+    });
+  }
 
   get soDonHoatDong(): number {
     return this.dsDon.filter(d => d.trangThai !== 'DaHuy').length;
@@ -86,7 +102,15 @@ export class LichSuDatBanComponent implements OnInit {
   }
 
   formatGia(g: number): string {
-    return (g || 0).toLocaleString('vi-VN') + 'đ';
+    return dinhDangTienVND(g);
+  }
+
+  anhBanDon(don: any): string {
+    return layAnhBanLocal({ loai: don?.loaiBan, sucChua: don?.soNguoi, tenBan: don?.tenBan });
+  }
+
+  maBanDon(don: any): string {
+    return layMaBan({ id: don?.banAnId, tenBan: don?.tenBan });
   }
 
   dinhDangNgayGio(val: any): string {
@@ -105,8 +129,7 @@ export class LichSuDatBanComponent implements OnInit {
   }
 
   tenLoaiBan(loai: string): string {
-    const map: any = { VIP: 'Phòng VIP', SanVuon: 'Sân Vườn', NgoaiTroi: 'Ngoài Trời', Thuong: 'Bàn Thường' };
-    return map[loai] || loai || 'Bàn Thường';
+    return tenKhuVucChuan(loai);
   }
 
   tenTrangThaiCoc(tt: string): string {

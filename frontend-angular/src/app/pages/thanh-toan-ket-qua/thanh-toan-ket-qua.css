@@ -1,71 +1,107 @@
+:host {
+  display: block;
+  background-color: var(--bg-page);
+}
+
 .trang-ket-qua {
-  min-height: 100vh;
+  min-height: calc(100vh - 72px);
   display: flex;
   align-items: center;
   justify-content: center;
-  background: #F7FBF9;
-  padding: 24px;
+  background-color: var(--bg-page);
+  padding: 28px 20px;
+  transition: var(--theme-transition);
 }
-.hop-ket-qua { 
-  background: #FFFFFF;
-  border-radius: 20px;
-  padding: 48px 40px;
-  text-align: center; 
+
+.hop-ket-qua {
+  background-color: var(--bg-surface);
+  border-radius: var(--radius-xl);
+  padding: clamp(28px, 5vw, 44px);
+  text-align: center;
   max-width: 520px;
   width: 100%;
-  box-shadow: 0 12px 40px rgba(64, 92, 80, 0.06); 
-  border: 1.5px solid #E3EDE7; 
-  animation: scaleIn 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+  box-shadow: var(--shadow-card);
+  border: 1px solid var(--border-color);
+  transition: var(--theme-transition);
 }
+
 .icon-ket-qua {
-  font-size: 4rem;
-  margin-bottom: 20px;
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  margin: 0 auto 20px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 }
+
+.icon-success {
+  background-color: var(--st-green-bg);
+  color: var(--st-green-text);
+  border: 1px solid var(--st-green-border);
+}
+
+.icon-error {
+  background-color: var(--st-red-bg);
+  color: var(--st-red-text);
+  border: 1px solid var(--st-red-border);
+}
+
 .hop-ket-qua h1 {
-  font-family: 'Playfair Display', serif;
-  font-size: 2rem;
-  margin-bottom: 12px;
-  font-weight: 700;
+  font-size: 1.75rem;
+  margin: 0 0 10px;
+  font-weight: 800;
 }
+
 .thanh-cong h1 {
-  color: #2D6A4F;
+  color: var(--st-green-text);
 }
+
 .that-bai h1 {
-  color: #DC2626;
+  color: var(--st-red-text);
 }
+
 .hop-ket-qua p {
-  color: #71847A;
-  line-height: 1.7;
-  margin-bottom: 16px;
+  color: var(--text-muted);
+  line-height: 1.68;
+  margin: 0 0 14px;
+  font-size: 0.94rem;
 }
+
 .ma-dat-ban-hien {
-  background: #E5F5EC;
-  border: 1.5px solid #CDEFE0;
-  border-radius: 10px;
-  padding: 16px 24px;
+  background-color: var(--bg-subtle);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  padding: 14px 18px;
   margin: 20px 0;
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 12px;
+  gap: 10px;
+  flex-wrap: wrap;
 }
+
 .ma-dat-ban-hien span {
-  color: #71847A;
-  font-size: .9rem;
+  color: var(--text-muted);
+  font-size: 0.9rem;
 }
+
 .ma-dat-ban-hien strong {
-  color: #2D4439;
-  font-size: 1.2rem;
-  letter-spacing: 1px;
+  color: var(--primary);
+  font-size: 1.15rem;
+  letter-spacing: 0.04em;
 }
+
 .ghi-chu-kq {
-  font-size: .85rem;
-  color: #71847A;
+  font-size: 0.85rem;
 }
+
 .ma-loi {
-  color: #DC2626;
-  font-size: .85rem;
+  color: var(--st-red-text) !important;
+  font-size: 0.86rem;
+  font-weight: 600;
 }
+
 .nhom-nut-kq {
   display: flex;
   gap: 12px;
@@ -73,32 +109,36 @@
   margin-top: 24px;
   flex-wrap: wrap;
 }
+
 .nut-xem-lich-su {
-  background: #CDEFE0;
-  color: #2D4439;
-  border: 1.5px solid #A7DEC4;
-  padding: 12px 24px;
-  border-radius: 8px;
-  text-decoration: none;
+  background-color: var(--primary);
+  color: #FFFFFF;
+  border: 1px solid var(--primary);
+  padding: 11px 22px;
+  border-radius: var(--radius-sm);
   font-weight: 600;
-  transition: all .2s;
-  box-shadow: 0 2px 8px rgba(64, 92, 80, 0.08);
+  font-size: 0.92rem;
+  transition: background-color 200ms ease, transform 200ms ease;
 }
+
 .nut-xem-lich-su:hover {
-  background: #BFEAD5;
+  background-color: var(--primary-hover);
   transform: translateY(-1px);
 }
+
 .nut-ve-trangchu {
-  background: #FFFFFF;
-  color: #1D4E89;
-  border: 1.5px solid #8FBCE3;
-  padding: 12px 24px;
-  border-radius: 8px;
-  text-decoration: none;
+  background-color: var(--bg-surface);
+  color: var(--text-primary);
+  border: 1px solid var(--border-strong);
+  padding: 11px 22px;
+  border-radius: var(--radius-sm);
   font-weight: 600;
-  transition: all .2s;
+  font-size: 0.92rem;
+  transition: background-color 200ms ease, border-color 200ms ease, color 200ms ease;
 }
+
 .nut-ve-trangchu:hover {
-  background: #B8D8F2;
-  color: #123866;
+  background-color: var(--bg-hover);
+  border-color: var(--primary);
+  color: var(--primary);
 }

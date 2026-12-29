@@ -10,7 +10,20 @@ namespace RestaurantApi.Controllers
     public class TaiKhoanController : ControllerBase
     {
         private readonly IConfiguration _cfg;
-        private string GoogleClientId => _cfg["Authentication:Google:ClientId"] ?? _cfg["GoogleSettings:ClientId"] ?? "596669911736-08pl881v6paa1cnb3pu65k2unav8s05h.apps.googleusercontent.com";
+        private string GoogleClientId
+        {
+            get
+            {
+                const string defaultId = "596669911736-08pl881v6paa1cnb3pu65k2unav8s05h.apps.googleusercontent.com";
+                var c1 = _cfg["Authentication:Google:ClientId"];
+                if (!string.IsNullOrWhiteSpace(c1) && !c1.StartsWith("YOUR_", StringComparison.OrdinalIgnoreCase))
+                    return c1.Trim();
+                var c2 = _cfg["GoogleSettings:ClientId"];
+                if (!string.IsNullOrWhiteSpace(c2) && !c2.StartsWith("YOUR_", StringComparison.OrdinalIgnoreCase))
+                    return c2.Trim();
+                return defaultId;
+            }
+        }
 
         public TaiKhoanController(IConfiguration cfg) { _cfg = cfg; }
 

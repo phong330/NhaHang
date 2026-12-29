@@ -6,8 +6,12 @@ import { AuthService } from '../../services/auth.service';
 import { DatbanService } from '../../services/datban.service';
 import { BanService } from '../../services/ban.service';
 import { MonanService } from '../../services/monan.service';
+import { ThanhtoanService } from '../../services/thanhtoan.service';
+import { ThemeService } from '../../services/theme.service';
 import { BanAn } from '../../models/ban-an';
 import { MonAn } from '../../models/mon-an';
+import { layAnhBanLocal, layMaBan, sapXepBanTheoMa, tenKhuVucChuan } from '../../services/ban-hinh-anh.helper';
+import { ANH_DU_PHONG_LOCAL, layAnhMonLocal } from '../../services/mon-an-hinh-anh.helper';
 import * as XLSX from 'xlsx';
 
 @Component({
@@ -53,10 +57,13 @@ export class AdminComponent {
   ];
 
   dangTai = true;
-  cheDoToi = false;
   hienMenuAdmin = false;
   tuKhoa = '';
   namHienTai = new Date().getFullYear();
+
+  get cheDoToi(): boolean {
+    return this.theme.isDark;
+  }
 
   cacLoaiBan = [
     { key: 'KhuA', ten: '🏛️ Khu vực A' },
@@ -76,10 +83,12 @@ export class AdminComponent {
 
   constructor(
     public auth: AuthService,
+    public theme: ThemeService,
     private router: Router,
     private datbanService: DatbanService,
     private banService: BanService,
     private monanService: MonanService,
+    private thanhtoanService: ThanhtoanService,
     private cdr: ChangeDetectorRef
   ) {
     this.taiDuLieu();
@@ -148,6 +157,19 @@ export class AdminComponent {
     });
   }
 
+  xacNhanCoc(don: any) {
+    if (!confirm(`Xác nhận đã nhận tiền cọc ${this.formatGia(don.tienCoc)} cho đơn ${don.maDatBan}?`)) return;
+    this.thanhtoanService.xacNhanCoc(don.id).subscribe({
+      next: (res: any) => {
+        alert(res.thongBao || 'Xác nhận cọc thành công!');
+        this.taiDonDatBan();
+        this.taiThongKe();
+        this.taiBanAn();
+      },
+      error: (err: any) => alert(err.error?.thongBao || 'Xác nhận cọc thất bại!')
+    });
+  }
+
   tenTrangThai(tt: string): string {
     const m: any = { ChoDuyet:'Chờ duyệt', DaXacNhan:'Đã xác nhận', DangAn:'Đang phục vụ', HoanThanh:'Hoàn thành', DaHuy:'Đã hủy' };
     return m[tt] || tt;
@@ -164,8 +186,8 @@ export class AdminComponent {
   }
 
   mauTrangThaiBan(tt: string): string {
-    const m: any = { Trong: 'badge-xacnhan', DaDat: 'badge-cho', DangPhucVu: 'badge-dangphucvu', BaoDuong: 'badge-khongkhadung' };
-    return m[tt] || 'badge-cho';
+    const m: any = { Trong: 'ban-trong', DaDat: 'ban-da-dat', DangPhucVu: 'ban-dang-phuc-vu', BaoDuong: 'bao-duong' };
+    return m[tt] || 'ban-trong';
   }
 
   get maxDoanhThu(): number {
@@ -266,7 +288,27 @@ export class AdminComponent {
 
   // ===== BAN AN =====
   taiBanAn() {
-    this.banService.layTatCa().subscribe({ next: ds => { this.dsBanAn = ds; this.cdr.detectChanges(); }, error: () => {} });
+    this.banService.layTatCa().subscribe({
+      next: ds => {
+        this.dsBanAn = sapXepBanTheoMa(Array.isArray(ds) ? ds : []);
+        this.cdr.detectChanges();
+      },
+      error: () => {}
+    });
+  }
+
+  anhBan(ban: BanAn): string {
+    return layAnhBanLocal(ban);
+  }
+
+  anhMon(mon: MonAn): string {
+    return layAnhMonLocal(mon);
+  }
+
+  readonly fallbackImg = ANH_DU_PHONG_LOCAL;
+
+  maBan(ban: BanAn): string {
+    return layMaBan(ban);
   }
 
   batDauThemBan() {
@@ -286,13 +328,7 @@ export class AdminComponent {
   luuBan() {
     if (!this.formBan.tenBan.trim()) { alert('Vui lòng nhập tên bàn!'); return; }
     if (!this.formBan.hinh || !this.formBan.hinh.trim()) {
-      this.formBan.hinh = this.formBan.sucChua <= 2
-        ? 'https://images.unsplash.com/photo-1550966871-3ed3cdb5ed0c?auto=format&fit=crop&w=800&q=80'
-        : this.formBan.sucChua <= 4
-        ? 'https://images.unsplash.com/photo-1555396273-367ea4eb4db5?auto=format&fit=crop&w=800&q=80'
-        : this.formBan.sucChua <= 6
-        ? 'https://images.unsplash.com/photo-1552566626-52f8b828add9?auto=format&fit=crop&w=800&q=80'
-        : 'https://images.unsplash.com/photo-1537047902294-62a40c20a6ae?auto=format&fit=crop&w=800&q=80';
+      this.formBan.hinh = layAnhBanLocal(this.formBan);
     }
     const obs = this.dangSuaBan
       ? this.banService.suaBan(this.banDangSuaId, this.formBan)
@@ -313,15 +349,7 @@ export class AdminComponent {
   }
 
   tenLoaiBan(l: string): string {
-    const m: any = {
-      KhuA: 'Khu vực A',
-      KhuB: 'Khu vực B',
-      VIP: 'Khu VIP',
-      Thuong: 'Khu vực A',
-      SanVuon: 'Khu vực B',
-      NgoaiTroi: 'Khu vực B'
-    };
-    return m[l] || l;
+    return tenKhuVucChuan(l);
   }
 
   // ===== MON AN =====

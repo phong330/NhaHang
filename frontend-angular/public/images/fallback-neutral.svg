@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600" viewBox="0 0 800 600" role="img" aria-label="Ảnh minh họa Nhà hàng Phương Nam">
+  <rect width="800" height="600" fill="#E2E8F0"/>
+  <g fill="none" stroke="#64748B" stroke-width="14" stroke-linecap="round" stroke-linejoin="round" opacity="0.65">
+    <circle cx="400" cy="270" r="88"/>
+    <path d="M265 185v68c0 18 14 32 32 32h12v100"/>
+    <path d="M287 185v100"/>
+    <path d="M535 185v200"/>
+    <path d="M535 185c-28 0-48 24-48 56v44h48"/>
+  </g>
+  <text x="400" y="455" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="24" font-weight="600" fill="#475569">Nhà Hàng Phương Nam</text>
+</svg>

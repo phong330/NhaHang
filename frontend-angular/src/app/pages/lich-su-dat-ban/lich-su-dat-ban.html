@@ -1,70 +1,132 @@
 <div class="trang-lich-su">
-  <div class="hero-lich-su">
-    <h1>Lịch Sử Đặt Bàn</h1>
-    <p style="color:#71847A;margin-top:6px;font-size:1rem;">Theo dõi trạng thái và quản lý các lịch đặt bàn của bạn</p>
-  </div>
+  <section class="hero-lich-su">
+    <div class="hero-inner">
+      <span class="hero-badge">Quản lý đặt chỗ</span>
+      <h1>Lịch Sử Đặt Bàn</h1>
+      <p class="hero-mo-ta">Theo dõi trạng thái, quét lại mã VietQR và xuất lịch sử đặt bàn của bạn</p>
+    </div>
+  </section>
+
   <div class="container">
-    <div *ngIf="dangTai" class="trang-tai">⏳ Đang tải danh sách đặt bàn...</div>
+    <div *ngIf="dangTai" class="trang-tai">
+      <div class="spinner"></div>
+      <p>Đang tải danh sách đặt bàn...</p>
+    </div>
 
     <div *ngIf="!dangTai && thongBaoLoi" class="trong-du-lieu">
-      <p>⚠️ {{thongBaoLoi}}</p>
-      <button (click)="taiDuLieu()" class="nut-dat-ngay" style="border:none;cursor:pointer;margin-top:12px;">Thử lại</button>
+      <p>{{thongBaoLoi}}</p>
+      <button type="button" (click)="taiDuLieu()" class="nut-dat-ngay">Thử lại</button>
     </div>
 
     <div *ngIf="!dangTai && !thongBaoLoi && dsDon.length === 0" class="trong-du-lieu">
-      <p>📋 Bạn chưa có lịch đặt bàn nào.</p>
+      <p>Bạn chưa có lịch đặt bàn nào.</p>
       <a routerLink="/dat-ban" class="nut-dat-ngay">Đặt bàn ngay</a>
     </div>
 
-    <!-- Thanh cong cu: Bo loc trang thai & Xuat Excel/CSV -->
+    <!-- Thanh công cụ: Bộ lọc trạng thái & Xuất Excel -->
     <div class="thanh-dieu-khien-ls" *ngIf="!dangTai && dsDon.length > 0">
       <div class="nhom-tab-loc">
-        <button class="tab-btn" [class.active]="tabHienTai==='tatca'" (click)="tabHienTai='tatca'">
+        <button type="button" class="tab-btn" [class.active]="tabHienTai==='tatca'" (click)="tabHienTai='tatca'">
           Tất cả ({{dsDon.length}})
         </button>
-        <button class="tab-btn" [class.active]="tabHienTai==='hoatdong'" (click)="tabHienTai='hoatdong'">
-          🟢 Đang đặt ({{soDonHoatDong}})
+        <button type="button" class="tab-btn" [class.active]="tabHienTai==='hoatdong'" (click)="tabHienTai='hoatdong'">
+          Đang đặt ({{soDonHoatDong}})
         </button>
-        <button class="tab-btn" [class.active]="tabHienTai==='dahuy'" (click)="tabHienTai='dahuy'">
-          🔴 Đã hủy ({{soDonDaHuy}})
+        <button type="button" class="tab-btn" [class.active]="tabHienTai==='dahuy'" (click)="tabHienTai='dahuy'">
+          Đã hủy ({{soDonDaHuy}})
         </button>
       </div>
 
       <div class="nhom-nut-xuat">
-        <button (click)="xuatExcel()" class="nut-xuat-excel" title="Xuất file Excel (.xlsx) chuẩn OpenXML, mở trực tiếp xem ngay không cảnh báo">
-          📊 Xuất Excel ({{dsDonHienThi.length}})
+        <button type="button" (click)="xuatExcel()" class="nut-xuat-excel" title="Xuất file Excel (.xlsx)">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          <span>Xuất Excel ({{dsDonHienThi.length}})</span>
         </button>
       </div>
     </div>
 
-    <!-- Danh sach don -->
-    <div *ngIf="!dangTai && dsDonHienThi.length > 0">
-      <div class="the-don" *ngFor="let don of dsDonHienThi">
+    <!-- Danh sách đơn -->
+    <div class="ds-don-grid" *ngIf="!dangTai && dsDonHienThi.length > 0">
+      <article class="the-don" *ngFor="let don of dsDonHienThi">
         <div class="don-header">
-          <div>
+          <div class="don-header-left">
             <span class="ma-dat-ban">{{don.maDatBan}}</span>
             <span [class]="'badge-tt ' + mauTrangThai(don.trangThai)">
               <span class="tt-dot"></span>
               {{tenTrangThai(don.trangThai)}}
             </span>
           </div>
-          <button class="nut-huy" *ngIf="don.trangThai === 'ChoDuyet'" (click)="huyDon(don.id)">✕ Hủy đặt bàn</button>
+          <button type="button" class="nut-huy" *ngIf="don.trangThai === 'ChoDuyet'" (click)="huyDon(don.id)">
+            Hủy đặt bàn
+          </button>
         </div>
+
         <div class="don-body">
-          <div class="don-info"><span>🪑</span><span>Bàn: <strong>{{don.tenBan || ('Bàn #' + don.banAnId)}}</strong> ({{don.loaiBan || 'Thường'}})</span></div>
-          <div class="don-info"><span>📅</span><span>Thời gian: <strong>{{dinhDangNgayGio(don.ngayDen)}}</strong></span></div>
-          <div class="don-info"><span>👥</span><span>Số khách: <strong>{{don.soNguoi}} người</strong></span></div>
-          <div class="don-info" *ngIf="don.tienCoc > 0">
-            <span>💰</span>
-            <span>Cọc: <strong>{{formatGia(don.tienCoc)}}</strong>
-              <span [class]="'badge-tt ' + (don.trangThaiCoc === 'DaThanhToan' ? 'da-thanh-toan' : don.trangThaiCoc === 'KhongCanCoc' ? 'khong-can-coc' : 'chua-thanh-toan')" style="margin-left:6px; font-size:0.72rem; padding:2px 8px;">
+          <div class="don-ban-row">
+            <img [src]="anhBanDon(don)" [alt]="don.tenBan || 'Bàn ăn'" class="don-ban-thumb" loading="lazy" />
+            <div class="don-ban-text">
+              <div class="don-info">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 9V6a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v3"/><path d="M3 11v5a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-5a2 2 0 0 0-4 0v2H7v-2a2 2 0 0 0-4 0Z"/></svg>
+                <span>Bàn: <strong>{{don.tenBan || ('Bàn #' + don.banAnId)}}</strong> ({{tenLoaiBan(don.loaiBan)}})</span>
+              </div>
+              <div class="don-info">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                <span>Thời gian: <strong>{{dinhDangNgayGio(don.ngayDen)}}</strong></span>
+              </div>
+              <div class="don-info">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                <span>Số khách: <strong>{{don.soNguoi}} người</strong></span>
+              </div>
+            </div>
+          </div>
+          <div class="don-info don-info-coc" *ngIf="don.tienCoc > 0">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+            <span class="coc-wrap">
+              Cọc: <strong>{{formatGia(don.tienCoc)}}</strong>
+              <span [class]="'badge-tt ' + (don.trangThaiCoc === 'DaThanhToan' ? 'da-thanh-toan' : don.trangThaiCoc === 'KhongCanCoc' ? 'khong-can-coc' : 'chua-thanh-toan')">
                 <span class="tt-dot"></span>
-                {{don.trangThaiCoc === 'DaThanhToan' ? 'Đã thanh toán' : don.trangThaiCoc === 'KhongCanCoc' ? 'Không cần cọc' : 'Chờ thanh toán'}}
+                {{don.trangThaiCoc === 'DaThanhToan' ? 'Đã thanh toán' : don.trangThaiCoc === 'KhongCanCoc' ? 'Không cọc' : 'Chờ cọc'}}
               </span>
+              <button
+                type="button"
+                *ngIf="don.trangThaiCoc === 'ChuaThanhToan' && don.trangThai !== 'DaHuy'"
+                (click)="xemLaiQR(don)"
+                class="nut-quet-qr-nho">
+                Quét mã cọc
+              </button>
             </span>
           </div>
-          <div class="don-info" *ngIf="don.ghiChu"><span>📝</span><span>Ghi chú: {{don.ghiChu}}</span></div>
+          <div class="don-info" *ngIf="don.ghiChu">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+            <span>Ghi chú: {{don.ghiChu}}</span>
+          </div>
         </div>
+      </article>
+    </div>
+
+    <!-- POPUP QR CHUYỂN KHOẢN -->
+    <div class="overlay-qr" *ngIf="hienQR" (click)="hienQR=false">
+      <div class="popup-qr" (click)="$event.stopPropagation()">
+        <div class="popup-qr-header">
+          <h3>Quét mã VietQR để thanh toán</h3>
+          <p>Mở ứng dụng ngân hàng hoặc ví điện tử để quét mã chuyển tiền</p>
+        </div>
+
+        <div class="qr-img-box">
+          <img [src]="thongTinQR?.qrUrl" alt="QR Code" class="qr-img-ls">
+        </div>
+
+        <div class="tt-chuyen-khoan-card">
+          <div class="dong-ck"><span>Ngân hàng:</span><strong>{{thongTinQR?.nganHang}}</strong></div>
+          <div class="dong-ck"><span>Số tài khoản:</span><strong class="ck-stk">{{thongTinQR?.soTaiKhoan}}</strong></div>
+          <div class="dong-ck"><span>Chủ tài khoản:</span><strong>{{thongTinQR?.chuTaiKhoan}}</strong></div>
+          <div class="dong-ck"><span>Số tiền cọc:</span><strong class="ck-tien">{{formatGia(thongTinQR?.soTien)}}</strong></div>
+          <div class="dong-ck"><span>Nội dung chuyển:</span><strong class="ck-nd">{{thongTinQR?.noiDung}}</strong></div>
+        </div>
+
+        <button type="button" (click)="hienQR=false" class="nut-chinh nut-dong-modal">
+          Đóng
+        </button>
       </div>
     </div>
 

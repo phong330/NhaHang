@@ -165,11 +165,11 @@ INSERT INTO MonAn (TenMon, DanhMuc, Gia, Hinh, MoTa, NoiBat, ConHang) VALUES
  N'Soup bí đỏ Nhật xay nhuyễn mịn màng, hòa quyện cùng kem tươi béo ngậy và hạnh nhân lát rang thơm.', 0, 1),
 
 (N'Gỏi ngó sen tôm thịt chua ngọt', N'KhaiVi', 85000,
- 'https://images.unsplash.com/photo-1684675124739-bef0072d108a?auto=format&fit=crop&w=600&q=80',
+ 'https://thumb.wikimedia.org/wikipedia/commons/thumb/6/68/Vietnamese_mango_salad_with_shrimp.jpg/960px-Vietnamese_mango_salad_with_shrimp.jpg',
  N'Ngó sen tươi giòn sần sật bóp thấu cùng tôm sú luộc, thịt ba chỉ và nước mắm chua cay truyền thống.', 1, 1),
 
 (N'Nem nướng Nha Trang cuốn bánh tráng', N'KhaiVi', 95000,
- 'https://images.unsplash.com/photo-1695754151519-4f5f132a393d?auto=format&fit=crop&w=600&q=80',
+ 'https://upload.wikimedia.org/wikipedia/commons/7/77/M%E1%BA%B9t_nem_n%C6%B0%E1%BB%9Bng_Nha_Trang.jpg',
  N'Nem nướng than hoa thơm lừng ăn kèm bánh tráng chiên giòn, dưa leo, xoài xanh và nước chấm gan nếp.', 1, 1),
 
 (N'Khoai tây múi cau chiên bơ tỏi', N'KhaiVi', 45000,
@@ -177,12 +177,12 @@ INSERT INTO MonAn (TenMon, DanhMuc, Gia, Hinh, MoTa, NoiBat, ConHang) VALUES
  N'Khoai tây nhập khẩu cắt múi cau chiên vàng ruộm, lắc bột phô mai hoặc bơ tỏi đậm đà.', 0, 1),
 
 (N'Salad ức gà sốt mè rang Nhật Bản', N'KhaiVi', 69000,
- 'https://images.unsplash.com/photo-1512621776951-a57141f2eefd?auto=format&fit=crop&w=600&q=80',
+ 'https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0b/Caesar_Salad_%26_Grilled_Chicken_%2830548011308%29.jpg/960px-Caesar_Salad_%26_Grilled_Chicken_%2830548011308%29.jpg',
  N'Rau xà lách thủy canh tươi mát, cà chua bi, trứng cút cùng ức gà nướng xé sợi sốt mè rang.', 0, 1),
 
 -- ===== 2. MÓN CHÍNH (10 món) =====
 (N'Bò nướng lá lốt mỡ chài', N'MonChinh', 185000,
- 'https://images.unsplash.com/photo-1644288232801-2b40ff99d54f?auto=format&fit=crop&w=600&q=80',
+ 'https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8f/B%C3%B2_n%C6%B0%E1%BB%9Bng_l%C3%A1_l%E1%BB%91t_%2839354093491%29.jpg/960px-B%C3%B2_n%C6%B0%E1%BB%9Bng_l%C3%A1_l%E1%BB%91t_%2839354093491%29.jpg',
  N'Thịt bò tươi ướp gia vị đậm đà cuộn trong lá lốt bánh tẻ nướng than hoa thơm nức mũi.', 1, 1),
 
 (N'Bò bít tết sốt tiêu đen thượng hạng', N'MonChinh', 265000,
@@ -190,19 +190,19 @@ INSERT INTO MonAn (TenMon, DanhMuc, Gia, Hinh, MoTa, NoiBat, ConHang) VALUES
  N'Thăn bò Úc mềm mọng nước áp chảo chín tới, rưới sốt tiêu đen Phú Quốc cay nồng thơm lừng.', 1, 1),
 
 (N'Cá lóc đồng kho tộ Nam Bộ', N'MonChinh', 145000,
- 'https://images.unsplash.com/photo-1773901344817-537194056c1a?auto=format&fit=crop&w=600&q=80',
+ 'https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7c/C%C3%A1_kho_t%E1%BB%99%2C_c%C3%A1_h%C3%BA.jpg/960px-C%C3%A1_kho_t%E1%BB%99%2C_c%C3%A1_h%C3%BA.jpg',
  N'Cá lóc đồng tươi kho tộ đất nước hàng sánh đặc, vị mặn ngọt đậm đà, rắc tiêu ớt cay thơm.', 1, 1),
 
 (N'Lẩu riêu cua đồng bắp bò sườn sụn', N'MonChinh', 345000,
- 'https://images.unsplash.com/photo-1550388341-d3d5ac2a724e?auto=format&fit=crop&w=600&q=80',
+ 'https://thumb.wikimedia.org/wikipedia/commons/thumb/9/90/L%E1%BA%A9u_b%C3%B2_t%E1%BA%A1i_qu%C3%A1n_B%C3%B2_c%C6%B0%E1%BB%9Di_%283%29.jpg/960px-L%E1%BA%A9u_b%C3%B2_t%E1%BA%A1i_qu%C3%A1n_B%C3%B2_c%C6%B0%E1%BB%9Di_%283%29.jpg',
  N'Gạch cua đồng béo ngậy nấu giấm bỗng chua dịu, ăn kèm bắp bò hoa giòn sần sật và sườn sụn non.', 1, 1),
 
 (N'Cơm gà Hội An xé phay đặc sản', N'MonChinh', 95000,
- 'https://images.unsplash.com/photo-1598515214211-89d3c73ae83b?auto=format&fit=crop&w=600&q=80',
+ 'https://thumb.wikimedia.org/wikipedia/commons/thumb/5/50/Hainanese_chicken_rice_in_hk.jpg/960px-Hainanese_chicken_rice_in_hk.jpg',
  N'Cơm nấu nước luộc gà vàng ươm dẻo thơm, thịt gà ta xé bóp gỏi hành tây rau răm đậm vị.', 0, 1),
 
 (N'Heo quay da giòn bánh hỏi Nam Bộ', N'MonChinh', 220000,
- 'https://images.unsplash.com/photo-1504649346668-2cc86afaa2e1?auto=format&fit=crop&w=600&q=80',
+ 'https://thumb.wikimedia.org/wikipedia/commons/thumb/8/87/D%C4%A9a_heo_quay_%E1%BB%9F_St_ng26th11n2020_%282%29.jpg/960px-D%C4%A9a_heo_quay_%E1%BB%9F_St_ng26th11n2020_%282%29.jpg',
  N'Thịt ba chỉ heo quay lò than da nổ giòn tan rụm, thịt mềm ngọt ăn cùng bánh hỏi mỡ hành.', 0, 0), -- Tạm hết hàng
 
 (N'Sườn cừu nướng thảo mộc đút lò', N'MonChinh', 295000,
@@ -227,7 +227,7 @@ INSERT INTO MonAn (TenMon, DanhMuc, Gia, Hinh, MoTa, NoiBat, ConHang) VALUES
  N'Vỏ chả giò rế chiên vàng ươm, nhân tôm, mực, củ năng giòn ngọt chấm sốt mayonnaise chua ngọt.', 0, 1),
 
 (N'Mực khoanh chiên giòn sốt Tartar', N'HaiSan', 99000,
- 'https://images.unsplash.com/photo-1599488615731-7e5c2823ff28?auto=format&fit=crop&w=600&q=80',
+ 'https://images.unsplash.com/photo-1751094069257-7d9a6cf50cce?auto=format&fit=crop&w=600&q=80',
  N'Mực ống tươi cắt khoanh tẩm bột xù chiên vàng, giòn bên ngoài mềm ngọt bên trong.', 0, 1),
 
 (N'Cá hồi Nauy áp chảo sốt bơ chanh', N'HaiSan', 245000,
@@ -239,11 +239,11 @@ INSERT INTO MonAn (TenMon, DanhMuc, Gia, Hinh, MoTa, NoiBat, ConHang) VALUES
  N'Tôm càng xanh sông lớn rang lớp muối tuyết mỏng thơm cay, thịt tôm ngọt lịm chắc nịch.', 1, 1),
 
 (N'Tôm hùm bỏ lò phô mai hảo hạng', N'HaiSan', 480000,
- 'https://images.unsplash.com/photo-1559847844-5315695dadae?auto=format&fit=crop&w=600&q=80',
+ 'https://thumb.wikimedia.org/wikipedia/commons/thumb/4/48/Lobster_Thermidor_entree.jpg/960px-Lobster_Thermidor_entree.jpg',
  N'Tôm hùm bông tươi sống chẻ đôi, phủ lớp phô mai Mozzarella đút lò nướng vàng ươm béo ngậy.', 1, 1),
 
 (N'Lẩu Thái hải sản chua cay thập cẩm', N'HaiSan', 365000,
- 'https://images.unsplash.com/photo-1569718212165-3a8278d5f624?auto=format&fit=crop&w=600&q=80',
+ 'https://thumb.wikimedia.org/wikipedia/commons/thumb/2/20/Thai_suki%2C_Thai_hot_pot_ingredients%2C_Bangkok%2C_Thailand.jpg/960px-Thai_suki%2C_Thai_hot_pot_ingredients%2C_Bangkok%2C_Thailand.jpg',
  N'Nước dùng lẩu hầm xương ngọt thanh cay nồng vị sả ớt, ngập tràn tôm sú, mực, ngao và cá hồi.', 1, 1),
 
 (N'Cơm chiên hải sản hoàng kim', N'HaiSan', 115000,
@@ -251,44 +251,44 @@ INSERT INTO MonAn (TenMon, DanhMuc, Gia, Hinh, MoTa, NoiBat, ConHang) VALUES
  N'Hạt cơm rang tơi xốp bao phủ lớp lòng đỏ trứng muối bùi béo, xào cùng tôm mực tươi ngon.', 0, 1),
 
 (N'Mì Ý hải sản sốt Marinara cay', N'HaiSan', 135000,
- 'https://images.unsplash.com/photo-1551183053-bf91a1d81141?auto=format&fit=crop&w=600&q=80',
+ 'https://thumb.wikimedia.org/wikipedia/commons/thumb/8/81/Spaghetti_Marinara_It-Tokk_Victoria_Gozo.jpg/960px-Spaghetti_Marinara_It-Tokk_Victoria_Gozo.jpg',
  N'Sợi mì spaghetti dai ngon nấu cùng tôm, vẹm xanh, mực tươi trong nước sốt cà chua thảo mộc thơm nồng.', 0, 1),
 
 (N'Cua hoàng đế hấp bia nước dừa', N'HaiSan', 520000,
- 'https://images.unsplash.com/photo-1559737558-2f5a35f4523b?auto=format&fit=crop&w=600&q=80',
+ 'https://thumb.wikimedia.org/wikipedia/commons/thumb/9/91/Alaskan_King_Crab_Legs_%283241225745%29.jpg/960px-Alaskan_King_Crab_Legs_%283241225745%29.jpg',
  N'Cua hoàng đế tươi sống hấp bia cùng nước dừa xiêm, thịt cua ngọt tự nhiên chắc nịch thơm ngậy.', 1, 1),
 
 (N'Hàu nướng phô mai bơ tỏi', N'HaiSan', 189000,
- 'https://images.unsplash.com/photo-1758972573163-0b41f3691422?auto=format&fit=crop&w=600&q=80',
+ 'https://thumb.wikimedia.org/wikipedia/commons/thumb/8/81/Oysters_Rockefeller_at_a_restaurant.jpg/960px-Oysters_Rockefeller_at_a_restaurant.jpg',
  N'Hàu sữa béo mập nướng than hoa phủ lớp phô mai Mozzarella kéo sợi và sốt bơ tỏi phi thơm phức.', 1, 1),
 
 -- ===== 4. MÓN CHAY (7 món) =====
 (N'Đậu hũ non sốt nấm truffle', N'MonChay', 125000,
- 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=600&q=80',
+ 'https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ad/Vegan_Mapo_Tofu_%2830679011112%29.jpg/960px-Vegan_Mapo_Tofu_%2830679011112%29.jpg',
  N'Đậu hũ non mịn mềm chiên sơ lướt ván, rưới sốt nấm hương và tinh dầu nấm truffle quý giá thơm lừng.', 1, 1),
 
 (N'Cơm chiên ngũ sắc chay hạt sen', N'MonChay', 89000,
- 'https://images.unsplash.com/photo-1512058564366-18510be2db19?auto=format&fit=crop&w=600&q=80',
+ 'https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2a/Kerala_vegetable_fried_rice_2.jpg/960px-Kerala_vegetable_fried_rice_2.jpg',
  N'Cơm rang gạo lứt tơi xốp kết hợp hạt sen Huế bùi bùi, ngô ngọt, đậu Hà Lan và nấm đông cô thanh nhẹ.', 0, 1),
 
 (N'Lẩu nấm thập cẩm chay thanh tịnh', N'MonChay', 275000,
- 'https://images.unsplash.com/photo-1476124369491-e7addf5db371?auto=format&fit=crop&w=600&q=80',
+ 'https://thumb.wikimedia.org/wikipedia/commons/thumb/3/35/Mushroom_hot_pot_2.jpg/960px-Mushroom_hot_pot_2.jpg',
  N'Nước lẩu hầm từ củ quả ngọt thanh tự nhiên, ăn kèm 8 loại nấm quý: đùi gà, linh chi, kim châm, mộc nhĩ, bào ngư.', 1, 1),
 
 (N'Nấm đùi gà áp chảo sốt tiêu đen', N'MonChay', 115000,
- 'https://images.unsplash.com/photo-1541832676-9b763b0239ab?auto=format&fit=crop&w=600&q=80',
+ 'https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ea/Grilled_mushrooms_Liouhe_Night_Market_Kaohsiung_May_2026.jpg/960px-Grilled_mushrooms_Liouhe_Night_Market_Kaohsiung_May_2026.jpg',
  N'Nấm đùi gà tươi dày thịt áp chảo xém vàng thơm nức, ngập trong nước sốt tiêu đen Phú Quốc sánh mịn.', 0, 1),
 
 (N'Gỏi ngó sen hoa chuối chay', N'MonChay', 85000,
- 'https://images.unsplash.com/photo-1684675124739-bef0072d108a?auto=format&fit=crop&w=600&q=80',
+ 'https://thumb.wikimedia.org/wikipedia/commons/thumb/c/ce/N%E1%BB%99m_hoa_chu%E1%BB%91i.png/960px-N%E1%BB%99m_hoa_chu%E1%BB%91i.png',
  N'Ngó sen giòn sần sật bóp thấu cùng hoa chuối non bào sợi, đậu hũ chiên giòn, rau răm và nước mắm chay chua cay.', 0, 1),
 
 (N'Chả giò chay nấm kim châm giòn rụm', N'MonChay', 79000,
- 'https://images.unsplash.com/photo-1515022376298-7333f33e704b?auto=format&fit=crop&w=600&q=80',
+ 'https://thumb.wikimedia.org/wikipedia/commons/thumb/5/51/Vietnamese_fried_spring_rolls_in_Ho_Chi_Minh_City%2C_Vietnam.jpg/960px-Vietnamese_fried_spring_rolls_in_Ho_Chi_Minh_City%2C_Vietnam.jpg',
  N'Chả giò vỏ rế giòn tan cuốn nhân khoai môn, đậu xanh, nấm kim châm và củ sắn, chấm sốt tương ngọt béo bùi.', 0, 1),
 
 (N'Canh rong biển hạt sen đậu hũ non', N'MonChay', 75000,
- 'https://images.unsplash.com/photo-1547592180-85f173990554?auto=format&fit=crop&w=600&q=80',
+ 'https://thumb.wikimedia.org/wikipedia/commons/thumb/2/22/Clear_Soup_2018-04-02_%281%29.jpg/960px-Clear_Soup_2018-04-02_%281%29.jpg',
  N'Canh thanh nhiệt giải độc với rong biển tươi Hàn Quốc, hạt sen bùi ngậy và đậu hũ non tan trong miệng.', 0, 1),
 
 -- ===== 5. ĐỒ UỐNG (9 món) =====
@@ -297,15 +297,15 @@ INSERT INTO MonAn (TenMon, DanhMuc, Gia, Hinh, MoTa, NoiBat, ConHang) VALUES
  N'Cam sành tươi mọng nước ép lạnh giữ trọn vẹn vitamin C và hương vị tự nhiên ngọt thanh.', 1, 1),
 
 (N'Trà đào cam sả hạt chia mát lạnh', N'DoUong', 55000,
- 'https://images.unsplash.com/photo-1556679343-c7306c1976bc?auto=format&fit=crop&w=600&q=80',
+ 'https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6b/Peach_iced_tea_with_orange_slices.jpg/960px-Peach_iced_tea_with_orange_slices.jpg',
  N'Trà ô long thượng hạng ủ lạnh kết hợp miếng đào giòn ngọt, tinh dầu sả thơm và hạt chia bổ dưỡng.', 1, 1),
 
 (N'Sinh tố bơ sáp Đắk Lắk cốt dừa', N'DoUong', 60000,
- 'https://images.unsplash.com/photo-1557753478-d111aef068be?auto=format&fit=crop&w=600&q=80',
+ 'https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a5/Sinh_t%E1%BB%91_b%C6%A1.jpg/960px-Sinh_t%E1%BB%91_b%C6%A1.jpg',
  N'Bơ sáp dẻo quánh xay cùng sữa đặc và nước cốt dừa nguyên chất béo ngậy thơm ngon.', 0, 1),
 
 (N'Trà sen vàng kem cheese macchiato', N'DoUong', 50000,
- 'https://images.unsplash.com/photo-1576092768241-dec231879fc3?auto=format&fit=crop&w=600&q=80',
+ 'https://thumb.wikimedia.org/wikipedia/commons/thumb/5/53/Pearl_Milk_Tea_in_Chun_Shui_Tang.jpg/960px-Pearl_Milk_Tea_in_Chun_Shui_Tang.jpg',
  N'Trà hạt sen bùi béo phủ lớp kem cheese mặn mặn ngọt ngọt mịn màng phía trên.', 0, 1),
 
 (N'Bia Sài Gòn Special ướp lạnh (330ml)', N'DoUong', 38000,
@@ -321,11 +321,11 @@ INSERT INTO MonAn (TenMon, DanhMuc, Gia, Hinh, MoTa, NoiBat, ConHang) VALUES
  N'Vang đỏ Cabernet Sauvignon hương thơm quả mọng chín, gỗ sồi nồng nàn quyến rũ.', 1, 1),
 
 (N'Nước dừa xiêm Bến Tre tươi ướp lạnh', N'DoUong', 40000,
- 'https://images.unsplash.com/photo-1525385133512-2f3bdd039054?auto=format&fit=crop&w=600&q=80',
+ 'https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5c/Coconut_Drink%2C_Pangandaran.JPG/960px-Coconut_Drink%2C_Pangandaran.JPG',
  N'Dừa xiêm ngọt thanh mát lành nguyên trái, giải nhiệt hoàn hảo sau bữa tiệc ấm cúng.', 0, 1),
 
 (N'Cà phê trứng Hà Nội truyền thống', N'DoUong', 55000,
- 'https://images.unsplash.com/photo-1461023058943-07fcbe16d735?auto=format&fit=crop&w=600&q=80',
+ 'https://thumb.wikimedia.org/wikipedia/commons/thumb/2/22/C%C3%A0_ph%C3%AA_tr%E1%BB%A9ng.jpg/960px-C%C3%A0_ph%C3%AA_tr%E1%BB%A9ng.jpg',
  N'Cà phê phin Robusta đậm vị quyện lớp kem lòng đỏ trứng gà ta đánh bông mịn xốp béo ngậy thơm lừng.', 1, 1),
 
 -- ===== 6. TRÁNG MIỆNG (7 món) =====
@@ -334,7 +334,7 @@ INSERT INTO MonAn (TenMon, DanhMuc, Gia, Hinh, MoTa, NoiBat, ConHang) VALUES
  N'Từng viên khúc bạch phô mai sữa mềm dẻo ngậy béo, ăn cùng long nhãn ngọt thanh và hạt hạnh nhân lát.', 1, 1),
 
 (N'Bánh flan caramel cốt dừa', N'TrangMieng', 45000,
- 'https://images.unsplash.com/photo-1528975604071-b4dc52a2d18c?auto=format&fit=crop&w=600&q=80',
+ 'https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7b/Cr%C3%A8me_au_caramel_2.jpg/960px-Cr%C3%A8me_au_caramel_2.jpg',
  N'Bánh flan mềm mịn không rỗ, phủ lớp caramel đắng nhẹ thơm thoảng hương cốt dừa béo ngậy.', 0, 1),
 
 (N'Trái cây nhiệt đới tươi theo mùa', N'TrangMieng', 75000,
@@ -342,7 +342,7 @@ INSERT INTO MonAn (TenMon, DanhMuc, Gia, Hinh, MoTa, NoiBat, ConHang) VALUES
  N'Đĩa trái cây tươi gồm dưa lưới, xoài cát, nho Mỹ, dâu tây Đà Lạt cắt tỉa nghệ thuật.', 0, 1),
 
 (N'Kem dừa Xiêm béo ngậy xôi lá dứa', N'TrangMieng', 50000,
- 'https://images.unsplash.com/photo-1501443762994-82bd5dace89a?auto=format&fit=crop&w=600&q=80',
+ 'https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a7/Kem_d%E1%BB%ABa_%E1%BB%9F_qu%C3%A1n_c%C3%A0_ph%C3%AA_Hoa_sim_t%C3%ADm_%E1%BB%9F_B%C3%ACnh_T%C3%A2n_%281%29.jpg/960px-Kem_d%E1%BB%ABa_%E1%BB%9F_qu%C3%A1n_c%C3%A0_ph%C3%AA_Hoa_sim_t%C3%ADm_%E1%BB%9F_B%C3%ACnh_T%C3%A2n_%281%29.jpg',
  N'Kem dừa đựng trong trái dừa xiêm tươi, kèm xôi lá dứa dẻo thơm, dừa non nạo và lạc rang bùi.', 1, 1),
 
 (N'Bánh Tiramisu phô mai Mascarpone Ý', N'TrangMieng', 65000,

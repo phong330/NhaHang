@@ -2,10 +2,11 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { AuthService } from './auth.service';
+import { API_BASE_URL } from './api.config';
 
 @Injectable({ providedIn: 'root' })
 export class DatbanService {
-  private api = 'http://localhost:5000/api/DonDatBan';
+  private api = `${API_BASE_URL}/DonDatBan`;
   constructor(private http: HttpClient, private auth: AuthService) {}
 
   layTatCa(ngay?: string): Observable<any[]> {

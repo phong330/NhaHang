@@ -3,10 +3,11 @@ import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { BanAn } from '../models/ban-an';
 import { AuthService } from './auth.service';
+import { API_BASE_URL } from './api.config';
 
 @Injectable({ providedIn: 'root' })
 export class BanService {
-  private api = 'http://localhost:5000/api/BanAn';
+  private api = `${API_BASE_URL}/BanAn`;
   constructor(private http: HttpClient, private auth: AuthService) {}
 
   layTatCa(): Observable<BanAn[]> {

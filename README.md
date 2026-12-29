@@ -21,8 +21,24 @@ Hệ thống quản lý và đặt bàn nhà hàng trực tuyến hoàn chỉnh 
 
 ```
 QuanLyNhaHang/
-├── NhaHangDB.sql                 # Script khởi tạo CSDL và nạp dữ liệu mẫu
-├── README.md                     # Hướng dẫn chạy hệ thống
+├── frontend-angular/             # Dự án Angular 21 Standalone
+│   ├── src/
+│   │   ├── app/
+│   │   │   ├── components/          # thanh-dieu-huong, chan-trang
+│   │   │   ├── pages/
+│   │   │   │   ├── trangchu/            # Trang giới thiệu, món nổi bật, đặt bàn nhanh
+│   │   │   │   ├── thuc-don/            # Danh sách món theo phân loại
+│   │   │   │   ├── dat-ban/             # Quy trình đặt bàn 4 bước + thanh toán
+│   │   │   │   ├── lich-su-dat-ban/     # Xem lịch sử đơn, trạng thái, hủy đơn
+│   │   │   │   ├── dangnhap/            # Đăng nhập / Đăng ký / Google Sign-In
+│   │   │   │   ├── thanh-toan-ket-qua/  # Thông báo kết quả đặt cọc / thanh toán
+│   │   │   │   └── admin/               # Quản trị (Dashboard, Đặt bàn, Bàn, Món, User)
+│   │   │   ├── guards/                  # admin.guard.ts, dangnhap.guard.ts
+│   │   │   ├── models/                  # Interface TypeScript
+│   │   │   └── services/                # AuthService, BanService, MonAnService, DatBanService, ThanhToanService
+│   │   └── styles.css                   # Định kiểu giao diện toàn cục
+│   └── package.json
+│
 ├── backend-dotnet/               # Dự án ASP.NET Core Web API (.NET 8)
 │   ├── Controllers/
 │   │   ├── TaiKhoanController.cs    # Đăng nhập, đăng ký, Google OAuth
@@ -36,23 +52,18 @@ QuanLyNhaHang/
 │   ├── appsettings.json             # Cấu hình chuỗi kết nối CSDL, Google OAuth
 │   └── Program.cs                   # Cấu hình DI, CORS, Port 5000
 │
-└── frontend-angular/             # Dự án Angular 21 Standalone
-    ├── src/
-    │   ├── app/
-    │   │   ├── components/          # thanh-dieu-huong, chan-trang
-    │   │   ├── pages/
-    │   │   │   ├── trangchu/            # Trang giới thiệu, món nổi bật, đặt bàn nhanh
-    │   │   │   ├── thuc-don/            # Danh sách món theo phân loại
-    │   │   │   ├── dat-ban/             # Quy trình đặt bàn 4 bước + thanh toán
-    │   │   │   ├── lich-su-dat-ban/     # Xem lịch sử đơn, trạng thái, hủy đơn
-    │   │   │   ├── dangnhap/            # Đăng nhập / Đăng ký / Google Sign-In
-    │   │   │   ├── thanh-toan-ket-qua/  # Thông báo kết quả đặt cọc / thanh toán
-    │   │   │   └── admin/               # Quản trị (Dashboard, Đặt bàn, Bàn, Món, User)
-    │   │   ├── guards/                  # admin.guard.ts, dangnhap.guard.ts
-    │   │   ├── models/                  # Interface TypeScript
-    │   │   └── services/                # AuthService, BanService, MonAnService, DatBanService, ThanhToanService
-    │   └── styles.css                   # Định kiểu giao diện toàn cục
-    └── package.json
+├── docs/                         # Tài liệu & báo cáo đồ án
+│   ├── Bao_Cao_Do_An_Nha_Hang_Phuong_Nam.docx
+│   └── Bao_Cao_Do_An_Nha_Hang_Phuong_Nam.pdf
+│
+├── database/                     # Script SQL & dữ liệu cơ sở dữ liệu
+│   ├── NhaHangDB.sql                # Script khởi tạo CSDL và nạp dữ liệu mẫu
+│   ├── CapNhat_ThucDon_BanAn.sql    # Script cập nhật dữ liệu thực đơn & bàn ăn
+│   ├── CapNhat_Hinh_BanAn.sql       # Script cập nhật hình ảnh bàn ăn
+│   └── all_monan.txt                # Dữ liệu danh sách món ăn
+│
+├── .gitignore                    # Cấu hình bỏ qua file build/dependencies của Git
+└── README.md                     # Hướng dẫn chạy hệ thống
 ```
 
 ---
@@ -61,7 +72,7 @@ QuanLyNhaHang/
 
 ### 1. Khởi tạo Cơ sở dữ liệu SQL Server
 1. Mở **SQL Server Management Studio (SSMS)**.
-2. Mở file [NhaHangDB.sql](file:///D:/webCK/QuanLyNhaHang/NhaHangDB.sql).
+2. Mở file [database/NhaHangDB.sql](file:///D:/webCK/QuanLyNhaHang/database/NhaHangDB.sql).
 3. Nhấn **Execute (F5)** để tạo CSDL `NhaHangDB` cùng 5 bảng và nạp đầy đủ dữ liệu mẫu (20 bàn ăn, 50 món ăn, 4 tài khoản mẫu).
 
 ### 2. Khởi chạy dự án

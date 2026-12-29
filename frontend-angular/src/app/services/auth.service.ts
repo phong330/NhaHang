@@ -1,10 +1,11 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
+import { API_BASE_URL } from './api.config';
 
 @Injectable({ providedIn: 'root' })
 export class AuthService {
-  private api = 'http://localhost:5000/api/TaiKhoan';
+  private api = `${API_BASE_URL}/TaiKhoan`;
   private KEY = 'nguoiDungNhaHang';
 
   constructor(private http: HttpClient) {}
