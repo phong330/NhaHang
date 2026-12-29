@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600">
+  <rect width="800" height="600" fill="#191713"/>
+  <rect x="28" y="28" width="744" height="544" rx="6" fill="none" stroke="rgba(194,154,75,0.35)" stroke-width="1.5"/>
+  <g transform="translate(400 280)" fill="none" stroke="#C29A4B" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" opacity="0.72">
+    <circle cx="0" cy="0" r="44"/>
+    <path d="M-16 -20v16c0 4 3 7 7 7s7-3 7-7v-16"/>
+    <path d="M-9 -20v40"/>
+    <path d="M16 4v-24a10 10 0 0 0-10 10v10c0 2.5 2 4 4 4h6zm0 0v16"/>
+  </g>
+  <text x="400" y="366" text-anchor="middle" fill="#A8A092" font-family="Georgia, serif" font-size="22" letter-spacing="4">PHƯƠNG NAM</text>
+</svg>

@@ -165,7 +165,7 @@ export class DatBanComponent {
         this.tuDongChonMonTuThucDon();
         this.cdr.detectChanges();
       },
-      error: () => {}
+      error: () => { }
     });
   }
 

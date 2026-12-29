@@ -29,7 +29,7 @@ export class LichSuDatBanComponent implements OnInit {
     private thanhtoanService: ThanhtoanService,
     public auth: AuthService,
     private cdr: ChangeDetectorRef
-  ) {}
+  ) { }
 
   xemLaiQR(don: any) {
     this.thanhtoanService.taoMaQR(don.maDatBan, don.tienCoc).subscribe({
@@ -113,12 +113,12 @@ export class LichSuDatBanComponent implements OnInit {
   }
 
   mauTrangThai(tt: string): string {
-    const map: any = { ChoDuyet:'badge-cho', DaXacNhan:'badge-xacnhan', DangAn:'badge-dangphucvu', HoanThanh:'badge-hoan', DaHuy:'badge-huy' };
+    const map: any = { ChoDuyet: 'badge-cho', DaXacNhan: 'badge-xacnhan', DangAn: 'badge-dangphucvu', HoanThanh: 'badge-hoan', DaHuy: 'badge-huy' };
     return map[tt] || 'badge-cho';
   }
 
   tenTrangThai(tt: string): string {
-    const map: any = { ChoDuyet:'Chờ duyệt', DaXacNhan:'Đã xác nhận', DangAn:'Đang phục vụ', HoanThanh:'Hoàn thành', DaHuy:'Đã hủy' };
+    const map: any = { ChoDuyet: 'Chờ duyệt', DaXacNhan: 'Đã xác nhận', DangAn: 'Đang phục vụ', HoanThanh: 'Hoàn thành', DaHuy: 'Đã hủy' };
     return map[tt] || tt;
   }
 
