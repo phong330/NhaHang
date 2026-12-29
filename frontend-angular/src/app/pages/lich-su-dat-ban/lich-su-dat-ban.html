@@ -56,9 +56,12 @@
               {{tenTrangThai(don.trangThai)}}
             </span>
           </div>
-          <button type="button" class="nut-huy" *ngIf="don.trangThai === 'ChoDuyet'" (click)="huyDon(don.id)">
-            Hủy đặt bàn
-          </button>
+          <div class="don-header-actions">
+            <button type="button" class="nut-chi-tiet-don" (click)="xemChiTiet(don)">Chi tiết</button>
+            <button type="button" class="nut-huy" *ngIf="don.trangThai === 'ChoDuyet' && don.trangThaiCoc !== 'DaThanhToan'" (click)="huyDon(don.id)">
+              Hủy đặt bàn
+            </button>
+          </div>
         </div>
 
         <div class="don-body">
@@ -96,12 +99,50 @@
               </button>
             </span>
           </div>
+          <div class="don-info" *ngIf="don.soMonDatTruoc > 0">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a7 7 0 0 0-7 7h14a7 7 0 0 0-7-7Z"/><path d="M2 12h20"/><path d="M5 12v2a7 7 0 0 0 14 0v-2"/></svg>
+            <span>Đặt trước: <strong>{{don.soMonDatTruoc}} món</strong> ({{formatGia(don.tongTienMon)}})</span>
+          </div>
           <div class="don-info" *ngIf="don.ghiChu">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
             <span>Ghi chú: {{don.ghiChu}}</span>
           </div>
         </div>
       </article>
+    </div>
+
+    <!-- POPUP CHI TIẾT ĐƠN ĐẶT BÀN -->
+    <div class="overlay-qr" *ngIf="hienChiTiet && chiTietDon" (click)="dongChiTiet()" role="dialog" aria-modal="true" aria-label="Chi tiết đơn đặt bàn">
+      <div class="popup-qr popup-chi-tiet" (click)="$event.stopPropagation()">
+        <div class="popup-qr-header">
+          <h3>Chi tiết đơn {{chiTietDon.maDatBan}}</h3>
+          <p>{{chiTietDon.tenBan}} · {{tenLoaiBan(chiTietDon.loaiBan)}} ({{chiTietDon.sucChua}} chỗ)</p>
+        </div>
+
+        <div class="tt-chuyen-khoan-card">
+          <div class="dong-ck"><span>Thời gian đến</span><strong>{{chiTietDon.ngayDen}}</strong></div>
+          <div class="dong-ck"><span>Số lượng khách</span><strong>{{chiTietDon.soNguoi}} người</strong></div>
+          <div class="dong-ck"><span>Trạng thái đơn</span><strong>{{tenTrangThai(chiTietDon.trangThai)}}</strong></div>
+          <div class="dong-ck"><span>Tiền cọc</span><strong class="ck-tien">{{formatGia(chiTietDon.tienCoc)}} ({{tenTrangThaiCoc(chiTietDon.trangThaiCoc)}})</strong></div>
+          <div class="dong-ck" *ngIf="chiTietDon.ghiChu"><span>Ghi chú</span><strong>{{chiTietDon.ghiChu}}</strong></div>
+        </div>
+
+        <div class="ct-mon-list" *ngIf="chiTietDon.danhSachMon?.length > 0">
+          <h4>Món ăn đặt trước</h4>
+          <div class="dong-ck" *ngFor="let m of chiTietDon.danhSachMon">
+            <span>{{m.tenMon}} ×{{m.soLuong}}</span>
+            <strong class="ck-tien">{{formatGia(m.thanhTien)}}</strong>
+          </div>
+          <div class="dong-ck ct-mon-total">
+            <span>Tổng tiền món</span>
+            <strong class="ck-tien">{{formatGia(chiTietDon.tongTienMon)}}</strong>
+          </div>
+        </div>
+
+        <button type="button" (click)="dongChiTiet()" class="nut-chinh nut-dong-modal">
+          Đóng
+        </button>
+      </div>
     </div>
 
     <!-- POPUP QR CHUYỂN KHOẢN -->

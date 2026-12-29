@@ -83,7 +83,10 @@ export class StaffComponent implements OnInit {
         this.taiDonDatBan();
         this.taiBanAn();
       },
-      error: () => alert('Cập nhật thất bại!')
+      error: (err: any) => {
+        alert(err.error?.thongBao || 'Cập nhật thất bại!');
+        this.taiDonDatBan();
+      }
     });
   }
 
@@ -106,7 +109,10 @@ export class StaffComponent implements OnInit {
   doiTrangThaiBan(ban: BanAn) {
     this.banService.doiTrangThai(ban.id, ban.trangThai).subscribe({
       next: () => this.taiBanAn(),
-      error: () => {}
+      error: (err: any) => {
+        alert(err.error?.thongBao || 'Không thể đổi trạng thái bàn!');
+        this.taiBanAn();
+      }
     });
   }
 

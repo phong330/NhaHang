@@ -1,7 +1,7 @@
 import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { AuthService } from '../../services/auth.service';
 
 declare const google: any;
@@ -20,7 +20,15 @@ export class DangnhapComponent {
   formDangNhap: FormGroup;
   formDangKy: FormGroup;
 
-  constructor(private fb: FormBuilder, public auth: AuthService, private router: Router) {
+  private returnUrl = '';
+
+  constructor(
+    private fb: FormBuilder,
+    public auth: AuthService,
+    private router: Router,
+    private route: ActivatedRoute
+  ) {
+    this.returnUrl = this.route.snapshot.queryParams['returnUrl'] || '';
     this.formDangNhap = this.fb.group({
       email: ['', [Validators.required, Validators.email]],
       matKhau: ['', [Validators.required, Validators.minLength(6)]]
@@ -62,7 +70,11 @@ export class DangnhapComponent {
     } else if (vaiTro === 'Staff' || vaiTro === 'NhanVien') {
       this.router.navigate(['/staff']);
     } else {
-      this.router.navigate(['/']);
+      const safeReturn = this.returnUrl && this.returnUrl.startsWith('/') && !this.returnUrl.startsWith('//')
+        && !this.returnUrl.startsWith('/admin') && !this.returnUrl.startsWith('/staff')
+        ? this.returnUrl
+        : '/';
+      this.router.navigateByUrl(safeReturn);
     }
   }
 

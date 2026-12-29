@@ -21,6 +21,8 @@ export class LichSuDatBanComponent implements OnInit {
   tabHienTai: 'tatca' | 'hoatdong' | 'dahuy' = 'tatca';
   thongTinQR: any = null;
   hienQR = false;
+  chiTietDon: any = null;
+  hienChiTiet = false;
 
   constructor(
     private datbanService: DatbanService,
@@ -80,6 +82,22 @@ export class LichSuDatBanComponent implements OnInit {
     });
   }
 
+  xemChiTiet(don: any) {
+    this.datbanService.layChiTiet(don.id).subscribe({
+      next: (data: any) => {
+        this.chiTietDon = data;
+        this.hienChiTiet = true;
+        this.cdr.detectChanges();
+      },
+      error: (err: any) => alert(err.error?.thongBao || 'Không thể tải chi tiết đơn đặt bàn!')
+    });
+  }
+
+  dongChiTiet() {
+    this.hienChiTiet = false;
+    this.chiTietDon = null;
+  }
+
   huyDon(id: number) {
     if (!confirm('Bạn có chắc chắn muốn hủy đơn đặt bàn này không?')) return;
     this.datbanService.capNhatTrangThai(id, 'DaHuy').subscribe({
@@ -87,7 +105,10 @@ export class LichSuDatBanComponent implements OnInit {
         alert('Đã hủy đặt bàn thành công!');
         this.taiDuLieu();
       },
-      error: () => alert('Hủy đặt bàn thất bại! Vui lòng thử lại.')
+      error: (err: any) => {
+        alert(err.error?.thongBao || 'Hủy đặt bàn thất bại! Vui lòng thử lại.');
+        this.taiDuLieu();
+      }
     });
   }
 

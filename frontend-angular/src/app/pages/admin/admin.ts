@@ -151,9 +151,12 @@ export class AdminComponent {
         alert('Cập nhật trạng thái thành công!');
         this.taiDonDatBan();
         this.taiThongKe();
-        this.taiBanAn(); // Cập nhật lại số lượng và trạng thái bàn trống
+        this.taiBanAn();
       },
-      error: () => alert('Cập nhật thất bại!')
+      error: (err: any) => {
+        alert(err.error?.thongBao || 'Cập nhật thất bại!');
+        this.taiDonDatBan();
+      }
     });
   }
 
@@ -335,17 +338,26 @@ export class AdminComponent {
       : this.banService.themBan(this.formBan);
     obs.subscribe({
       next: () => { alert(this.dangSuaBan ? 'Cập nhật bàn thành công!' : 'Thêm bàn thành công!'); this.taiBanAn(); this.batDauThemBan(); },
-      error: () => alert('Lưu bàn thất bại!')
+      error: (err: any) => alert(err.error?.thongBao || 'Lưu bàn thất bại!')
     });
   }
 
   xoaBan(id: number) {
     if (!confirm('Xóa bàn này?')) return;
-    this.banService.xoaBan(id).subscribe({ next: () => { alert('Đã xóa!'); this.taiBanAn(); }, error: () => alert('Xóa thất bại!') });
+    this.banService.xoaBan(id).subscribe({
+      next: () => { alert('Đã xóa!'); this.taiBanAn(); },
+      error: (err: any) => alert(err.error?.thongBao || 'Xóa thất bại!')
+    });
   }
 
   doiTrangThaiBan(ban: BanAn) {
-    this.banService.doiTrangThai(ban.id, ban.trangThai).subscribe({ next: () => this.taiBanAn(), error: () => {} });
+    this.banService.doiTrangThai(ban.id, ban.trangThai).subscribe({
+      next: () => this.taiBanAn(),
+      error: (err: any) => {
+        alert(err.error?.thongBao || 'Không thể đổi trạng thái bàn!');
+        this.taiBanAn();
+      }
+    });
   }
 
   tenLoaiBan(l: string): string {
@@ -380,13 +392,16 @@ export class AdminComponent {
       : this.monanService.themMon(this.formMon);
     obs.subscribe({
       next: () => { alert(this.dangSuaMon ? 'Cập nhật thành công!' : 'Thêm thành công!'); this.taiMonAn(); this.batDauThemMon(); },
-      error: () => alert('Lưu món thất bại!')
+      error: (err: any) => alert(err.error?.thongBao || 'Lưu món thất bại!')
     });
   }
 
   xoaMon(id: number) {
     if (!confirm('Xóa món này?')) return;
-    this.monanService.xoaMon(id).subscribe({ next: () => { alert('Đã xóa!'); this.taiMonAn(); }, error: () => alert('Xóa thất bại!') });
+    this.monanService.xoaMon(id).subscribe({
+      next: () => { alert('Đã xóa!'); this.taiMonAn(); },
+      error: (err: any) => alert(err.error?.thongBao || 'Xóa thất bại!')
+    });
   }
 
   tenDanhMuc(dm: string): string {

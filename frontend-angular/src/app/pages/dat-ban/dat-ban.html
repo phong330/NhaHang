@@ -401,8 +401,11 @@
 
           <div class="invoice-grand-total">
             <span class="grand-label">Tiền cọc cần thanh toán</span>
-            <strong class="grand-amount" *ngIf="phuongThucThanhToan === 'qr'">{{ formatGia(tienCoc()) }}</strong>
+            <strong class="grand-amount" *ngIf="phuongThucThanhToan === 'qr'">{{ formatGia(tienCocThanhToan()) }}</strong>
             <strong class="grand-amount grand-zero" *ngIf="phuongThucThanhToan === 'taiquan'">0đ (Tại nhà hàng)</strong>
+          </div>
+          <div *ngIf="loiTamTinh" class="canh-bao-loi" style="margin-top:12px;">
+            <span>{{ loiTamTinh }}</span>
           </div>
         </div>
 
@@ -411,7 +414,7 @@
           <h3>Phương thức thanh toán cọc</h3>
           <div class="ds-phuong-thuc-grid">
             <label class="phuong-thuc-card" [class.active]="phuongThucThanhToan==='taiquan'">
-              <input type="radio" [(ngModel)]="phuongThucThanhToan" value="taiquan">
+              <input type="radio" [(ngModel)]="phuongThucThanhToan" (ngModelChange)="capNhatTamTinhTuBackend()" value="taiquan">
               <div class="pt-info">
                 <strong>Thanh toán tại nhà hàng</strong>
                 <p>Không cần chuyển khoản trước. Nhân viên sẽ liên hệ xác nhận lịch hẹn của bạn.</p>
@@ -422,7 +425,7 @@
             </label>
 
             <label class="phuong-thuc-card" [class.active]="phuongThucThanhToan==='qr'">
-              <input type="radio" [(ngModel)]="phuongThucThanhToan" value="qr">
+              <input type="radio" [(ngModel)]="phuongThucThanhToan" (ngModelChange)="capNhatTamTinhTuBackend()" value="qr">
               <div class="pt-info">
                 <strong>Chuyển khoản VietQR tức thì</strong>
                 <p>Quét mã VietQR qua ứng dụng ngân hàng. Cọc <strong>{{ formatGia(tienCoc()) }}</strong> để giữ bàn chắc chắn.</p>

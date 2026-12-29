@@ -24,6 +24,8 @@ export class DatbanService {
 
   taoDon(dto: any): Observable<any> { return this.http.post(this.api, dto, { headers: this.auth.layHeaders() }); }
 
+  tinhTamTinh(dto: any): Observable<any> { return this.http.post(`${this.api}/tinh-tam-tinh`, dto, { headers: this.auth.layHeaders() }); }
+
   capNhatTrangThai(id: number, trangThai: string, trangThaiCoc?: string): Observable<any> {
     return this.http.put(`${this.api}/${id}/trang-thai`, { trangThai, trangThaiCoc }, { headers: this.auth.layHeaders() });
   }

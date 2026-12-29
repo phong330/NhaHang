@@ -10,6 +10,16 @@ namespace RestaurantApi.Controllers
     [ApiController]
     public class BanAnController : ControllerBase
     {
+        private static readonly HashSet<string> LoaiBanHopLe = new(StringComparer.OrdinalIgnoreCase)
+        {
+            "KhuA", "KhuB", "VIP", "Thuong", "SanVuon", "NgoaiTroi"
+        };
+
+        private static readonly HashSet<string> TrangThaiBanHopLe = new(StringComparer.Ordinal)
+        {
+            "Trong", "DaDat", "DangPhucVu", "BaoDuong"
+        };
+
         private readonly AppDbContext _context;
 
         public BanAnController(AppDbContext context)
@@ -22,6 +32,7 @@ namespace RestaurantApi.Controllers
         public async Task<IActionResult> LayTatCaBan()
         {
             var danhSach = await _context.BanAns
+                .AsNoTracking()
                 .OrderBy(b => b.Id)
                 .Select(b => new
                 {
@@ -40,29 +51,28 @@ namespace RestaurantApi.Controllers
         }
 
         // GET /api/BanAn/trong?ngayDen=2026-12-25T19:00&soNguoi=4
-        // Lấy danh sách bàn còn trống theo ngày giờ và số người
         [HttpGet("trong")]
         public async Task<IActionResult> LayBanConTrong(
             [FromQuery] DateTime ngayDen,
             [FromQuery] int soNguoi = 1)
         {
-            if (soNguoi < 1) soNguoi = 1;
+            if (soNguoi < 1 || soNguoi > 20)
+                return BadRequest(new { thongBao = "Số lượng khách phải từ 1 đến 20 người!" });
 
             if (ngayDen.Date < DateTime.Today)
-            {
                 return BadRequest(new { thongBao = "Không thể tìm bàn trống cho ngày trong quá khứ! Vui lòng chọn từ hôm nay trở đi." });
-            }
 
             if (ngayDen < DateTime.Now.AddMinutes(-5))
-            {
                 return BadRequest(new { thongBao = "Khung giờ này đã trôi qua! Vui lòng chọn khung giờ sắp tới hoặc ngày khác." });
-            }
 
-            // Khung giờ block: 2 tiếng mỗi lượt
+            var phutTrongNgay = ngayDen.Hour * 60 + ngayDen.Minute;
+            if (phutTrongNgay < 10 * 60 || phutTrongNgay > 20 * 60 + 30)
+                return BadRequest(new { thongBao = "Nhà hàng nhận đặt bàn trong khung giờ từ 10:00 đến 20:30!" });
+
             var gioKetThuc = ngayDen.AddHours(2);
 
-            // Lấy các bàn đã có đặt chỗ trong khung giờ đó (không tính đơn đã hủy hoặc đã hoàn thành)
             var banDaDatIds = await _context.DonDatBans
+                .AsNoTracking()
                 .Where(d =>
                     d.TrangThai != "DaHuy" &&
                     d.TrangThai != "HoanThanh" &&
@@ -72,13 +82,14 @@ namespace RestaurantApi.Controllers
                 .Distinct()
                 .ToListAsync();
 
-            // Lấy các bàn còn trống và đủ sức chứa (không bị trùng lịch và không bảo dưỡng)
             var banTrong = await _context.BanAns
+                .AsNoTracking()
                 .Where(b =>
                     !banDaDatIds.Contains(b.Id) &&
                     b.TrangThai != "BaoDuong" &&
                     b.SucChua >= soNguoi)
                 .OrderBy(b => b.SucChua)
+                .ThenBy(b => b.Id)
                 .Select(b => new
                 {
                     id = b.Id,
@@ -98,7 +109,7 @@ namespace RestaurantApi.Controllers
         [HttpGet("{id}")]
         public async Task<IActionResult> LayBanTheoId(int id)
         {
-            var ban = await _context.BanAns.FindAsync(id);
+            var ban = await _context.BanAns.AsNoTracking().FirstOrDefaultAsync(b => b.Id == id);
             if (ban == null)
                 return NotFound(new { thongBao = "Không tìm thấy bàn!" });
 
@@ -111,14 +122,28 @@ namespace RestaurantApi.Controllers
         {
             if (!AuthHelper.LaAdmin(Request))
                 return StatusCode(403, new { thongBao = "Chỉ Quản trị viên mới có quyền thêm bàn mới!" });
+
+            if (string.IsNullOrWhiteSpace(dto.TenBan))
+                return BadRequest(new { thongBao = "Tên bàn không được để trống!" });
+
+            if (dto.SucChua < 1 || dto.SucChua > 50)
+                return BadRequest(new { thongBao = "Sức chứa phải từ 1 đến 50 khách!" });
+
+            if (dto.TienCoc < 0)
+                return BadRequest(new { thongBao = "Tiền cọc không được âm!" });
+
+            string loai = !string.IsNullOrWhiteSpace(dto.Loai) && LoaiBanHopLe.Contains(dto.Loai.Trim())
+                ? dto.Loai.Trim()
+                : "KhuA";
+
             var ban = new BanAn
             {
                 TenBan = dto.TenBan.Trim(),
-                Loai = dto.Loai,
+                Loai = loai,
                 SucChua = dto.SucChua,
                 TrangThai = "Trong",
-                MoTa = dto.MoTa ?? "",
-                Hinh = dto.Hinh ?? "",
+                MoTa = dto.MoTa?.Trim() ?? "",
+                Hinh = dto.Hinh?.Trim() ?? "",
                 TienCoc = dto.TienCoc
             };
 
@@ -134,15 +159,29 @@ namespace RestaurantApi.Controllers
         {
             if (!AuthHelper.LaAdmin(Request))
                 return StatusCode(403, new { thongBao = "Chỉ Quản trị viên mới có quyền sửa thông tin bàn!" });
+
+            if (string.IsNullOrWhiteSpace(dto.TenBan))
+                return BadRequest(new { thongBao = "Tên bàn không được để trống!" });
+
+            if (dto.SucChua < 1 || dto.SucChua > 50)
+                return BadRequest(new { thongBao = "Sức chứa phải từ 1 đến 50 khách!" });
+
+            if (dto.TienCoc < 0)
+                return BadRequest(new { thongBao = "Tiền cọc không được âm!" });
+
             var ban = await _context.BanAns.FindAsync(id);
             if (ban == null)
                 return NotFound(new { thongBao = "Không tìm thấy bàn!" });
 
+            string loai = !string.IsNullOrWhiteSpace(dto.Loai) && LoaiBanHopLe.Contains(dto.Loai.Trim())
+                ? dto.Loai.Trim()
+                : ban.Loai;
+
             ban.TenBan = dto.TenBan.Trim();
-            ban.Loai = dto.Loai;
+            ban.Loai = loai;
             ban.SucChua = dto.SucChua;
-            ban.MoTa = dto.MoTa ?? "";
-            ban.Hinh = dto.Hinh ?? "";
+            ban.MoTa = dto.MoTa?.Trim() ?? "";
+            ban.Hinh = dto.Hinh?.Trim() ?? "";
             ban.TienCoc = dto.TienCoc;
 
             await _context.SaveChangesAsync();
@@ -155,6 +194,10 @@ namespace RestaurantApi.Controllers
         {
             if (!AuthHelper.LaStaff(Request))
                 return StatusCode(403, new { thongBao = "Không có quyền đổi trạng thái bàn!" });
+
+            if (string.IsNullOrWhiteSpace(dto.TrangThai) || !TrangThaiBanHopLe.Contains(dto.TrangThai))
+                return BadRequest(new { thongBao = "Trạng thái bàn không hợp lệ!" });
+
             var ban = await _context.BanAns.FindAsync(id);
             if (ban == null)
                 return NotFound(new { thongBao = "Không tìm thấy bàn!" });
@@ -165,15 +208,20 @@ namespace RestaurantApi.Controllers
             return Ok(new { thongBao = "Cập nhật trạng thái thành công!", trangThai = ban.TrangThai });
         }
 
-        // DELETE /api/BanAn/5 - Xoá bàn (Admin)
+        // DELETE /api/BanAn/5 - Xoá bàn (Admin, chặn xóa nếu đã có lịch sử đặt bàn)
         [HttpDelete("{id}")]
         public async Task<IActionResult> XoaBan(int id)
         {
             if (!AuthHelper.LaAdmin(Request))
                 return StatusCode(403, new { thongBao = "Chỉ Quản trị viên mới có quyền xóa bàn!" });
+
             var ban = await _context.BanAns.FindAsync(id);
             if (ban == null)
                 return NotFound(new { thongBao = "Không tìm thấy bàn!" });
+
+            bool coDonLienQuan = await _context.DonDatBans.AnyAsync(d => d.BanAnId == id);
+            if (coDonLienQuan)
+                return BadRequest(new { thongBao = "Bàn này đã có lịch sử đặt bàn nên không thể xóa. Hãy chuyển trạng thái sang 'Bảo trì' thay thế!" });
 
             _context.BanAns.Remove(ban);
             await _context.SaveChangesAsync();
@@ -185,7 +233,7 @@ namespace RestaurantApi.Controllers
     public class BanAnDto
     {
         public string TenBan { get; set; } = "";
-        public string Loai { get; set; } = "Thuong";
+        public string Loai { get; set; } = "KhuA";
         public int SucChua { get; set; } = 4;
         public string? MoTa { get; set; }
         public string? Hinh { get; set; }

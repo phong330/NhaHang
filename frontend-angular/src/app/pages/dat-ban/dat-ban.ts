@@ -68,9 +68,12 @@ export class DatBanComponent {
   thongBaoBanThayDoi = '';
   private monIdTuThucDon: number | null = null;
 
-  // QR payment info
+  // QR payment info & báo giá từ Backend
   thongTinQR: any = null;
   hienQR = false;
+  tamTinhServer: { tienCoc: number; tongTienMon: number; tienCocChuan: number } | null = null;
+  dangTinhTamTinh = false;
+  loiTamTinh = '';
 
   // Danh sách khung giờ phục vụ thực tế (10:00 - 22:00, lượt cuối 20:30)
   dsKhungGio = [
@@ -348,7 +351,35 @@ export class DatBanComponent {
     }
     this.buoc = 4;
     this.cuonLenDau();
+    this.capNhatTamTinhTuBackend();
     this.cdr.detectChanges();
+  }
+
+  capNhatTamTinhTuBackend() {
+    if (!this.banDaChon) return;
+    this.dangTinhTamTinh = true;
+    this.loiTamTinh = '';
+    const payload = {
+      banAnId: this.banDaChon.id,
+      phuongThucThanhToan: this.phuongThucThanhToan,
+      danhSachMon: this.monDaChon.map(x => ({ monAnId: x.mon.id, soLuong: x.soLuong, donGia: x.mon.gia }))
+    };
+    this.datbanService.tinhTamTinh(payload).subscribe({
+      next: res => {
+        this.tamTinhServer = {
+          tienCoc: res.tienCoc ?? 0,
+          tongTienMon: res.tongTienMon ?? 0,
+          tienCocChuan: res.tienCocChuan ?? this.banDaChon?.tienCoc ?? 0
+        };
+        this.dangTinhTamTinh = false;
+        this.cdr.detectChanges();
+      },
+      error: err => {
+        this.dangTinhTamTinh = false;
+        this.loiTamTinh = err.error?.thongBao || 'Không thể đồng bộ tạm tính từ máy chủ.';
+        this.cdr.detectChanges();
+      }
+    });
   }
 
   chuyenDenBuoc(mucTieu: number) {
@@ -392,11 +423,18 @@ export class DatBanComponent {
   }
 
   tongTienMon(): number {
+    if (this.buoc === 4 && this.tamTinhServer) return this.tamTinhServer.tongTienMon;
     return this.monDaChon.reduce((t, x) => t + x.mon.gia * x.soLuong, 0);
   }
 
   tienCoc(): number {
+    if (this.buoc === 4 && this.tamTinhServer) return this.tamTinhServer.tienCocChuan;
     return this.banDaChon ? this.banDaChon.tienCoc : 0;
+  }
+
+  tienCocThanhToan(): number {
+    if (this.buoc === 4 && this.tamTinhServer) return this.tamTinhServer.tienCoc;
+    return this.phuongThucThanhToan === 'qr' ? this.tienCoc() : 0;
   }
 
   // BƯỚC 4: Xác nhận và đặt bàn
@@ -429,6 +467,7 @@ export class DatBanComponent {
       ngayDen: ngayGio,
       soNguoi: soNguoi,
       ghiChu: ghiChu || '',
+      phuongThucThanhToan: this.phuongThucThanhToan,
       tienCoc: this.phuongThucThanhToan === 'taiquan' ? 0 : this.tienCoc(),
       danhSachMon: this.monDaChon.map(x => ({ monAnId: x.mon.id, soLuong: x.soLuong, donGia: x.mon.gia }))
     };
@@ -439,8 +478,9 @@ export class DatBanComponent {
     this.datbanService.taoDon(dto).subscribe({
       next: (res) => {
         this.dangTai = false;
-        if (this.phuongThucThanhToan === 'qr') {
-          this.thanhtoanService.taoMaQR(res.maDatBan, this.tienCoc()).subscribe({
+        const tienCocServer = res.tienCoc ?? this.tienCocThanhToan();
+        if (this.phuongThucThanhToan === 'qr' && tienCocServer > 0) {
+          this.thanhtoanService.taoMaQR(res.maDatBan, tienCocServer).subscribe({
             next: r => {
               this.thongTinQR = r;
               this.hienQR = true;
@@ -461,7 +501,13 @@ export class DatBanComponent {
       error: (err) => {
         this.dangTai = false;
         this.cdr.detectChanges();
-        alert(err.error?.thongBao || 'Đặt bàn thất bại!');
+        const msg = err.error?.thongBao || 'Đặt bàn thất bại!';
+        alert(msg);
+        if (err.status === 409) {
+          this.banDaChon = null;
+          this.tamTinhServer = null;
+          this.timBanTrong();
+        }
       }
     });
   }

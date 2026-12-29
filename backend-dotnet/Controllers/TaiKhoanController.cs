@@ -1,3 +1,4 @@
+using System.Net.Mail;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Data.SqlClient;
 using Google.Apis.Auth;
@@ -26,6 +27,20 @@ namespace RestaurantApi.Controllers
         }
 
         public TaiKhoanController(IConfiguration cfg) { _cfg = cfg; }
+
+        private static bool EmailHopLe(string? email)
+        {
+            if (string.IsNullOrWhiteSpace(email)) return false;
+            try
+            {
+                var addr = new MailAddress(email.Trim());
+                return addr.Address.Equals(email.Trim(), StringComparison.OrdinalIgnoreCase);
+            }
+            catch
+            {
+                return false;
+            }
+        }
 
         // GET /api/TaiKhoan
         [HttpGet]
@@ -58,8 +73,15 @@ namespace RestaurantApi.Controllers
             if (!AuthHelper.LaAdmin(Request))
                 return StatusCode(403, new { message = "Chỉ Quản trị viên mới được tạo tài khoản nội bộ!" });
 
-            if (string.IsNullOrWhiteSpace(dto.HoTen) || string.IsNullOrWhiteSpace(dto.Email))
-                return BadRequest(new { message = "Họ tên và email là bắt buộc!" });
+            if (string.IsNullOrWhiteSpace(dto.HoTen))
+                return BadRequest(new { message = "Họ tên không được để trống!" });
+
+            if (!EmailHopLe(dto.Email))
+                return BadRequest(new { message = "Định dạng email không hợp lệ!" });
+
+            string matKhau = string.IsNullOrWhiteSpace(dto.MatKhau) ? "123456" : dto.MatKhau.Trim();
+            if (matKhau.Length < 6)
+                return BadRequest(new { message = "Mật khẩu phải có ít nhất 6 ký tự!" });
 
             using var conn = new SqlConnection(_cfg.GetConnectionString("NhaHangDb"));
             conn.Open();
@@ -71,7 +93,6 @@ namespace RestaurantApi.Controllers
                 return BadRequest(new { message = "Email đã tồn tại!" });
 
             string vaiTro = dto.VaiTro is "Admin" or "Staff" or "Customer" ? dto.VaiTro : "Customer";
-            string matKhau = string.IsNullOrWhiteSpace(dto.MatKhau) ? "123456" : dto.MatKhau.Trim();
 
             using var cmd = new SqlCommand(@"INSERT INTO TaiKhoan(HoTen,Email,SoDienThoai,MatKhau,VaiTro,TrangThai)
                 OUTPUT INSERTED.Id VALUES(@HoTen,@Email,@SDT,@MK,@VaiTro,N'HoatDong')", conn);
@@ -92,8 +113,10 @@ namespace RestaurantApi.Controllers
             if (!AuthHelper.LaAdmin(Request))
                 return StatusCode(403, new { message = "Chỉ Quản trị viên mới có quyền cập nhật và phân quyền tài khoản!" });
 
+            if (string.IsNullOrWhiteSpace(dto.HoTen))
+                return BadRequest(new { message = "Họ tên không được để trống!" });
+
             int currentUserId = AuthHelper.LayUserId(Request);
-            // Không cho phép tự hạ quyền của chính mình nếu là Admin
             if (currentUserId == id && dto.VaiTro != "Admin")
                 return BadRequest(new { message = "Bạn không thể tự hạ quyền Admin của chính mình!" });
 
@@ -147,8 +170,11 @@ namespace RestaurantApi.Controllers
         public IActionResult CapNhatThongTinCaNhan(int id, [FromBody] ThongTinCaNhanDto dto)
         {
             int currentUserId = AuthHelper.LayUserId(Request);
-            if (currentUserId != id && !AuthHelper.LaAdmin(Request))
+            if (currentUserId == 0 || (currentUserId != id && !AuthHelper.LaAdmin(Request)))
                 return StatusCode(403, new { message = "Bạn chỉ có thể cập nhật thông tin của chính mình!" });
+
+            if (string.IsNullOrWhiteSpace(dto.HoTen))
+                return BadRequest(new { message = "Họ tên không được để trống!" });
 
             using var conn = new SqlConnection(_cfg.GetConnectionString("NhaHangDb"));
             conn.Open();
@@ -168,6 +194,15 @@ namespace RestaurantApi.Controllers
         [HttpPost("dang-ky")]
         public IActionResult DangKy([FromBody] DangKyDto dto)
         {
+            if (string.IsNullOrWhiteSpace(dto.HoTen) || dto.HoTen.Trim().Length < 2)
+                return BadRequest(new { message = "Vui lòng nhập họ tên hợp lệ (tối thiểu 2 ký tự)!" });
+
+            if (!EmailHopLe(dto.Email))
+                return BadRequest(new { message = "Định dạng email không hợp lệ!" });
+
+            if (string.IsNullOrWhiteSpace(dto.MatKhau) || dto.MatKhau.Trim().Length < 6)
+                return BadRequest(new { message = "Mật khẩu phải có ít nhất 6 ký tự!" });
+
             using var conn = new SqlConnection(_cfg.GetConnectionString("NhaHangDb"));
             conn.Open();
             string email = dto.Email.Trim().ToLower();
@@ -191,6 +226,9 @@ namespace RestaurantApi.Controllers
         [HttpPost("dang-nhap")]
         public IActionResult DangNhap([FromBody] DangNhapDto dto)
         {
+            if (string.IsNullOrWhiteSpace(dto.Email) || string.IsNullOrWhiteSpace(dto.MatKhau))
+                return BadRequest(new { message = "Vui lòng nhập đầy đủ email và mật khẩu!" });
+
             using var conn = new SqlConnection(_cfg.GetConnectionString("NhaHangDb"));
             conn.Open();
             using var cmd = new SqlCommand(@"SELECT Id,HoTen,Email,SoDienThoai,VaiTro,TrangThai FROM TaiKhoan
@@ -225,6 +263,9 @@ namespace RestaurantApi.Controllers
         [HttpPost("dang-nhap-google")]
         public async Task<IActionResult> DangNhapGoogle([FromBody] GoogleDto dto)
         {
+            if (string.IsNullOrWhiteSpace(dto.IdToken))
+                return BadRequest(new { message = "Thiếu mã xác thực Google!" });
+
             try
             {
                 var payload = await GoogleJsonWebSignature.ValidateAsync(dto.IdToken,
