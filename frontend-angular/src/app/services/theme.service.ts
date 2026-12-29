@@ -6,7 +6,7 @@ export type ThemeMode = 'light' | 'dark';
 @Injectable({ providedIn: 'root' })
 export class ThemeService {
   private readonly STORAGE_KEY = 'nhahang_theme';
-  private readonly darkModeSubject = new BehaviorSubject<boolean>(false);
+  private readonly darkModeSubject = new BehaviorSubject<boolean>(true);
 
   readonly isDark$ = this.darkModeSubject.asObservable();
 
@@ -29,7 +29,8 @@ export class ThemeService {
     } catch {
       saved = null;
     }
-    this.applyTheme(saved === 'dark', false);
+    // Mặc định chế độ tối theo phong cách fine dining đen vàng
+    this.applyTheme(saved !== 'light', false);
   }
 
   toggleTheme(): void {
@@ -49,7 +50,7 @@ export class ThemeService {
       root.setAttribute('data-theme', mode);
       root.classList.toggle('dark', isDark);
       root.style.colorScheme = mode;
-      root.style.backgroundColor = isDark ? '#0F172A' : '#F4F7FA';
+      root.style.backgroundColor = isDark ? '#0E0D0B' : '#F7F3EA';
       if (document.body) {
         document.body.classList.toggle('dark', isDark);
       }

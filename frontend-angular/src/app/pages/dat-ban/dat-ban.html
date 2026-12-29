@@ -1,20 +1,19 @@
 <div class="trang-dat-ban">
-  <!-- HERO BANNER GỌN GÀNG -->
+  <!-- BANNER THẤP GỌN GÀNG -->
   <section class="hero-dat-ban">
-    <div class="hero-content">
-      <span class="hero-subtitle">Đặt chỗ trực tuyến</span>
-      <h1>Đặt Bàn Nhà Hàng Phương Nam</h1>
-      <p>Chọn khung giờ, chọn bàn theo khu vực A, B, VIP và đặt món trước trong 4 bước đơn giản</p>
+    <div class="container hero-content">
+      <span class="hero-subtitle">ĐẶT CHỖ TRỰC TUYẾN · NHÀ HÀNG PHƯƠNG NAM</span>
+      <h1>Đặt Bàn Tiệc</h1>
     </div>
   </section>
 
-  <div class="container">
-    <!-- THANH TIẾN TRÌNH 4 BƯỚC -->
+  <div class="container booking-container">
+    <!-- STEPPER MÀU VÀNG 4 BƯỚC -->
     <nav class="thanh-tien-trinh-wrap" aria-label="Tiến trình đặt bàn 4 bước">
       <div class="thanh-tien-trinh">
         <button type="button" class="buoc-item" [class.done]="buoc > 1" [class.active]="buoc >= 1" [class.current]="buoc === 1" (click)="chuyenDenBuoc(1)" [disabled]="buoc <= 1">
           <span class="so-buoc">
-            <svg *ngIf="buoc > 1" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+            <svg *ngIf="buoc > 1" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
             <span *ngIf="buoc <= 1">1</span>
           </span>
           <span class="ten-buoc">Thời gian & Khách</span>
@@ -23,16 +22,16 @@
 
         <button type="button" class="buoc-item" [class.done]="buoc > 2" [class.active]="buoc >= 2" [class.current]="buoc === 2" (click)="chuyenDenBuoc(2)" [disabled]="buoc <= 2">
           <span class="so-buoc">
-            <svg *ngIf="buoc > 2" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+            <svg *ngIf="buoc > 2" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
             <span *ngIf="buoc <= 2">2</span>
           </span>
-          <span class="ten-buoc">Chọn bàn ăn</span>
+          <span class="ten-buoc">Chọn bàn</span>
         </button>
         <div class="duong-noi" [class.active]="buoc >= 3"></div>
 
         <button type="button" class="buoc-item" [class.done]="buoc > 3" [class.active]="buoc >= 3" [class.current]="buoc === 3" (click)="chuyenDenBuoc(3)" [disabled]="buoc <= 3">
           <span class="so-buoc">
-            <svg *ngIf="buoc > 3" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+            <svg *ngIf="buoc > 3" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
             <span *ngIf="buoc <= 3">3</span>
           </span>
           <span class="ten-buoc">Đặt món trước</span>
@@ -46,15 +45,13 @@
       </div>
     </nav>
 
-    <!-- ==================== BƯỚC 1: THỜI GIAN & SỐ KHÁCH ==================== -->
+    <!-- ==================== BƯỚC 1: THỜI GIAN & KHÁCH ==================== -->
     <section *ngIf="buoc === 1" class="hop-buoc step-anim">
       <div class="hop-buoc-header">
-        <div class="header-icon-wrap" aria-hidden="true">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-        </div>
         <div>
-          <h2>Thông tin đặt bàn</h2>
-          <p class="mo-ta-buoc">Chọn ngày, khung giờ đến và số lượng khách để hệ thống lọc bàn trống phù hợp nhất</p>
+          <span class="step-kicker">Bước 01</span>
+          <h2>Chọn thời gian & số lượng khách</h2>
+          <p class="mo-ta-buoc">Hệ thống tự động kiểm tra bàn trống theo ngày, khung giờ và quy mô bàn tiệc của bạn.</p>
         </div>
       </div>
 
@@ -62,10 +59,7 @@
         <div class="luoi-form-3cot">
           <div class="nhom-input">
             <label class="tieu-de-o">
-              <span class="label-with-icon">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-                <span>Ngày đến</span>
-              </span>
+              <span>Ngày đến</span>
               <span class="bat-buoc">*</span>
             </label>
             <input type="date" formControlName="ngayDen" class="dinh-dang-input" [min]="ngayHienTai()">
@@ -76,10 +70,7 @@
 
           <div class="nhom-input">
             <label class="tieu-de-o">
-              <span class="label-with-icon">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-                <span>Khung giờ phục vụ</span>
-              </span>
+              <span>Khung giờ phục vụ</span>
               <span class="bat-buoc">*</span>
             </label>
             <select formControlName="gioDen" class="dinh-dang-input">
@@ -87,17 +78,14 @@
                 Hôm nay đã hết khung giờ nhận bàn (chọn ngày mai)
               </option>
               <option *ngFor="let slot of dsKhungGioHopLe" [value]="slot.gio">
-                {{slot.label}}
+                {{ slot.label }}
               </option>
             </select>
           </div>
 
           <div class="nhom-input">
             <label class="tieu-de-o">
-              <span class="label-with-icon">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-                <span>Số lượng khách</span>
-              </span>
+              <span>Số lượng khách</span>
               <span class="tag-phu">1 – 8 khách/bàn</span>
             </label>
             <input type="number" formControlName="soNguoi" min="1" max="20" class="dinh-dang-input" placeholder="Nhập số người...">
@@ -108,56 +96,42 @@
 
           <div class="nhom-input full">
             <label class="tieu-de-o">
-              <span class="label-with-icon">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
-                <span>Ghi chú hoặc yêu cầu đặc biệt</span>
-              </span>
+              <span>Ghi chú hoặc yêu cầu riêng</span>
               <span class="tag-phu">Không bắt buộc</span>
             </label>
-            <textarea formControlName="ghiChu" rows="3" class="dinh-dang-input textarea-input" placeholder="VD: Cần ghế ăn dặm cho em bé, bàn cạnh cửa sổ yên tĩnh, tổ chức sinh nhật..."></textarea>
+            <textarea formControlName="ghiChu" rows="3" class="dinh-dang-input textarea-input" placeholder="VD: Bàn yên tĩnh, kỷ niệm ngày cưới, ghế trẻ em, dị ứng thực phẩm..."></textarea>
           </div>
         </div>
 
         <div *ngIf="thongBaoLoi" class="canh-bao-loi">
           <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
-          <span>{{thongBaoLoi}}</span>
-        </div>
-
-        <div class="hang-nut-gui">
-          <button type="submit" class="nut-tiep-theo" [disabled]="dangTai">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-            <span>{{ dangTai ? 'Đang tìm bàn trống...' : 'Tìm bàn trống phù hợp' }}</span>
-          </button>
+          <span>{{ thongBaoLoi }}</span>
         </div>
       </form>
     </section>
 
-    <!-- ==================== BƯỚC 2: CHỌN BÀN ĂN ==================== -->
+    <!-- ==================== BƯỚC 2: CHỌN BÀN ==================== -->
     <section *ngIf="buoc === 2" class="hop-buoc step-anim">
       <div class="hop-buoc-header header-between">
-        <div class="header-left-group">
-          <div class="header-icon-wrap" aria-hidden="true">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 9V6a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v3"/><path d="M3 11v5a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-5a2 2 0 0 0-4 0v2H7v-2a2 2 0 0 0-4 0Z"/></svg>
-          </div>
-          <div>
-            <h2>Chọn bàn ăn phù hợp</h2>
-            <p class="mo-ta-buoc">
-              Tìm thấy <strong>{{dsBanTrong.length}} bàn trống</strong> cho đoàn <strong>{{formThongTin.value.soNguoi}} khách</strong>
-              vào ngày <strong>{{ngayDenHienThi}}</strong> lúc <strong>{{gioDenHienThi}}</strong>
-            </p>
-          </div>
+        <div>
+          <span class="step-kicker">Bước 02</span>
+          <h2>Chọn bàn ăn phù hợp</h2>
+          <p class="mo-ta-buoc">
+            Tìm thấy <strong>{{ dsBanTrong.length }} bàn trống</strong> cho đoàn <strong>{{ formThongTin.value.soNguoi }} khách</strong>
+            vào ngày <strong>{{ ngayDenHienThi }}</strong> lúc <strong>{{ gioDenHienThi }}</strong>
+          </p>
         </div>
-        <span class="note-anh-minh-hoa">Hình ảnh mang tính chất minh họa theo khu vực & sức chứa</span>
+        <span class="note-anh-minh-hoa">Ảnh minh họa theo khu vực & sức chứa</span>
       </div>
 
-      <div *ngIf="thongBaoBanThayDoi" class="canh-bao-loi" style="margin-top:0;margin-bottom:16px;">
+      <div *ngIf="thongBaoBanThayDoi" class="canh-bao-loi" style="margin-bottom:18px;">
         <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
-        <span>{{thongBaoBanThayDoi}}</span>
+        <span>{{ thongBaoBanThayDoi }}</span>
       </div>
 
-      <!-- Bộ lọc khu vực -->
+      <!-- Lọc khu vực A, B, VIP -->
       <div class="thanh-loc-khu-vuc">
-        <span class="loc-label">Khu vực:</span>
+        <span class="loc-label">Khu vực</span>
         <div class="nhom-nut-khu-vuc">
           <button
             type="button"
@@ -171,9 +145,9 @@
         </div>
       </div>
 
-      <!-- SKELETON LOADING -->
+      <!-- SKELETON -->
       <div *ngIf="dangTai" class="luoi-ban">
-        <div class="the-ban skeleton-ban" *ngFor="let i of [1,2,3,4,5,6,7,8]">
+        <div class="the-ban" *ngFor="let i of [1,2,3,4,5,6]">
           <div class="skeleton sk-ban-img"></div>
           <div class="noi-dung-ban">
             <div class="skeleton sk-line-sm"></div>
@@ -184,29 +158,26 @@
         </div>
       </div>
 
-      <!-- KHÔNG CÓ BÀN TRỐNG -->
+      <!-- EMPTY -->
       <div *ngIf="!dangTai && dsBanTrongHienThi.length === 0" class="trong-du-lieu-box">
-        <div class="trong-icon-svg" aria-hidden="true">
-          <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-        </div>
         <h3>Không có bàn trống phù hợp</h3>
         <p *ngIf="dsBanTrong.length === 0 && formThongTin.value.soNguoi > 8">
-          Hiện mỗi bàn phục vụ tối đa 8 khách. Với đoàn {{formThongTin.value.soNguoi}} người, bạn vui lòng đặt tách bàn hoặc gọi hotline 0256 3823 4567 để được ghép bàn.
+          Hiện mỗi bàn phục vụ tối đa 8 khách. Với đoàn {{ formThongTin.value.soNguoi }} người, vui lòng đặt tách bàn hoặc gọi 0256 3823 4567.
         </p>
         <p *ngIf="!(dsBanTrong.length === 0 && formThongTin.value.soNguoi > 8)">
-          Vui lòng chọn khu vực khác hoặc thay đổi khung giờ đến để xem bàn khả dụng.
+          Vui lòng chọn khu vực khác hoặc điều chỉnh khung giờ đến.
         </p>
-        <button type="button" *ngIf="khuVucLoc !== 'TatCa'" (click)="khuVucLoc = 'TatCa'" class="nut-xem-tat-ca-kv">
-          Xem tất cả khu vực bàn trống
+        <button type="button" *ngIf="khuVucLoc !== 'TatCa'" (click)="khuVucLoc = 'TatCa'" class="nut-chinh">
+          Xem tất cả khu vực
         </button>
       </div>
 
-      <!-- HIỂN THỊ PHÂN NHÓM KHU A -> KHU B -> KHU VIP KHI CHỌN TẤT CẢ -->
+      <!-- PHÂN NHÓM KHU A -> KHU B -> KHU VIP -->
       <ng-container *ngIf="!dangTai && dsBanTrongHienThi.length > 0">
         <ng-container *ngIf="khuVucLoc === 'TatCa'; else gridDonKhuVuc">
           <div class="nhom-khu-vuc-block" *ngFor="let nhom of nhomBanHienThi">
             <div class="nhom-khu-vuc-head">
-              <div class="nhom-kv-title-wrap">
+              <div>
                 <h3>{{ nhom.tenKhuVuc }}</h3>
                 <span class="nhom-kv-desc">{{ nhom.moTa }}</span>
               </div>
@@ -221,7 +192,6 @@
           </div>
         </ng-container>
 
-        <!-- HIỂN THỊ KHI LỌC 1 KHU VỰC CỤ THỂ -->
         <ng-template #gridDonKhuVuc>
           <div class="luoi-ban">
             <ng-container *ngFor="let ban of dsBanTrongHienThi">
@@ -231,36 +201,33 @@
         </ng-template>
       </ng-container>
 
-      <!-- TEMPLATE CARD BÀN ĂN CHUẨN 4:3 ĐỒNG ĐỀU -->
+      <!-- TEMPLATE CARD BÀN 4:3 — VIỀN VÀNG & DẤU TÍCH KHI CHỌN -->
       <ng-template #tableCardTpl let-ban>
         <article
           class="the-ban"
           [class.is-selected]="banDaChon?.id === ban.id"
-          (click)="chonBan(ban, true)">
+          (click)="chonBan(ban, false)"
+          tabindex="0"
+          (keydown.enter)="chonBan(ban, false)">
           <div class="anh-ban-wrap">
-            <img [src]="anhBan(ban)" [alt]="ban.tenBan" loading="lazy" />
+            <img [src]="anhBan(ban)" [alt]="ban.tenBan" loading="lazy" (error)="$any($event.target).src=fallbackImg" />
 
             <span class="badge-loai-ban" [class.vip]="laVip(ban.loai)">
               {{ tenKhuVuc(ban.loai) }}
             </span>
 
-            <span class="badge-suc-chua">
-              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
-              <span>{{ ban.sucChua }} chỗ</span>
-            </span>
+            <span class="badge-suc-chua">{{ ban.sucChua }} chỗ</span>
 
             <span *ngIf="banDaChon?.id === ban.id" class="selected-check-badge">
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-              <span>Đang chọn</span>
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+              <span>Đã chọn</span>
             </span>
           </div>
 
           <div class="noi-dung-ban">
             <div class="ban-top-meta">
               <span class="ma-ban-pill">{{ maBan(ban) }}</span>
-              <span class="badge-tt ban-trong">
-                <span class="tt-dot"></span> Bàn trống
-              </span>
+              <span class="badge-tt ban-trong"><span class="tt-dot"></span> Bàn trống</span>
             </div>
 
             <h4 class="ten-ban-card" [title]="ban.tenBan">{{ tenBanGon(ban) }}</h4>
@@ -275,230 +242,206 @@
                 type="button"
                 class="nut-chon-ban"
                 [class.selected-btn]="banDaChon?.id === ban.id"
-                (click)="$event.stopPropagation(); chonBan(ban, true)">
-                <svg *ngIf="banDaChon?.id === ban.id" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                (click)="$event.stopPropagation(); chonBan(ban, banDaChon?.id === ban.id)">
+                <svg *ngIf="banDaChon?.id === ban.id" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
                 <span>{{ banDaChon?.id === ban.id ? 'Đã chọn · Tiếp tục' : 'Chọn bàn này' }}</span>
               </button>
             </div>
           </div>
         </article>
       </ng-template>
-
-      <div class="nhom-nut-dieu-huong">
-        <button type="button" class="nut-quay-lai" (click)="quayLai()">← Chọn lại thời gian</button>
-        <button *ngIf="banDaChon" type="button" class="nut-tiep-theo" (click)="tiepTucTuBuoc2()">
-          Tiếp tục với {{ maBan(banDaChon) }} →
-        </button>
-      </div>
     </section>
 
     <!-- ==================== BƯỚC 3: ĐẶT MÓN TRƯỚC ==================== -->
     <section *ngIf="buoc === 3" class="hop-buoc step-anim">
       <div class="hop-buoc-header">
-        <div class="header-icon-wrap" aria-hidden="true">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a7 7 0 0 0-7 7h14a7 7 0 0 0-7-7Z"/><path d="M2 12h20"/><path d="M5 12v2a7 7 0 0 0 14 0v-2"/></svg>
-        </div>
         <div>
+          <span class="step-kicker">Bước 03</span>
           <h2>Đặt món trước (Không bắt buộc)</h2>
-          <p class="mo-ta-buoc">Chọn sẵn món ăn để bếp chuẩn bị ngay khi bạn tới nhà hàng</p>
+          <p class="mo-ta-buoc">Chọn sẵn các món yêu thích để bếp chuẩn bị đúng giờ bạn đến nhà hàng.</p>
         </div>
       </div>
 
-      <!-- TÓM TẮT BÀN ĐANG CHỌN ĐỒNG BỘ ẢNH & THÔNG TIN -->
-      <div *ngIf="banDaChon" class="selected-table-strip">
-        <img [src]="anhBan(banDaChon)" [alt]="banDaChon.tenBan" class="strip-thumb" />
-        <div class="strip-info">
-          <div class="strip-row-top">
-            <span class="ma-ban-pill">{{ maBan(banDaChon) }}</span>
-            <strong>{{ tenBanGon(banDaChon) }}</strong>
-            <span class="tag-khu-vuc">{{ tenKhuVuc(banDaChon.loai) }}</span>
-          </div>
-          <div class="strip-row-sub">
-            <span>{{ ngayDenHienThi }} lúc {{ gioDenHienThi }}</span>
-            <span>·</span>
-            <span>{{ formThongTin.value.soNguoi }} khách (Sức chứa {{ banDaChon.sucChua }} chỗ)</span>
-            <span>·</span>
-            <span>Cọc: <strong>{{ formatGia(banDaChon.tienCoc) }}</strong></span>
-          </div>
-        </div>
-        <button type="button" class="btn-doi-ban" (click)="quayLai()">Đổi bàn</button>
-      </div>
-
-      <div class="thanh-tim-kiem-mon-wrap">
-        <div class="o-tim-kiem-mon">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-          <input type="text" [(ngModel)]="tuKhoaMonDat" placeholder="Tìm món ăn theo tên hoặc nguyên liệu..." />
-          <button *ngIf="tuKhoaMonDat" type="button" (click)="tuKhoaMonDat=''" class="nut-xoa-tk" aria-label="Xóa từ khóa">✕</button>
-        </div>
-
-        <div class="danh-sach-tabs-mon">
-          <button type="button" *ngFor="let dm of cacDanhMucMon"
-            (click)="danhMucMonDat = dm.key"
-            [class.active]="danhMucMonDat === dm.key"
-            class="tab-mon-item">
-            {{ dm.ten }}
-          </button>
-        </div>
-      </div>
-
-      <div class="luoi-mon-chon" *ngIf="dsMonDatHienThi.length > 0">
-        <div class="the-mon-chon" *ngFor="let mon of dsMonDatHienThi">
-          <img [src]="anhMon(mon)" [alt]="mon.tenMon" loading="lazy" (error)="$any($event.target).src=fallbackImg">
-          <div class="tt-mon-chon">
-            <div class="hang-badge-mon">
-              <span class="badge-dm-nho">{{tenDanhMuc(mon.danhMuc)}}</span>
-              <span *ngIf="mon.noiBat" class="badge-star">Nổi bật</span>
+      <div class="step3-layout">
+        <!-- Cột trái: Bộ lọc & lưới món -->
+        <div class="step3-menu-col">
+          <div class="thanh-tim-kiem-mon-wrap">
+            <div class="o-tim-kiem-mon">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              <input type="text" [(ngModel)]="tuKhoaMonDat" placeholder="Tìm món ăn theo tên hoặc nguyên liệu..." />
+              <button *ngIf="tuKhoaMonDat" type="button" (click)="tuKhoaMonDat=''" class="nut-xoa-tk" aria-label="Xóa từ khóa">✕</button>
             </div>
-            <h4>{{mon.tenMon}}</h4>
-            <div class="gia-mon-nho">{{formatGia(mon.gia)}}</div>
+
+            <div class="danh-sach-tabs-mon">
+              <button type="button" *ngFor="let dm of cacDanhMucMon"
+                (click)="danhMucMonDat = dm.key"
+                [class.active]="danhMucMonDat === dm.key"
+                class="tab-mon-item">
+                {{ dm.ten }}
+              </button>
+            </div>
           </div>
-          <div class="dieu-chinh-sl">
-            <button type="button" (click)="giamMon(mon)" [disabled]="soLuongMon(mon) === 0" title="Giảm số lượng">−</button>
-            <span class="so-luong-hien-tai">{{soLuongMon(mon)}}</span>
-            <button type="button" (click)="tangMon(mon)" title="Thêm món">+</button>
+
+          <div class="luoi-mon-chon" *ngIf="dsMonDatHienThi.length > 0">
+            <div class="the-mon-chon" *ngFor="let mon of dsMonDatHienThi" [class.has-qty]="soLuongMon(mon) > 0">
+              <img [src]="anhMon(mon)" [alt]="mon.tenMon" loading="lazy" (error)="$any($event.target).src=fallbackImg">
+              <div class="tt-mon-chon">
+                <span class="badge-dm-nho">{{ tenDanhMuc(mon.danhMuc) }}</span>
+                <h4>{{ mon.tenMon }}</h4>
+                <div class="gia-mon-nho">{{ formatGia(mon.gia) }}</div>
+              </div>
+              <div class="dieu-chinh-sl">
+                <button type="button" (click)="giamMon(mon)" [disabled]="soLuongMon(mon) === 0" aria-label="Giảm số lượng">−</button>
+                <span class="so-luong-hien-tai">{{ soLuongMon(mon) }}</span>
+                <button type="button" (click)="tangMon(mon)" aria-label="Tăng số lượng">+</button>
+              </div>
+            </div>
+          </div>
+
+          <div *ngIf="dsMonDatHienThi.length === 0" class="trong-du-lieu-box" style="padding: 32px;">
+            <p style="margin:0;">Không tìm thấy món ăn phù hợp trong danh mục này.</p>
           </div>
         </div>
-      </div>
 
-      <div *ngIf="dsMonDatHienThi.length === 0" class="trong-du-lieu-box" style="padding: 28px;">
-        <p style="margin:0;">Không tìm thấy món ăn nào trong danh mục này.</p>
-      </div>
+        <!-- Cột phải: Tóm tắt đơn đặt trước -->
+        <aside class="step3-summary-col">
+          <div class="summary-panel">
+            <h3>Tóm tắt bàn & món</h3>
 
-      <div class="tong-mon-chon-card" *ngIf="monDaChon.length > 0">
-        <div class="tong-mon-left">
-          <strong>Đã chọn {{monDaChon.length}} loại món</strong>
-          <span class="tong-phu">(Bếp sẽ chuẩn bị trước theo giờ hẹn)</span>
-        </div>
-        <div class="tong-mon-right">
-          Tổng tiền món: <strong class="gia-tong-mon">{{formatGia(tongTienMon())}}</strong>
-        </div>
-      </div>
+            <div *ngIf="banDaChon" class="summary-table-mini">
+              <img [src]="anhBan(banDaChon)" [alt]="banDaChon.tenBan" (error)="$any($event.target).src=fallbackImg" />
+              <div>
+                <div class="summary-table-title">{{ maBan(banDaChon) }} · {{ tenBanGon(banDaChon) }}</div>
+                <div class="summary-table-sub">{{ tenKhuVuc(banDaChon.loai) }} · {{ banDaChon.sucChua }} chỗ</div>
+                <div class="summary-table-sub">{{ ngayDenHienThi }} lúc {{ gioDenHienThi }}</div>
+              </div>
+            </div>
 
-      <div class="nhom-nut-dieu-huong">
-        <button type="button" class="nut-quay-lai" (click)="quayLai()">← Chọn lại bàn</button>
-        <button type="button" class="nut-tiep-theo" (click)="buoc = 4">
-          Tiếp tục sang Xác nhận →
-        </button>
+            <div class="summary-dishes-list" *ngIf="monDaChon.length > 0; else chuaChonMon">
+              <div class="summary-dish-row" *ngFor="let x of monDaChon">
+                <span class="sd-name">{{ x.mon.tenMon }} <em>×{{ x.soLuong }}</em></span>
+                <strong class="sd-price">{{ formatGia(x.mon.gia * x.soLuong) }}</strong>
+              </div>
+            </div>
+            <ng-template #chuaChonMon>
+              <p class="summary-empty-note">Chưa chọn món đặt trước. Bạn có thể bỏ qua bước này và gọi món trực tiếp tại nhà hàng.</p>
+            </ng-template>
+
+            <div class="summary-totals">
+              <div class="summary-total-row">
+                <span>Tiền cọc giữ bàn</span>
+                <strong>{{ formatGia(tienCoc()) }}</strong>
+              </div>
+              <div class="summary-total-row">
+                <span>Tạm tính món đặt trước</span>
+                <strong class="gold-val">{{ formatGia(tongTienMon()) }}</strong>
+              </div>
+            </div>
+          </div>
+        </aside>
       </div>
     </section>
 
-    <!-- ==================== BƯỚC 4: XÁC NHẬN & THANH TOÁN ==================== -->
+    <!-- ==================== BƯỚC 4: XÁC NHẬN & CỌC ==================== -->
     <section *ngIf="buoc === 4" class="hop-buoc step-anim">
       <div class="hop-buoc-header">
-        <div class="header-icon-wrap" aria-hidden="true">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
-        </div>
         <div>
+          <span class="step-kicker">Bước 04</span>
           <h2>Xác nhận đặt bàn & Thanh toán cọc</h2>
-          <p class="mo-ta-buoc">Kiểm tra lại thông tin đặt chỗ, bàn đã chọn và hình thức thanh toán tiền cọc</p>
+          <p class="mo-ta-buoc">Kiểm tra lại thông tin hóa đơn đặt chỗ và lựa chọn phương thức thanh toán tiền cọc.</p>
         </div>
       </div>
 
-      <div class="hop-tom-tat-card">
-        <div class="hoa-don-header">
-          <h3>THÔNG TIN ĐẶT CHỖ</h3>
-          <span class="nha-hang-badge">Nhà Hàng Phương Nam</span>
-        </div>
+      <div class="step4-grid">
+        <!-- Thẻ hóa đơn gọn, tổng tiền nổi bật -->
+        <div class="hop-tom-tat-card">
+          <div class="hoa-don-header">
+            <h3>Hóa đơn đặt chỗ</h3>
+            <span class="nha-hang-badge">Phương Nam</span>
+          </div>
 
-        <div *ngIf="banDaChon" class="invoice-table-preview">
-          <img [src]="anhBan(banDaChon)" [alt]="banDaChon.tenBan" class="invoice-table-img" />
-          <div class="invoice-table-meta">
-            <div class="strip-row-top">
-              <span class="ma-ban-pill">{{ maBan(banDaChon) }}</span>
-              <strong class="ten-ban-chon">{{ tenBanGon(banDaChon) }}</strong>
-              <span class="tag-khu-vuc">{{ tenKhuVuc(banDaChon.loai) }}</span>
+          <div *ngIf="banDaChon" class="invoice-table-preview">
+            <img [src]="anhBan(banDaChon)" [alt]="banDaChon.tenBan" class="invoice-table-img" (error)="$any($event.target).src=fallbackImg" />
+            <div class="invoice-table-meta">
+              <div class="strip-row-top">
+                <span class="ma-ban-pill">{{ maBan(banDaChon) }}</span>
+                <strong class="ten-ban-chon">{{ tenBanGon(banDaChon) }}</strong>
+              </div>
+              <span class="tag-khu-vuc">{{ tenKhuVuc(banDaChon.loai) }} · {{ banDaChon.sucChua }} chỗ</span>
+              <p class="invoice-table-desc">{{ banDaChon.moTa }}</p>
             </div>
-            <p class="invoice-table-desc">{{ banDaChon.moTa }}</p>
-            <div class="invoice-table-specs">
-              <span>Sức chứa: <strong>{{ banDaChon.sucChua }} chỗ</strong></span>
-              <span>·</span>
-              <span>Tiền cọc chuẩn: <strong>{{ formatGia(banDaChon.tienCoc) }}</strong></span>
+          </div>
+
+          <table class="bang-tom-tat">
+            <tr>
+              <td class="cot-tieu-de">Thời gian đến</td>
+              <td class="cot-gia-tri"><strong>{{ ngayDenHienThi }} · {{ gioDenHienThi }}</strong></td>
+            </tr>
+            <tr>
+              <td class="cot-tieu-de">Số lượng khách</td>
+              <td class="cot-gia-tri"><strong>{{ formThongTin.value.soNguoi }} khách</strong></td>
+            </tr>
+            <tr *ngIf="formThongTin.value.ghiChu">
+              <td class="cot-tieu-de">Ghi chú</td>
+              <td class="cot-gia-tri">{{ formThongTin.value.ghiChu }}</td>
+            </tr>
+            <tr *ngIf="monDaChon.length > 0">
+              <td class="cot-tieu-de">Món đặt trước</td>
+              <td class="cot-gia-tri"><strong>{{ monDaChon.length }} loại · {{ formatGia(tongTienMon()) }}</strong></td>
+            </tr>
+          </table>
+
+          <div *ngIf="monDaChon.length > 0" class="ds-mon-chi-tiet">
+            <div class="chi-tiet-title">Chi tiết món chuẩn bị trước</div>
+            <div *ngFor="let x of monDaChon" class="dong-mon-item">
+              <span>{{ x.mon.tenMon }} <em class="so-luong-badge">×{{ x.soLuong }}</em></span>
+              <span class="thanh-tien-mon">{{ formatGia(x.mon.gia * x.soLuong) }}</span>
             </div>
+          </div>
+
+          <div class="invoice-grand-total">
+            <span class="grand-label">Tiền cọc cần thanh toán</span>
+            <strong class="grand-amount" *ngIf="phuongThucThanhToan === 'qr'">{{ formatGia(tienCoc()) }}</strong>
+            <strong class="grand-amount grand-zero" *ngIf="phuongThucThanhToan === 'taiquan'">0đ (Tại nhà hàng)</strong>
           </div>
         </div>
 
-        <table class="bang-tom-tat">
-          <tr>
-            <td class="cot-tieu-de">Ngày đến:</td>
-            <td class="cot-gia-tri"><strong>{{ ngayDenHienThi }}</strong> lúc <strong>{{ gioDenHienThi }}</strong></td>
-          </tr>
-          <tr>
-            <td class="cot-tieu-de">Số lượng khách:</td>
-            <td class="cot-gia-tri"><strong>{{ formThongTin.value.soNguoi }} khách</strong></td>
-          </tr>
-          <tr>
-            <td class="cot-tieu-de">Tiền cọc thanh toán:</td>
-            <td class="cot-gia-tri">
-              <strong class="tien-coc-value" *ngIf="phuongThucThanhToan === 'qr'">{{ formatGia(tienCoc()) }}</strong>
-              <strong class="tien-coc-value khong-coc-val" *ngIf="phuongThucThanhToan === 'taiquan'">0 VNĐ (Thanh toán tại quầy)</strong>
-            </td>
-          </tr>
-          <tr *ngIf="formThongTin.value.ghiChu">
-            <td class="cot-tieu-de">Ghi chú:</td>
-            <td class="cot-gia-tri">{{ formThongTin.value.ghiChu }}</td>
-          </tr>
-          <tr *ngIf="monDaChon.length > 0">
-            <td class="cot-tieu-de">Món đặt trước:</td>
-            <td class="cot-gia-tri"><strong>{{ monDaChon.length }} loại món — {{ formatGia(tongTienMon()) }}</strong></td>
-          </tr>
-        </table>
+        <!-- Phương thức thanh toán -->
+        <div class="chon-thanh-toan-wrap">
+          <h3>Phương thức thanh toán cọc</h3>
+          <div class="ds-phuong-thuc-grid">
+            <label class="phuong-thuc-card" [class.active]="phuongThucThanhToan==='taiquan'">
+              <input type="radio" [(ngModel)]="phuongThucThanhToan" value="taiquan">
+              <div class="pt-info">
+                <strong>Thanh toán tại nhà hàng</strong>
+                <p>Không cần chuyển khoản trước. Nhân viên sẽ liên hệ xác nhận lịch hẹn của bạn.</p>
+              </div>
+              <div class="pt-check">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+              </div>
+            </label>
 
-        <div *ngIf="monDaChon.length > 0" class="ds-mon-chi-tiet">
-          <div class="chi-tiet-title">Chi tiết món chuẩn bị trước:</div>
-          <div *ngFor="let x of monDaChon" class="dong-mon-item">
-            <span class="ten-mon-sl">{{x.mon.tenMon}} <span class="so-luong-badge">×{{x.soLuong}}</span></span>
-            <span class="thanh-tien-mon">{{formatGia(x.mon.gia * x.soLuong)}}</span>
+            <label class="phuong-thuc-card" [class.active]="phuongThucThanhToan==='qr'">
+              <input type="radio" [(ngModel)]="phuongThucThanhToan" value="qr">
+              <div class="pt-info">
+                <strong>Chuyển khoản VietQR tức thì</strong>
+                <p>Quét mã VietQR qua ứng dụng ngân hàng. Cọc <strong>{{ formatGia(tienCoc()) }}</strong> để giữ bàn chắc chắn.</p>
+              </div>
+              <div class="pt-check">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+              </div>
+            </label>
           </div>
         </div>
-      </div>
-
-      <div class="chon-thanh-toan-wrap">
-        <h3>Phương thức thanh toán tiền cọc</h3>
-        <div class="ds-phuong-thuc-grid">
-          <label class="phuong-thuc-card" [class.active]="phuongThucThanhToan==='taiquan'">
-            <input type="radio" [(ngModel)]="phuongThucThanhToan" value="taiquan">
-            <div class="pt-icon-wrap" aria-hidden="true">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2"/><path d="M6 12h.01M18 12h.01"/></svg>
-            </div>
-            <div class="pt-info">
-              <strong>Thanh toán tại nhà hàng</strong>
-              <p>Không cần đặt cọc trước. Nhà hàng sẽ liên hệ xác nhận lịch hẹn của bạn.</p>
-            </div>
-            <div class="pt-check">
-              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-            </div>
-          </label>
-
-          <label class="phuong-thuc-card" [class.active]="phuongThucThanhToan==='qr'">
-            <input type="radio" [(ngModel)]="phuongThucThanhToan" value="qr">
-            <div class="pt-icon-wrap" aria-hidden="true">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zM20 14v3h-3M14 20h6"/></svg>
-            </div>
-            <div class="pt-info">
-              <strong>Chuyển khoản VietQR tức thì</strong>
-              <p>Quét mã VietQR qua ứng dụng ngân hàng. Cọc <strong>{{ formatGia(tienCoc()) }}</strong> để giữ bàn chắc chắn.</p>
-            </div>
-            <div class="pt-check">
-              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-            </div>
-          </label>
-        </div>
-      </div>
-
-      <div class="nhom-nut-dieu-huong">
-        <button type="button" class="nut-quay-lai" (click)="quayLai()">← Quay lại</button>
-        <button type="button" class="nut-xac-nhan" (click)="xacNhanDatBan()" [disabled]="dangTai">
-          <span>{{ dangTai ? 'Đang xử lý...' : 'Xác nhận đặt bàn ngay' }}</span>
-        </button>
       </div>
     </section>
 
     <!-- POPUP VIETQR -->
-    <div class="overlay-qr" *ngIf="hienQR" (click)="hoanTatVaXemLichSu()">
+    <div class="overlay-qr" *ngIf="hienQR" (click)="hoanTatVaXemLichSu()" role="dialog" aria-modal="true" aria-label="Mã VietQR đặt cọc">
       <div class="popup-qr" (click)="$event.stopPropagation()">
         <div class="popup-qr-header">
-          <h3>Quét mã VietQR để đặt cọc</h3>
-          <p>Mở ứng dụng ngân hàng hoặc ví điện tử để quét mã chuyển khoản</p>
+          <h3>Quét mã VietQR đặt cọc</h3>
+          <p>Mở ứng dụng ngân hàng để quét mã và hoàn tất giữ bàn</p>
         </div>
 
         <div class="qr-img-box">
@@ -506,15 +449,71 @@
         </div>
 
         <div class="tt-chuyen-khoan-card">
-          <div class="dong-tk"><span>Ngân hàng:</span><strong>{{thongTinQR?.nganHang}}</strong></div>
-          <div class="dong-tk"><span>Số tài khoản:</span><strong class="so-tk-hl">{{thongTinQR?.soTaiKhoan}}</strong></div>
-          <div class="dong-tk"><span>Chủ tài khoản:</span><strong>{{thongTinQR?.chuTaiKhoan}}</strong></div>
-          <div class="dong-tk"><span>Số tiền cọc:</span><strong class="so-tien-hl">{{formatGia(thongTinQR?.soTien)}}</strong></div>
-          <div class="dong-tk"><span>Nội dung chuyển:</span><strong class="noi-dung-hl">{{thongTinQR?.noiDung}}</strong></div>
+          <div class="dong-tk"><span>Ngân hàng</span><strong>{{ thongTinQR?.nganHang }}</strong></div>
+          <div class="dong-tk"><span>Số tài khoản</span><strong class="so-tk-hl">{{ thongTinQR?.soTaiKhoan }}</strong></div>
+          <div class="dong-tk"><span>Chủ tài khoản</span><strong>{{ thongTinQR?.chuTaiKhoan }}</strong></div>
+          <div class="dong-tk"><span>Số tiền cọc</span><strong class="so-tien-hl">{{ formatGia(thongTinQR?.soTien) }}</strong></div>
+          <div class="dong-tk"><span>Nội dung</span><strong class="noi-dung-hl">{{ thongTinQR?.noiDung }}</strong></div>
         </div>
 
-        <button type="button" class="nut-dong-qr" (click)="hoanTatVaXemLichSu()">
+        <button type="button" class="nut-chinh nut-dong-qr" (click)="hoanTatVaXemLichSu()">
           Tôi đã hoàn tất chuyển khoản
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- THANH TÓM TẮT DÍNH DƯỚI MÀN HÌNH CÓ NÚT TIẾP TỤC -->
+  <div class="sticky-booking-bar">
+    <div class="container sticky-bar-inner">
+      <div class="sticky-summary-items">
+        <div class="sticky-chip">
+          <span class="sc-label">Thời gian</span>
+          <strong>{{ ngayDenHienThi || '—' }} · {{ gioDenHienThi || '—' }}</strong>
+        </div>
+        <div class="sticky-chip">
+          <span class="sc-label">Khách</span>
+          <strong>{{ formThongTin.value.soNguoi || 2 }} người</strong>
+        </div>
+        <div class="sticky-chip" *ngIf="banDaChon">
+          <span class="sc-label">Bàn đã chọn</span>
+          <strong class="gold-val">{{ maBan(banDaChon) }} · {{ tenKhuVuc(banDaChon.loai) }}</strong>
+        </div>
+        <div class="sticky-chip" *ngIf="banDaChon">
+          <span class="sc-label">{{ buoc === 4 && phuongThucThanhToan === 'taiquan' ? 'Thanh toán cọc' : 'Cọc giữ bàn' }}</span>
+          <strong class="gold-val">
+            {{ buoc === 4 && phuongThucThanhToan === 'taiquan' ? '0đ (Tại quán)' : formatGia(tienCoc()) }}
+          </strong>
+        </div>
+        <div class="sticky-chip" *ngIf="monDaChon.length > 0">
+          <span class="sc-label">Món đặt trước</span>
+          <strong>{{ monDaChon.length }} loại ({{ formatGia(tongTienMon()) }})</strong>
+        </div>
+      </div>
+
+      <div class="sticky-actions">
+        <button *ngIf="buoc === 1 || buoc === 4" type="button" class="nut-huy-bar" (click)="huyDatBan()">
+          Hủy
+        </button>
+
+        <button *ngIf="buoc > 1" type="button" class="nut-phu sticky-btn-back" (click)="quayLai()">
+          ← Quay lại
+        </button>
+
+        <button *ngIf="buoc === 1" type="button" class="nut-chinh sticky-btn-next" (click)="timBanTrong()" [disabled]="dangTai">
+          {{ dangTai ? 'Đang tìm bàn...' : 'Tìm bàn trống →' }}
+        </button>
+
+        <button *ngIf="buoc === 2" type="button" class="nut-chinh sticky-btn-next" (click)="tiepTucTuBuoc2()" [disabled]="!banDaChon">
+          {{ banDaChon ? 'Tiếp tục →' : 'Chọn 1 bàn để tiếp tục' }}
+        </button>
+
+        <button *ngIf="buoc === 3" type="button" class="nut-chinh sticky-btn-next" (click)="sangBuoc4()">
+          {{ monDaChon.length > 0 ? 'Tiếp tục →' : 'Bỏ qua & Tiếp tục →' }}
+        </button>
+
+        <button *ngIf="buoc === 4" type="button" class="nut-chinh sticky-btn-next" (click)="xacNhanDatBan()" [disabled]="dangTai">
+          {{ dangTai ? 'Đang xử lý...' : 'Xác nhận đặt bàn' }}
         </button>
       </div>
     </div>

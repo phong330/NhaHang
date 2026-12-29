@@ -1,41 +1,37 @@
-/* ==========================================================================
-   TRANG ĐĂNG NHẬP & ĐĂNG KÝ — BLUE & MINT (LIGHT & DARK MODE)
-   ========================================================================== */
-
 :host {
   display: block;
   background-color: var(--bg-page);
+  color: var(--text-primary);
 }
 
 .trang-auth {
-  min-height: calc(100vh - 72px);
+  min-height: calc(100vh - 150px);
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 36px 20px;
-  background-color: var(--bg-page);
-  transition: var(--theme-transition);
+  padding: 48px 20px;
 }
 
 .auth-box {
+  position: relative;
   width: 100%;
-  max-width: 920px;
-  min-height: 520px;
+  max-width: 880px;
+  min-height: 510px;
   background-color: var(--bg-surface);
   border: 1px solid var(--border-color);
-  border-radius: var(--radius-xl);
+  border-radius: var(--radius-lg);
   box-shadow: var(--shadow-card);
-  display: grid;
-  grid-template-columns: 1.15fr 0.85fr;
   overflow: hidden;
-  transition: var(--theme-transition);
+  display: grid;
+  grid-template-columns: 1fr 1fr;
 }
 
 .form-auth {
-  padding: 44px 40px;
+  padding: 42px 38px;
   display: flex;
   flex-direction: column;
   justify-content: center;
+  transition: opacity 260ms ease;
 }
 
 .form-auth.dang-ky {
@@ -51,20 +47,23 @@
 }
 
 .form-auth h2 {
-  font-size: 1.65rem;
-  font-weight: 800;
+  font-family: var(--font-serif);
+  font-size: 1.85rem;
   color: var(--text-primary);
   margin: 0 0 6px;
 }
 
 .sub-auth {
-  font-size: 0.92rem;
+  font-size: 0.88rem;
   color: var(--text-muted);
-  margin: 0 0 24px;
+  margin: 0 0 26px;
 }
 
 .nhom-input {
   margin-bottom: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
 }
 
 .nhom-input input {
@@ -75,49 +74,47 @@
   border: 1px solid var(--border-color);
   background-color: var(--bg-input);
   color: var(--text-primary);
-  font-size: 0.93rem;
-  outline: none;
+  font-size: 0.9rem;
 }
 
 .nhom-input input:focus {
-  border-color: var(--primary);
-  box-shadow: 0 0 0 3px var(--primary-soft);
+  border-color: var(--gold);
+  outline: none;
 }
 
 .loi {
-  display: block;
-  margin-top: 5px;
-  font-size: 0.8rem;
+  font-size: 0.78rem;
   color: var(--st-red-text);
-  font-weight: 500;
 }
 
 .nut-auth {
   width: 100%;
   height: 44px;
   margin-top: 6px;
-  border: none;
   border-radius: var(--radius-sm);
-  background-color: var(--primary);
-  color: #FFFFFF;
-  font-size: 0.95rem;
-  font-weight: 700;
+  border: 1px solid var(--gold);
+  background-color: var(--gold);
+  color: var(--gold-ink);
+  font-size: 0.92rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
   cursor: pointer;
-  transition: background-color 200ms ease, transform 200ms ease;
+  transition: background-color 180ms ease;
 }
 
 .nut-auth:hover {
-  background-color: var(--primary-hover);
-  transform: translateY(-1px);
+  background-color: var(--gold-hover);
 }
 
 .divider {
   display: flex;
   align-items: center;
   gap: 12px;
-  margin: 20px 0;
+  margin: 20px 0 16px;
   color: var(--text-muted);
-  font-size: 0.84rem;
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
 }
 
 .divider::before,
@@ -125,61 +122,77 @@
   content: '';
   flex: 1;
   height: 1px;
-  background-color: var(--border-color);
+  background-color: var(--border-subtle);
 }
 
 .link-chuyen {
   margin-top: 20px;
   text-align: center;
-  font-size: 0.9rem;
+  font-size: 0.86rem;
   color: var(--text-muted);
 }
 
 .link-chuyen a {
-  color: var(--primary);
-  font-weight: 700;
+  color: var(--gold);
+  font-weight: 600;
 }
 
 .link-chuyen a:hover {
+  color: var(--gold-hover);
   text-decoration: underline;
 }
 
+/* PANEL CHÀO FINE DINING */
 .panel-chao {
-  background: var(--bg-hero);
+  padding: 46px 40px;
+  background-color: #14120E;
   border-left: 1px solid var(--border-color);
-  padding: 44px 36px;
   display: flex;
   flex-direction: column;
   justify-content: center;
-  text-align: center;
+  color: #F4EFE4;
+  position: relative;
+}
+
+.panel-chao::before {
+  content: 'PHƯƠNG NAM';
+  display: block;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  color: var(--gold);
+  margin-bottom: 18px;
 }
 
 .panel-chao h2 {
-  font-family: 'Playfair Display', Georgia, serif;
-  font-size: 1.9rem;
-  color: var(--text-primary);
-  margin: 0 0 12px;
+  font-family: var(--font-serif);
+  font-size: 2rem;
+  color: #F4EFE4;
+  margin: 0 0 14px;
 }
 
 .panel-chao p {
-  font-size: 0.95rem;
-  color: var(--text-body);
-  line-height: 1.68;
+  font-size: 0.94rem;
+  color: #B8B0A2;
+  line-height: 1.7;
   margin: 0;
 }
 
-@media (max-width: 780px) {
+@media (max-width: 768px) {
   .auth-box {
     grid-template-columns: 1fr;
     min-height: auto;
   }
   .panel-chao {
     order: -1;
+    padding: 28px 24px;
     border-left: none;
     border-bottom: 1px solid var(--border-color);
-    padding: 28px 24px;
+  }
+  .panel-chao h2 {
+    font-size: 1.55rem;
   }
   .form-auth {
-    padding: 28px 22px;
+    padding: 28px 22px 32px;
   }
 }

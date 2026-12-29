@@ -1,83 +1,152 @@
-<!-- HERO SECTION -->
-<section class="hero-section">
-  <div class="hero-overlay">
-    <div class="hero-container">
-      <div class="hero-noi-dung">
-        <span class="hero-pill">Tinh hoa ẩm thực Nam Bộ & Hải sản cao cấp</span>
-        <h1 class="hero-title">Nhà Hàng Phương Nam</h1>
-        <p class="hero-desc">
-          Trải nghiệm hương vị đặc trưng miền biển Quy Nhơn kết hợp tinh hoa ẩm thực truyền thống
-          trong không gian rộng thoáng, tinh tế và ấm cúng.
-        </p>
-        <div class="hero-btns">
-          <a routerLink="/dat-ban" class="nut-hero-chinh">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-            <span>Đặt bàn ngay</span>
-          </a>
-          <a routerLink="/thuc-don" class="nut-hero-phu">
-            <span>Khám phá thực đơn</span>
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
-          </a>
-        </div>
+<!-- HERO FINE DINING 50/50 FULL VIEWPORT -->
+<section class="hero-split">
+  <div class="hero-col-left">
+    <div class="hero-copy">
+      <div class="hero-eyebrow">
+        <span class="gold-rule"></span>
+        <span>NHÀ HÀNG PHƯƠNG NAM · QUY NHƠN</span>
       </div>
+
+      <h1 class="hero-title">
+        <span>Hương vị Nam Bộ</span>
+        <span>Dưới ánh nến ấm</span>
+        <span class="title-accent">Bàn tiệc tinh hoa</span>
+      </h1>
+
+      <p class="hero-desc">
+        Tuyển chọn hải sản tươi sống và ẩm thực Nam Bộ truyền thống, phục vụ trong không gian
+        tĩnh tại, ấm cúng cho những buổi tối đáng nhớ.
+      </p>
+
+      <div class="hero-actions">
+        <a routerLink="/dat-ban" class="nut-chinh">Đặt bàn</a>
+        <a routerLink="/thuc-don" class="nut-phu">Xem thực đơn</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="hero-col-right">
+    <img
+      [src]="anhHeroMon"
+      alt="Món đặc biệt trên bàn tiệc ánh nến tại Nhà hàng Phương Nam"
+      class="hero-photo"
+      (error)="$any($event.target).src=fallbackImg" />
+    <div class="hero-photo-scrim" aria-hidden="true"></div>
+
+    <!-- THẺ NỀN KEM NỔI Ở GÓC DƯỚI ẢNH -->
+    <a [routerLink]="monDacBiet ? '/dat-ban' : '/thuc-don'" [queryParams]="monDacBiet ? { monId: monDacBiet.id } : null" class="special-card-cream">
+      <span class="special-label">Món đặc biệt tối nay</span>
+      <strong class="special-name">{{ monDacBiet ? monDacBiet.tenMon : 'Đang cập nhật thực đơn tối nay' }}</strong>
+      <div class="special-footer">
+        <span class="special-price" *ngIf="monDacBiet">{{ formatGia(monDacBiet.gia) }}</span>
+        <span class="special-arrow">Thưởng thức →</span>
+      </div>
+    </a>
+  </div>
+</section>
+
+<!-- 3 THẺ NGANG: THỰC ĐƠN / ĐẶT BÀN / KHU VIP (HOVER ĐỔI NỀN KEM) -->
+<section class="section-trio">
+  <div class="container">
+    <div class="trio-grid">
+      <a routerLink="/thuc-don" class="trio-card">
+        <div class="trio-text">
+          <span class="trio-index">01</span>
+          <h2>Thực đơn</h2>
+          <p>Hơn 50 món khai vị, hải sản tươi sống, món chính chuẩn vị và tráng miệng tinh tế.</p>
+          <span class="trio-link">Khám phá thực đơn →</span>
+        </div>
+        <div class="trio-thumb">
+          <img src="/images/dishes/mon-20.jpg" alt="Thực đơn Nhà hàng Phương Nam" loading="lazy" (error)="$any($event.target).src=fallbackImg" />
+        </div>
+      </a>
+
+      <a routerLink="/dat-ban" class="trio-card">
+        <div class="trio-text">
+          <span class="trio-index">02</span>
+          <h2>Đặt bàn</h2>
+          <p>Chủ động chọn ngày giờ, không gian phòng thường hoặc sân vườn và đặt món trước.</p>
+          <span class="trio-link">Giữ chỗ ngay →</span>
+        </div>
+        <div class="trio-thumb">
+          <img src="/images/tables/khu-a-4.jpg" alt="Đặt bàn ăn tại Phương Nam" loading="lazy" (error)="$any($event.target).src=fallbackImg" />
+        </div>
+      </a>
+
+      <a routerLink="/dat-ban" [queryParams]="{ khuVuc: 'VIP' }" class="trio-card">
+        <div class="trio-text">
+          <span class="trio-index">03</span>
+          <h2>Khu VIP</h2>
+          <p>Phòng ăn riêng tư, ánh sáng ấm áp và phục vụ riêng cho tiếp khách và tiệc gia đình.</p>
+          <span class="trio-link">Chọn phòng VIP →</span>
+        </div>
+        <div class="trio-thumb">
+          <img src="/images/tables/vip-6.jpg" alt="Không gian phòng VIP riêng tư" loading="lazy" (error)="$any($event.target).src=fallbackImg" />
+        </div>
+      </a>
     </div>
   </div>
 </section>
 
-<!-- DAT BAN NHANH -->
-<section class="section-dat-ban-nhanh">
+<!-- ĐẶT BÀN NHANH -->
+<section class="section-quick-book">
   <div class="container">
-    <div class="hop-dat-ban-nhanh">
-      <div class="dat-ban-nhanh-text">
-        <h2>Đặt bàn nhanh</h2>
-        <p>Chọn ngày giờ và số khách để xem ngay bàn trống phù hợp</p>
+    <div class="quick-book-bar">
+      <div class="qb-heading">
+        <span class="section-kicker">Đặt chỗ nhanh</span>
+        <h2>Chọn thời gian ghé thăm</h2>
       </div>
-      <div class="form-dat-nhanh">
-        <input type="date" [(ngModel)]="ngayDatNhanh" (ngModelChange)="onDoiNgayNhanh()" [min]="ngayHienTai()" aria-label="Chọn ngày đến">
-        <select [(ngModel)]="gioDatNhanh" aria-label="Chọn khung giờ">
-          <option *ngIf="dsKhungGioHopLe.length === 0" value="" disabled>Hết giờ hôm nay (chọn ngày mai)</option>
-          <option *ngFor="let slot of dsKhungGioHopLe" [value]="slot.gio">{{slot.label}}</option>
-        </select>
-        <input type="number" [(ngModel)]="soNguoiNhanh" min="1" max="20" placeholder="Số khách" aria-label="Số lượng khách">
-        <button type="button" (click)="datBanNhanh()" class="nut-dat-nhanh">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-          <span>Tìm bàn trống</span>
+
+      <div class="qb-form">
+        <label class="qb-field">
+          <span>Ngày đến</span>
+          <input type="date" [(ngModel)]="ngayDatNhanh" (ngModelChange)="onDoiNgayNhanh()" [min]="ngayHienTai()" aria-label="Chọn ngày đến">
+        </label>
+
+        <label class="qb-field">
+          <span>Khung giờ</span>
+          <select [(ngModel)]="gioDatNhanh" aria-label="Chọn khung giờ">
+            <option *ngIf="dsKhungGioHopLe.length === 0" value="" disabled>Hết giờ hôm nay</option>
+            <option *ngFor="let slot of dsKhungGioHopLe" [value]="slot.gio">{{slot.label}}</option>
+          </select>
+        </label>
+
+        <label class="qb-field qb-guests">
+          <span>Số khách</span>
+          <input type="number" [(ngModel)]="soNguoiNhanh" min="1" max="20" aria-label="Số lượng khách">
+        </label>
+
+        <button type="button" (click)="datBanNhanh()" class="nut-chinh qb-submit">
+          Tìm bàn trống
         </button>
       </div>
     </div>
   </div>
 </section>
 
-<!-- MON AN NOI BAT -->
-<section class="section-mon-noi-bat reveal-section">
+<!-- MÓN ĂN TUYỂN CHỌN -->
+<section class="section-featured reveal-section" *ngIf="dsMonNoiBat.length > 0">
   <div class="container">
     <div class="section-head-split">
       <div>
-        <span class="section-eyebrow">Thực đơn tuyển chọn</span>
+        <span class="section-kicker">Tuyển chọn từ bếp trưởng</span>
         <h2>Món ăn nổi bật</h2>
-        <p>Chế biến mới mỗi ngày từ nguồn hải sản và nguyên liệu tươi ngon nhất</p>
       </div>
-      <a routerLink="/thuc-don" class="nut-xem-them">
-        <span>Xem toàn bộ thực đơn</span>
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
-      </a>
+      <a routerLink="/thuc-don" class="gold-text-link">Xem toàn bộ thực đơn →</a>
     </div>
 
-    <div class="luoi-3-cot" *ngIf="dsMonNoiBat.length > 0">
-      <article class="the-mon-an" *ngFor="let mon of dsMonNoiBat">
-        <div class="anh-mon">
+    <div class="featured-grid">
+      <article class="dish-card" *ngFor="let mon of dsMonNoiBat">
+        <div class="dish-photo-wrap">
           <img [src]="anhMon(mon)" [alt]="mon.tenMon" loading="lazy" (error)="$any($event.target).src=fallbackImg">
-          <span class="badge-danh-muc">{{mon.danhMuc === 'KhaiVi' ? 'Khai vị' : mon.danhMuc === 'MonChinh' ? 'Món chính' : mon.danhMuc === 'HaiSan' ? 'Hải sản' : mon.danhMuc === 'MonChay' ? 'Món chay' : mon.danhMuc === 'TrangMieng' ? 'Tráng miệng' : 'Đồ uống'}}</span>
+          <span class="dish-cat-pill">{{ tenDanhMuc(mon.danhMuc) }}</span>
         </div>
-        <div class="noi-dung-mon">
-          <h3>{{mon.tenMon}}</h3>
-          <p>{{mon.moTa}}</p>
-          <div class="mon-footer-row">
-            <div class="gia-mon">{{formatGia(mon.gia)}}</div>
-            <a [routerLink]="['/dat-ban']" [queryParams]="{ monId: mon.id }" class="link-dat-mon">
-              <span>Đặt bàn</span>
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
-            </a>
+        <div class="dish-body">
+          <h3>{{ mon.tenMon }}</h3>
+          <p>{{ mon.moTa }}</p>
+          <div class="dish-foot">
+            <span class="dish-price">{{ formatGia(mon.gia) }}</span>
+            <a [routerLink]="['/dat-ban']" [queryParams]="{ monId: mon.id }" class="dish-book-link">Đặt bàn →</a>
           </div>
         </div>
       </article>
@@ -85,172 +154,42 @@
   </div>
 </section>
 
-<!-- GIOI THIEU -->
-<section class="section-gioi-thieu reveal-section">
+<!-- CUỐI TRANG: GIỜ MỞ CỬA & ĐỊA CHỈ -->
+<section class="section-location reveal-section">
   <div class="container">
-    <div class="tieu-de-section">
-      <h2>Tại sao chọn Phương Nam?</h2>
-      <div class="duong-ke"></div>
-      <p>Chất lượng phục vụ nhất quán từ nguyên liệu, đầu bếp đến không gian thưởng thức</p>
-    </div>
-    <div class="luoi-3-cot">
-      <div class="the-dac-diem">
-        <span class="icon-dac-diem" aria-hidden="true">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M5 21V7l8-4v18"/><path d="M19 21V11l-6-4"/><path d="M9 9v.01"/><path d="M9 12v.01"/><path d="M9 15v.01"/><path d="M9 18v.01"/></svg>
-        </span>
-        <h3>Không gian tinh tế</h3>
-        <p>Thiết kế hiện đại kết hợp nét ấm cúng truyền thống Nam Bộ. Đầy đủ phòng thường, sân vườn thoáng mát và phòng VIP riêng tư.</p>
-      </div>
-      <div class="the-dac-diem">
-        <span class="icon-dac-diem" aria-hidden="true">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 13.87A4 4 0 0 1 7.41 6a5.11 5.11 0 0 1 1.05-1.54 5 5 0 0 1 7.08 0A5.11 5.11 0 0 1 16.59 6 4 4 0 0 1 18 13.87V21H6Z"/><line x1="6" y1="17" x2="18" y2="17"/></svg>
-        </span>
-        <h3>Đội ngũ bếp trưởng giàu kinh nghiệm</h3>
-        <p>Hơn 50 món ăn chuẩn vị từ khai vị, món chính, hải sản tươi sống đến món chay và tráng miệng được chăm chút tỉ mỉ.</p>
-      </div>
-      <div class="the-dac-diem">
-        <span class="icon-dac-diem" aria-hidden="true">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>
-        </span>
-        <h3>Nguyên liệu tươi sạch mỗi ngày</h3>
-        <p>100% nguyên liệu và hải sản được tuyển chọn trực tiếp trong ngày, đảm bảo độ tươi ngọt tự nhiên và an toàn thực phẩm.</p>
-      </div>
-    </div>
-  </div>
-</section>
+    <div class="location-grid">
+      <div class="location-info">
+        <span class="section-kicker">Ghé thăm chúng tôi</span>
+        <h2>Giờ mở cửa & Địa chỉ</h2>
 
-<!-- KHONG GIAN BAN AN -->
-<section class="section-khong-gian reveal-section">
-  <div class="container">
-    <div class="tieu-de-section">
-      <h2>Không gian đặt bàn</h2>
-      <div class="duong-ke"></div>
-      <p>Đa dạng lựa chọn cho bữa ăn gia đình, hẹn hò, tụ họp bạn bè và tiếp khách đối tác</p>
-    </div>
-    <div class="luoi-4-cot">
-      <div class="the-khong-gian">
-        <span class="icon-kg" aria-hidden="true">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 9V6a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v3"/><path d="M3 11v5a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-5a2 2 0 0 0-4 0v2H7v-2a2 2 0 0 0-4 0Z"/><path d="M5 18v2"/><path d="M19 18v2"/></svg>
-        </span>
-        <h3>Khu vực A — Phòng Thường</h3>
-        <p>Không gian ấm cúng, lịch sự, phù hợp 2–8 người. Tiền cọc giữ chỗ từ 50.000đ.</p>
-        <a routerLink="/dat-ban" class="link-dat-ban">Chọn bàn khu A →</a>
-      </div>
-      <div class="the-khong-gian vip">
-        <span class="icon-kg" aria-hidden="true">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m2 4 3 12h14l3-12-6 7-4-7-4 7-6-7zm3 16h14"/></svg>
-        </span>
-        <h3>Khu VIP — Phòng Riêng</h3>
-        <p>Riêng tư, cách âm, nội thất sang trọng cho 2–8 khách. Phục vụ riêng tận tâm.</p>
-        <a routerLink="/dat-ban" class="link-dat-ban">Chọn phòng VIP →</a>
-      </div>
-      <div class="the-khong-gian">
-        <span class="icon-kg" aria-hidden="true">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22v-7"/><path d="M7 15a5 5 0 0 1 5-5 5 5 0 0 1 5 5"/><path d="M5 10a7 7 0 0 1 14 0"/></svg>
-        </span>
-        <h3>Khu vực B — Sân Vườn</h3>
-        <p>Không gian xanh mát, nhiều cây cảnh và tiểu cảnh nước, lý tưởng cho buổi tối.</p>
-        <a routerLink="/dat-ban" class="link-dat-ban">Chọn bàn sân vườn →</a>
-      </div>
-      <div class="the-khong-gian">
-        <span class="icon-kg" aria-hidden="true">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/></svg>
-        </span>
-        <h3>Không gian Ngoài Trời</h3>
-        <p>Thoáng đãng, đón gió tự nhiên, thích hợp tổ chức tiệc nhỏ và gặp gỡ bạn bè.</p>
-        <a routerLink="/dat-ban" class="link-dat-ban">Đặt bàn ngay →</a>
-      </div>
-    </div>
-  </div>
-</section>
+        <div class="info-list">
+          <div class="info-row">
+            <span class="info-key">Giờ phục vụ</span>
+            <strong class="info-val">Thứ 2 – Chủ nhật · 10:00 – 22:00</strong>
+          </div>
+          <div class="info-row">
+            <span class="info-key">Địa chỉ</span>
+            <strong class="info-val">170 An Dương Vương, TP. Quy Nhơn, Bình Định</strong>
+          </div>
+          <div class="info-row">
+            <span class="info-key">Điện thoại</span>
+            <strong class="info-val">0256 3823 4567</strong>
+          </div>
+          <div class="info-row">
+            <span class="info-key">Email</span>
+            <strong class="info-val">lienhe&#64;phuongnam.vn</strong>
+          </div>
+        </div>
 
-<!-- DANH GIA -->
-<section class="section-danh-gia reveal-section">
-  <div class="container">
-    <div class="tieu-de-section">
-      <h2>Khách hàng nói gì?</h2>
-      <div class="duong-ke"></div>
-    </div>
-    <div class="luoi-3-cot">
-      <div class="the-danh-gia">
-        <div class="sao" aria-label="5 trên 5 sao">
-          <svg *ngFor="let i of [1,2,3,4,5]" width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-        </div>
-        <p>"Không gian tuyệt vời, món ăn ngon, nhân viên phục vụ chuyên nghiệp. Tôi sẽ quay lại!"</p>
-        <div class="ten-khach">— Nguyễn Minh Tuấn</div>
+        <a routerLink="/dat-ban" class="nut-chinh">Đặt bàn cho tối nay</a>
       </div>
-      <div class="the-danh-gia">
-        <div class="sao" aria-label="5 trên 5 sao">
-          <svg *ngFor="let i of [1,2,3,4,5]" width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-        </div>
-        <p>"Đặt bàn online rất tiện, được xác nhận ngay. Phòng VIP rất riêng tư và ấm cúng."</p>
-        <div class="ten-khach">— Trần Thị Lan</div>
-      </div>
-      <div class="the-danh-gia">
-        <div class="sao" aria-label="5 trên 5 sao">
-          <svg *ngFor="let i of [1,2,3,4,5]" width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-        </div>
-        <p>"Lẩu thái hải sản cực ngon! Sẽ giới thiệu cho bạn bè. Giá cả hợp lý và minh bạch."</p>
-        <div class="ten-khach">— Lê Văn Hùng</div>
-      </div>
-    </div>
-  </div>
-</section>
 
-<!-- BAN DO GOOGLE MAPS -->
-<section class="section-ban-do reveal-section">
-  <div class="container">
-    <div class="tieu-de-section">
-      <h2>Tìm chúng tôi ở đâu?</h2>
-      <div class="duong-ke"></div>
-      <p>Nhà Hàng Phương Nam — ngay cạnh Đại học Quy Nhơn, dễ tìm, bãi đỗ xe rộng rãi</p>
-    </div>
-    <div class="ban-do-wrapper">
-      <div class="ban-do-info">
-        <h3>Nhà Hàng Phương Nam</h3>
-        <div class="dia-chi-item">
-          <span class="icon-dc" aria-hidden="true">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
-          </span>
-          <div class="noi-dung-dc">
-            <strong>Địa chỉ</strong>
-            <span>Gần Đại học Quy Nhơn, 170 An Dương Vương, Quy Nhơn, Bình Định</span>
-          </div>
-        </div>
-        <div class="dia-chi-item">
-          <span class="icon-dc" aria-hidden="true">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-          </span>
-          <div class="noi-dung-dc">
-            <strong>Giờ mở cửa</strong>
-            <span>Thứ 2 – Chủ nhật: 10:00 – 22:00</span>
-          </div>
-        </div>
-        <div class="dia-chi-item">
-          <span class="icon-dc" aria-hidden="true">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
-          </span>
-          <div class="noi-dung-dc">
-            <strong>Điện thoại đặt bàn</strong>
-            <span>0256 3823 4567</span>
-          </div>
-        </div>
-        <div class="dia-chi-item">
-          <span class="icon-dc" aria-hidden="true">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><path d="M9 17h6"/><circle cx="17" cy="17" r="2"/></svg>
-          </span>
-          <div class="noi-dung-dc">
-            <strong>Cách di chuyển</strong>
-            <span>Cách cổng chính ĐH Quy Nhơn 200m, bãi đỗ xe rộng rãi</span>
-          </div>
-        </div>
-      </div>
-      <div class="ban-do-iframe">
+      <div class="location-map">
         <iframe
           src="https://maps.google.com/maps?q=170+An+D%C6%B0%C6%A1ng+V%C6%B0%C6%A1ng,+Nguy%E1%BB%85n+V%C4%83n+C%E1%BB%AB,+Quy+Nh%C6%A1n,+B%C3%ACnh+%C4%90%E1%BB%8Bnh&t=&z=17&ie=UTF8&iwloc=&output=embed"
           loading="lazy"
           referrerpolicy="no-referrer-when-downgrade"
-          title="Vị trí chính xác 170 An Dương Vương - ĐH Quy Nhơn"
+          title="Bản đồ Nhà hàng Phương Nam — 170 An Dương Vương, Quy Nhơn"
           allowfullscreen>
         </iframe>
       </div>

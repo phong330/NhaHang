@@ -150,6 +150,9 @@ export class DatBanComponent {
         this.monIdTuThucDon = +p['monId'];
         this.tuDongChonMonTuThucDon();
       }
+      if (p['khuVuc'] && ['TatCa', 'KhuA', 'KhuB', 'VIP'].includes(p['khuVuc'])) {
+        this.khuVucLoc = p['khuVuc'];
+      }
     });
 
     // Tải danh sách món ăn đang phục vụ
@@ -337,6 +340,17 @@ export class DatBanComponent {
     this.cdr.detectChanges();
   }
 
+  sangBuoc4() {
+    if (!this.banDaChon) {
+      this.buoc = 2;
+      this.cuonLenDau();
+      return;
+    }
+    this.buoc = 4;
+    this.cuonLenDau();
+    this.cdr.detectChanges();
+  }
+
   chuyenDenBuoc(mucTieu: number) {
     if (mucTieu >= this.buoc || this.dangTai) return;
     this.buoc = mucTieu;
@@ -463,6 +477,15 @@ export class DatBanComponent {
       this.cuonLenDau();
       this.cdr.detectChanges();
     }
+  }
+
+  huyDatBan() {
+    if (this.buoc > 1 || this.monDaChon.length > 0 || this.banDaChon) {
+      if (!confirm('Bạn có chắc muốn hủy quá trình đặt bàn hiện tại và quay về trang chủ?')) {
+        return;
+      }
+    }
+    this.router.navigate(['/']);
   }
 
   private cuonLenDau() {

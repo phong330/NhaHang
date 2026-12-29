@@ -1,22 +1,23 @@
 <!doctype html>
-<html lang="vi">
+<html lang="vi" data-theme="dark" class="dark">
 <head>
   <meta charset="utf-8">
-  <title>Nhà Hàng Phương Nam</title>
+  <title>Nhà Hàng Phương Nam — Fine Dining</title>
   <base href="/">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&display=swap" rel="stylesheet">
   <script>
     (function () {
       try {
-        var isDark = localStorage.getItem('nhahang_theme') === 'dark';
+        var saved = localStorage.getItem('nhahang_theme');
+        var isDark = saved !== 'light';
         var root = document.documentElement;
         root.setAttribute('data-theme', isDark ? 'dark' : 'light');
         root.classList.toggle('dark', isDark);
         root.style.colorScheme = isDark ? 'dark' : 'light';
-        root.style.backgroundColor = isDark ? '#0F172A' : '#F4F7FA';
+        root.style.backgroundColor = isDark ? '#0E0D0B' : '#F7F3EA';
       } catch (e) {}
     })();
   </script>

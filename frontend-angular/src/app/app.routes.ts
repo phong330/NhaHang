@@ -28,5 +28,8 @@ export const routes: Routes = [
     path: 'thanh-toan-ket-qua',
     loadComponent: () => import('./pages/thanh-toan-ket-qua/thanh-toan-ket-qua').then(m => m.ThanhToanKetQuaComponent)
   },
-  { path: '**', redirectTo: '' }
+  {
+    path: '**',
+    loadComponent: () => import('./pages/khong-tim-thay/khong-tim-thay').then(m => m.KhongTimThayComponent)
+  }
 ];

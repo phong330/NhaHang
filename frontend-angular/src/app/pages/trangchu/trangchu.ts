@@ -1,8 +1,7 @@
 import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { RouterLink } from '@angular/router';
+import { RouterLink, Router } from '@angular/router';
 import { FormsModule } from '@angular/forms';
-import { Router } from '@angular/router';
 import { MonanService } from '../../services/monan.service';
 import { MonAn } from '../../models/mon-an';
 import { ANH_DU_PHONG_LOCAL, layAnhMonLocal } from '../../services/mon-an-hinh-anh.helper';
@@ -19,6 +18,9 @@ export class TrangchuComponent implements OnInit {
   ngayDatNhanh = '';
   gioDatNhanh = '18:00';
   soNguoiNhanh = 2;
+
+  readonly anhHeroMon = '/images/hero/hero-fine-dining.jpg';
+  readonly fallbackImg = ANH_DU_PHONG_LOCAL;
 
   dsKhungGioNhanh = [
     { gio: '10:00', label: '10:00 (Ca trưa)' },
@@ -48,6 +50,15 @@ export class TrangchuComponent implements OnInit {
   ngOnInit(): void {
     this.taiMonNoiBat();
     this.khoiTaoNgayGio();
+  }
+
+  get monDacBiet(): MonAn | null {
+    if (this.dsMonNoiBat.length === 0) return null;
+    return (
+      this.dsMonNoiBat.find(m => m.id === 9) ||
+      this.dsMonNoiBat.find(m => m.danhMuc === 'MonChinh' || m.danhMuc === 'HaiSan') ||
+      this.dsMonNoiBat[0]
+    );
   }
 
   khoiTaoNgayGio() {
@@ -113,6 +124,18 @@ export class TrangchuComponent implements OnInit {
     });
   }
 
+  tenDanhMuc(dm: string): string {
+    const map: Record<string, string> = {
+      KhaiVi: 'Khai vị',
+      MonChinh: 'Món chính',
+      HaiSan: 'Hải sản',
+      MonChay: 'Món chay',
+      TrangMieng: 'Tráng miệng',
+      DoUong: 'Đồ uống'
+    };
+    return map[dm] || dm;
+  }
+
   formatGia(gia: number): string {
     return (gia || 0).toLocaleString('vi-VN') + 'đ';
   }
@@ -120,8 +143,6 @@ export class TrangchuComponent implements OnInit {
   anhMon(mon: MonAn): string {
     return layAnhMonLocal(mon);
   }
-
-  readonly fallbackImg = ANH_DU_PHONG_LOCAL;
 
   ngayHienTai(): string {
     const d = new Date();

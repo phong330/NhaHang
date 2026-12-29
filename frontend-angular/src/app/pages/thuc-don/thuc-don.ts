@@ -1,4 +1,4 @@
-import { Component, OnInit, ChangeDetectorRef, ViewChild, ElementRef } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef, ViewChild, ElementRef, HostListener } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
@@ -22,6 +22,8 @@ export class ThucDonComponent implements OnInit {
   trangHienTai = 1;
   readonly soMonMoiTrang = 12;
 
+  monDangXem: MonAn | null = null;
+
   @ViewChild('dauDanhSachMon') dauDanhSachMon?: ElementRef<HTMLElement>;
 
   cacDanhMuc = [
@@ -38,10 +40,25 @@ export class ThucDonComponent implements OnInit {
     private monanService: MonanService,
     public router: Router,
     private cdr: ChangeDetectorRef
-  ) { }
+  ) {}
 
   ngOnInit(): void {
     this.taiMon();
+  }
+
+  @HostListener('document:keydown.escape')
+  onEsc() {
+    if (this.monDangXem) {
+      this.monDangXem = null;
+    }
+  }
+
+  moChiTietMon(mon: MonAn) {
+    this.monDangXem = mon;
+  }
+
+  dongChiTietMon() {
+    this.monDangXem = null;
   }
 
   taiMon() {
@@ -74,7 +91,6 @@ export class ThucDonComponent implements OnInit {
   get dsMonHienThi(): MonAn[] {
     let ketQua = [...this.dsMonAn];
 
-    // Lọc theo từ khóa tìm kiếm
     if (this.tuKhoaTimKiem.trim()) {
       const kw = this.tuKhoaTimKiem.toLowerCase().trim();
       ketQua = ketQua.filter(m =>
@@ -83,7 +99,6 @@ export class ThucDonComponent implements OnInit {
       );
     }
 
-    // Sắp xếp theo giá
     if (this.sapXepGia === 'tang') {
       ketQua.sort((a, b) => (a.gia || 0) - (b.gia || 0));
     } else if (this.sapXepGia === 'giam') {
@@ -133,6 +148,7 @@ export class ThucDonComponent implements OnInit {
   }
 
   datBanVoiMon(mon: MonAn) {
+    this.monDangXem = null;
     this.router.navigate(['/dat-ban'], { queryParams: { monId: mon.id } });
   }
 
@@ -147,7 +163,7 @@ export class ThucDonComponent implements OnInit {
   readonly fallbackImg = ANH_DU_PHONG_LOCAL;
 
   tenDanhMuc(dm: string): string {
-    const map: any = {
+    const map: Record<string, string> = {
       KhaiVi: 'Khai vị',
       MonChinh: 'Món chính',
       HaiSan: 'Hải sản',

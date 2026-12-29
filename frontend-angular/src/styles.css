@@ -3,218 +3,174 @@
 @tailwind utilities;
 
 /* ==========================================================================
-   HỆ THỐNG DESIGN TOKENS CHÍNH THỨC — BLUE & MINT (LIGHT & DARK MODE)
-   Nhà hàng Phương Nam — Customer • Staff • Admin • Chatbot
+   HỆ THỐNG DESIGN TOKENS FINE DINING ĐEN VÀNG — NHÀ HÀNG PHƯƠNG NAM
+   Mặc định: Chế độ tối (#0E0D0B • #191713 • #C29A4B • #F4EFE4)
+   Chế độ sáng: Kem ngà (#F7F3EA) • Chữ đậm (#1C1813) • Cùng màu vàng #C29A4B
    ========================================================================== */
 
-:root {
-  /* 1. Official Light Mode Palette */
-  --bg-page: #F4F7FA;
-  --bg-nav: #E8F4EF;
-  --bg-sidebar: #E8F4EF;
-  --bg-surface: #FFFFFF;
-  --bg-subtle: #F8FAFC;
-  --bg-footer: #E8F4EF;
-  --bg-hover: #F1F5F9;
-  --bg-input: #FFFFFF;
-  --bg-active-menu: #DBEAFE;
-  --bg-hero: linear-gradient(135deg, #E8F4EF 0%, #EEF4FF 100%);
+:root,
+:root[data-theme="dark"] {
+  /* Core Fine Dining Dark Palette */
+  --bg-page: #0E0D0B;
+  --bg-surface: #191713;
+  --bg-surface-2: #211E19;
+  --bg-subtle: #14120F;
+  --bg-nav: #0E0D0B;
+  --bg-sidebar: #14120E;
+  --bg-footer: #0A0907;
+  --bg-hover: #242019;
+  --bg-input: #14120E;
+  --bg-active-menu: rgba(194, 154, 75, 0.14);
 
-  --primary: #2563EB;
-  --primary-hover: #1D4ED8;
-  --primary-soft: #DBEAFE;
-  --primary-soft-text: #1D4ED8;
-  --mint-soft: #E8F4EF;
-  --mint-border: #CBE5DA;
+  /* Gold & Cream Accents */
+  --gold: #C29A4B;
+  --gold-hover: #D8B366;
+  --gold-soft: rgba(194, 154, 75, 0.14);
+  --gold-soft-text: #E2C27A;
+  --gold-ink: #12100C;
 
-  --text-primary: #1E293B;
-  --text-body: #334155;
-  --text-muted: #64748B;
+  --cream: #F4EFE4;
+  --cream-surface: #F4EFE4;
+  --cream-text: #16130F;
+  --cream-muted: #544C40;
 
-  --border-color: #E2E8F0;
-  --border-strong: #CBD5E1;
+  /* Aliases for consistent component usage */
+  --primary: #C29A4B;
+  --primary-hover: #D8B366;
+  --primary-soft: rgba(194, 154, 75, 0.14);
+  --primary-soft-text: #E2C27A;
 
-  /* 2. Status Colors (Light Mode: Soft tint bg + rich dark text) */
-  --st-green-bg: #DCFCE7;
-  --st-green-text: #15803D;
-  --st-green-border: #BBF7D0;
+  /* Typography */
+  --font-serif: 'Playfair Display', Georgia, 'Times New Roman', serif;
+  --font-sans: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
 
-  --st-blue-bg: #DBEAFE;
-  --st-blue-text: #1D4ED8;
-  --st-blue-border: #BFDBFE;
+  --text-primary: #F4EFE4;
+  --text-body: #DCD5C7;
+  --text-muted: #A8A092;
 
-  --st-amber-bg: #FEF3C7;
-  --st-amber-text: #B45309;
-  --st-amber-border: #FDE68A;
+  /* Gold Hairline Borders */
+  --border-color: rgba(194, 154, 75, 0.35);
+  --border-subtle: rgba(194, 154, 75, 0.20);
+  --border-strong: rgba(194, 154, 75, 0.58);
 
-  --st-purple-bg: #F3E8FF;
-  --st-purple-text: #7E22CE;
-  --st-purple-border: #E9D5FF;
+  /* Semantic Status Colors (Dark Mode — distinct & readable) */
+  --st-green-bg: rgba(52, 211, 153, 0.12);
+  --st-green-text: #6EE7B7;
+  --st-green-border: rgba(52, 211, 153, 0.34);
 
-  --st-red-bg: #FEE2E2;
-  --st-red-text: #DC2626;
-  --st-red-border: #FECACA;
+  --st-blue-bg: rgba(194, 154, 75, 0.16);
+  --st-blue-text: #E2C27A;
+  --st-blue-border: rgba(194, 154, 75, 0.42);
 
-  --st-gray-bg: #F1F5F9;
-  --st-gray-text: #475569;
-  --st-gray-border: #CBD5E1;
+  --st-amber-bg: rgba(245, 158, 11, 0.14);
+  --st-amber-text: #FCD34D;
+  --st-amber-border: rgba(245, 158, 11, 0.38);
 
-  /* 3. Action Colors */
-  --act-success: #16A34A;
-  --act-success-hover: #15803D;
-  --act-danger: #DC2626;
-  --act-danger-hover: #B91C1C;
-  --act-warning: #D97706;
+  --st-purple-bg: rgba(192, 132, 252, 0.14);
+  --st-purple-text: #D8B4FE;
+  --st-purple-border: rgba(192, 132, 252, 0.34);
 
-  /* 4. Elevation, Radius & Motion */
-  --radius-sm: 8px;
-  --radius-md: 10px;
-  --radius-lg: 12px;
-  --radius-xl: 16px;
-  --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.04);
-  --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.05);
-  --shadow-card: 0 4px 16px rgba(15, 23, 42, 0.06);
-  --shadow-card-hover: 0 12px 28px rgba(15, 23, 42, 0.10);
-  --shadow-modal: 0 24px 56px rgba(15, 23, 42, 0.18);
+  --st-red-bg: rgba(239, 68, 68, 0.14);
+  --st-red-text: #FCA5A5;
+  --st-red-border: rgba(239, 68, 68, 0.36);
 
-  --container-max: 1360px;
-  --theme-transition: background-color 220ms ease, color 220ms ease, border-color 220ms ease, box-shadow 220ms ease;
+  --st-gray-bg: rgba(168, 160, 146, 0.14);
+  --st-gray-text: #B8B0A2;
+  --st-gray-border: rgba(168, 160, 146, 0.30);
 
-  /* 5. Legacy Variable Compatibility Layer */
-  --mau-mint: #E8F4EF;
-  --mau-mint-hover: #D6ECE2;
-  --mau-mint-dam: #CBE5DA;
-  --mau-emerald: #2563EB;
-  --mau-emerald-hover: #1D4ED8;
-  --mau-vang-am: #7E22CE;
-  --mau-vang-am-nen: #F3E8FF;
-  --mau-vang-am-chu: #7E22CE;
-  --mau-vang-am-vien: #E9D5FF;
-  --mau-bac-ha: #E8F4EF;
-  --mau-duong-pastel: #DBEAFE;
-  --mau-duong-nhan: #2563EB;
-  --mau-duong-nhat: #DBEAFE;
-  --mau-duong-chu: #1D4ED8;
-  --mau-lavender: #F3E8FF;
-  --mau-trang: #FFFFFF;
-  --mau-nen: #F4F7FA;
-  --mau-chu-chinh: #1E293B;
-  --mau-chu-dam: #1E293B;
-  --mau-chu-phu: #64748B;
-  --mau-vien: #E2E8F0;
-  --mau-chinh: #E8F4EF;
-  --mau-chinh-dam: #CBE5DA;
-  --mau-toi: #1E293B;
-  --mau-xam: #64748B;
-  --mau-xam-nhat: #E2E8F0;
-  --mau-vang: #2563EB;
+  /* Action Semantic Colors */
+  --act-success: #2E8B57;
+  --act-success-hover: #257347;
+  --act-danger: #C94A4A;
+  --act-danger-hover: #AE3939;
+  --act-warning: #D99B26;
 
-  --ui-blue: #2563EB;
-  --ui-blue-hover: #1D4ED8;
-  --ui-blue-soft: #DBEAFE;
-  --ui-mint: #E8F4EF;
-  --ui-text: #1E293B;
-  --ui-muted: #64748B;
-  --ui-line: #E2E8F0;
-  --ui-radius: 10px;
+  /* Radii & Subtle Elevation (6-8px, restrained shadows) */
+  --radius-sm: 6px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-xl: 8px;
+
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.28);
+  --shadow-sm: 0 4px 14px rgba(0, 0, 0, 0.32);
+  --shadow-card: 0 8px 24px rgba(0, 0, 0, 0.36);
+  --shadow-card-hover: 0 12px 30px rgba(0, 0, 0, 0.46);
+  --shadow-modal: 0 24px 56px rgba(0, 0, 0, 0.62);
+
+  --container-max: 1320px;
+  --nav-height: 76px;
+  --theme-transition: background-color 220ms ease, color 220ms ease, border-color 220ms ease;
 }
 
 /* ==========================================================================
-   OFFICIAL DARK MODE — SLATE / NAVY (KHÔNG DÙNG XANH LÁ ĐẬM)
+   LIGHT MODE — KEM NGÀ SANG TRỌNG • CHỮ ĐẬM • CÙNG MÀU VÀNG #C29A4B
    ========================================================================== */
-:root[data-theme="dark"] {
-  --bg-page: #0F172A;
-  --bg-nav: #111827;
-  --bg-sidebar: #111827;
-  --bg-surface: #1E293B;
-  --bg-subtle: #162032;
-  --bg-footer: #111827;
-  --bg-hover: #293548;
-  --bg-input: #162032;
-  --bg-active-menu: #1E3A8A;
-  --bg-hero: linear-gradient(135deg, #111827 0%, #172554 100%);
+:root[data-theme="light"] {
+  --bg-page: #F7F3EA;
+  --bg-surface: #FBF8F1;
+  --bg-surface-2: #F0E9DA;
+  --bg-subtle: #F2ECE0;
+  --bg-nav: #F7F3EA;
+  --bg-sidebar: #EFE8D9;
+  --bg-footer: #EAE1CE;
+  --bg-hover: #EDE5D4;
+  --bg-input: #FFFFFF;
+  --bg-active-menu: rgba(194, 154, 75, 0.18);
 
-  --primary: #3B82F6;
-  --primary-hover: #2563EB;
-  --primary-soft: rgba(59, 130, 246, 0.16);
-  --primary-soft-text: #93C5FD;
-  --mint-soft: #1E293B;
-  --mint-border: #334155;
+  --gold: #C29A4B;
+  --gold-hover: #A98338;
+  --gold-soft: rgba(194, 154, 75, 0.16);
+  --gold-soft-text: #7D5E1E;
+  --gold-ink: #12100C;
 
-  --text-primary: #F1F5F9;
-  --text-body: #CBD5E1;
-  --text-muted: #94A3B8;
+  --cream: #F4EFE4;
+  --cream-surface: #191713;
+  --cream-text: #F4EFE4;
+  --cream-muted: #B6AEA0;
 
-  --border-color: #334155;
-  --border-strong: #475569;
+  --primary: #C29A4B;
+  --primary-hover: #A98338;
+  --primary-soft: rgba(194, 154, 75, 0.16);
+  --primary-soft-text: #7D5E1E;
 
-  /* Status Colors (Dark Mode: Subtle dark tint bg + crisp bright text) */
-  --st-green-bg: rgba(34, 197, 94, 0.16);
-  --st-green-text: #4ADE80;
-  --st-green-border: rgba(34, 197, 94, 0.30);
+  --text-primary: #1B1813;
+  --text-body: #3A342B;
+  --text-muted: #6C6355;
 
-  --st-blue-bg: rgba(59, 130, 246, 0.18);
-  --st-blue-text: #60A5FA;
-  --st-blue-border: rgba(59, 130, 246, 0.34);
+  --border-color: rgba(194, 154, 75, 0.42);
+  --border-subtle: rgba(194, 154, 75, 0.24);
+  --border-strong: rgba(169, 131, 56, 0.65);
 
-  --st-amber-bg: rgba(245, 158, 11, 0.16);
-  --st-amber-text: #FBBF24;
-  --st-amber-border: rgba(245, 158, 11, 0.32);
+  /* Semantic Status Colors (Light Mode) */
+  --st-green-bg: #E6F4EC;
+  --st-green-text: #146C43;
+  --st-green-border: #B5DFC7;
 
-  --st-purple-bg: rgba(168, 85, 247, 0.18);
-  --st-purple-text: #C084FC;
-  --st-purple-border: rgba(168, 85, 247, 0.34);
+  --st-blue-bg: #F5ECD7;
+  --st-blue-text: #7D5E1E;
+  --st-blue-border: rgba(194, 154, 75, 0.55);
 
-  --st-red-bg: rgba(239, 68, 68, 0.16);
-  --st-red-text: #F87171;
-  --st-red-border: rgba(239, 68, 68, 0.32);
+  --st-amber-bg: #FDF2DA;
+  --st-amber-text: #945B07;
+  --st-amber-border: #F2D28E;
 
-  --st-gray-bg: rgba(148, 163, 184, 0.14);
-  --st-gray-text: #CBD5E1;
-  --st-gray-border: rgba(148, 163, 184, 0.28);
+  --st-purple-bg: #F3E9FA;
+  --st-purple-text: #6B21A8;
+  --st-purple-border: #DEC4F2;
 
-  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.24);
-  --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.28);
-  --shadow-card: 0 6px 20px rgba(0, 0, 0, 0.32);
-  --shadow-card-hover: 0 14px 32px rgba(0, 0, 0, 0.45);
-  --shadow-modal: 0 24px 60px rgba(0, 0, 0, 0.56);
+  --st-red-bg: #FCECEB;
+  --st-red-text: #B42318;
+  --st-red-border: #F3C4C0;
 
-  /* Legacy Variable Compatibility */
-  --mau-mint: #1E293B;
-  --mau-mint-hover: #293548;
-  --mau-mint-dam: #334155;
-  --mau-emerald: #3B82F6;
-  --mau-emerald-hover: #2563EB;
-  --mau-vang-am: #C084FC;
-  --mau-vang-am-nen: rgba(168, 85, 247, 0.16);
-  --mau-vang-am-chu: #C084FC;
-  --mau-vang-am-vien: rgba(168, 85, 247, 0.32);
-  --mau-bac-ha: #162032;
-  --mau-duong-pastel: #1E3A8A;
-  --mau-duong-nhan: #3B82F6;
-  --mau-duong-nhat: #1E3A8A;
-  --mau-duong-chu: #93C5FD;
-  --mau-lavender: rgba(168, 85, 247, 0.16);
-  --mau-trang: #1E293B;
-  --mau-nen: #0F172A;
-  --mau-chu-chinh: #F1F5F9;
-  --mau-chu-dam: #F1F5F9;
-  --mau-chu-phu: #94A3B8;
-  --mau-vien: #334155;
-  --mau-chinh: #1E293B;
-  --mau-chinh-dam: #293548;
-  --mau-toi: #F1F5F9;
-  --mau-xam: #94A3B8;
-  --mau-xam-nhat: #334155;
-  --mau-vang: #3B82F6;
+  --st-gray-bg: #EBE5D9;
+  --st-gray-text: #595145;
+  --st-gray-border: #D6CEBE;
 
-  --ui-blue: #3B82F6;
-  --ui-blue-hover: #2563EB;
-  --ui-blue-soft: #1E3A8A;
-  --ui-mint: #1E293B;
-  --ui-text: #F1F5F9;
-  --ui-muted: #94A3B8;
-  --ui-line: #334155;
+  --shadow-xs: 0 1px 2px rgba(27, 24, 19, 0.05);
+  --shadow-sm: 0 4px 12px rgba(27, 24, 19, 0.06);
+  --shadow-card: 0 8px 22px rgba(27, 24, 19, 0.07);
+  --shadow-card-hover: 0 12px 28px rgba(27, 24, 19, 0.11);
+  --shadow-modal: 0 22px 52px rgba(27, 24, 19, 0.20);
 }
 
 /* ==========================================================================
@@ -234,22 +190,29 @@ html {
 }
 
 body {
-  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  font-family: var(--font-sans);
   background-color: var(--bg-page);
   color: var(--text-primary);
-  line-height: 1.6;
+  line-height: 1.65;
   min-height: 100vh;
   overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
   transition: var(--theme-transition);
 }
 
-h1, h2, h3, h4, h5, h6 {
-  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  font-weight: 700;
-  line-height: 1.28;
+h1, h2, h3, .font-serif {
+  font-family: var(--font-serif);
+  font-weight: 600;
+  line-height: 1.24;
   color: var(--text-primary);
-  letter-spacing: -0.015em;
+  letter-spacing: -0.01em;
+}
+
+h4, h5, h6 {
+  font-family: var(--font-sans);
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--text-primary);
 }
 
 a {
@@ -265,7 +228,7 @@ img {
 }
 
 button, input, select, textarea {
-  font-family: inherit;
+  font-family: var(--font-sans);
 }
 
 input, select, textarea {
@@ -289,11 +252,11 @@ a:focus-visible,
 input:focus-visible,
 select:focus-visible,
 textarea:focus-visible {
-  outline: 2px solid var(--primary);
+  outline: 2px solid var(--gold);
   outline-offset: 2px;
 }
 
-/* Custom Scrollbar synced with Light/Dark Mode */
+/* Custom Scrollbar */
 ::-webkit-scrollbar {
   width: 8px;
   height: 8px;
@@ -302,68 +265,77 @@ textarea:focus-visible {
   background: var(--bg-page);
 }
 ::-webkit-scrollbar-thumb {
-  background: var(--border-strong);
-  border-radius: 999px;
+  background: rgba(194, 154, 75, 0.35);
+  border-radius: 4px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: var(--text-muted);
+  background: var(--gold);
 }
 
 /* ==========================================================================
-   SHARED BUTTONS & FORM CONTROLS
+   SHARED BUTTONS & CONTROLS
+   - Nút chính: nền vàng (#C29A4B), chữ đen (#12100C)
+   - Nút phụ: viền kem/vàng, nền trong suốt
    ========================================================================== */
-.nut-chinh {
-  background-color: var(--primary);
-  color: #FFFFFF;
-  border: 1px solid var(--primary);
-  padding: 0.65rem 1.4rem;
-  border-radius: var(--radius-md);
+.nut-chinh,
+.btn-gold {
+  background-color: var(--gold);
+  color: var(--gold-ink);
+  border: 1px solid var(--gold);
+  padding: 0.72rem 1.5rem;
+  border-radius: var(--radius-sm);
   font-weight: 600;
-  font-size: 0.94rem;
+  font-size: 0.9rem;
+  letter-spacing: 0.02em;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 0.45rem;
-  box-shadow: var(--shadow-xs);
-  transition: background-color 220ms ease, transform 220ms ease, box-shadow 220ms ease;
+  gap: 0.5rem;
+  transition: background-color 200ms ease, border-color 200ms ease, transform 200ms ease;
 }
-.nut-chinh:hover {
-  background-color: var(--primary-hover);
-  border-color: var(--primary-hover);
+.nut-chinh:hover,
+.btn-gold:hover {
+  background-color: var(--gold-hover);
+  border-color: var(--gold-hover);
   transform: translateY(-1px);
-  box-shadow: 0 6px 16px rgba(37, 99, 235, 0.24);
 }
-.nut-chinh:active {
-  transform: translateY(0);
+.nut-chinh:disabled,
+.btn-gold:disabled {
+  opacity: 0.48;
+  cursor: not-allowed;
+  transform: none;
 }
 
-.nut-phu {
-  background-color: var(--bg-surface);
+.nut-phu,
+.btn-outline-cream {
+  background-color: transparent;
   color: var(--text-primary);
-  border: 1px solid var(--border-strong);
-  padding: 0.65rem 1.4rem;
-  border-radius: var(--radius-md);
-  font-weight: 600;
-  font-size: 0.94rem;
+  border: 1px solid var(--text-primary);
+  padding: 0.72rem 1.5rem;
+  border-radius: var(--radius-sm);
+  font-weight: 500;
+  font-size: 0.9rem;
+  letter-spacing: 0.02em;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 0.45rem;
-  transition: background-color 220ms ease, border-color 220ms ease, color 220ms ease;
+  gap: 0.5rem;
+  transition: background-color 200ms ease, border-color 200ms ease, color 200ms ease;
 }
-.nut-phu:hover {
-  background-color: var(--bg-hover);
-  border-color: var(--primary);
-  color: var(--primary);
+.nut-phu:hover,
+.btn-outline-cream:hover {
+  border-color: var(--gold);
+  color: var(--gold);
+  background-color: var(--gold-soft);
 }
 
 .btn-xacnhan-coc {
   background-color: var(--st-green-bg) !important;
   color: var(--st-green-text) !important;
   border: 1px solid var(--st-green-border) !important;
-  border-radius: 7px !important;
+  border-radius: var(--radius-sm) !important;
   padding: 4px 10px !important;
   font-size: 0.76rem !important;
   font-weight: 600 !important;
@@ -371,7 +343,7 @@ textarea:focus-visible {
   display: inline-flex !important;
   align-items: center !important;
   gap: 4px !important;
-  transition: all 200ms ease !important;
+  transition: all 180ms ease !important;
 }
 .btn-xacnhan-coc:hover {
   background-color: var(--act-success) !important;
@@ -379,52 +351,8 @@ textarea:focus-visible {
   color: #FFFFFF !important;
 }
 
-.the-card {
-  background-color: var(--bg-surface);
-  border-radius: var(--radius-lg);
-  border: 1px solid var(--border-color);
-  box-shadow: var(--shadow-sm);
-  overflow: hidden;
-  transition: transform 260ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 260ms ease, border-color 220ms ease;
-}
-
-.form-nhom {
-  display: flex;
-  flex-direction: column;
-  gap: 0.4rem;
-  margin-bottom: 1rem;
-}
-.form-nhan {
-  font-size: 0.875rem;
-  font-weight: 600;
-  color: var(--text-primary);
-}
-.form-o-nhap {
-  width: 100%;
-  padding: 0.65rem 0.9rem;
-  border: 1px solid var(--border-color);
-  border-radius: var(--radius-sm);
-  font-size: 0.92rem;
-  color: var(--text-primary);
-  background-color: var(--bg-input);
-  outline: none;
-}
-.form-o-nhap:focus {
-  border-color: var(--primary);
-  box-shadow: 0 0 0 3px var(--primary-soft);
-}
-.form-o-nhap.loi {
-  border-color: var(--act-danger);
-}
-
 /* ==========================================================================
-   HỆ THỐNG BADGE TRẠNG THÁI ĐỒNG BỘ TOÀN WEBSITE
-   - Green: Bàn trống, Đã xác nhận, Hoàn thành, Đã thanh toán/cọc, Hoạt động, Còn món
-   - Blue: Đã đặt bàn
-   - Amber: Chờ duyệt, Chưa thanh toán/cọc
-   - Purple: Đang phục vụ
-   - Red: Đã hủy, Bị khóa
-   - Gray: Không cọc, Ngừng phục vụ/Hết món/Bảo dưỡng
+   SEMANTIC STATUS BADGES (ĐỒNG BỘ TOÀN WEBSITE)
    ========================================================================== */
 .badge-trang-thai,
 .badge-tt {
@@ -432,12 +360,12 @@ textarea:focus-visible {
   align-items: center;
   gap: 6px;
   padding: 3px 10px;
-  border-radius: 999px;
-  font-size: 0.76rem;
+  border-radius: 6px;
+  font-size: 0.75rem;
   font-weight: 600;
   line-height: 1.4;
   white-space: nowrap;
-  letter-spacing: 0.005em;
+  letter-spacing: 0.01em;
   transition: var(--theme-transition);
 }
 
@@ -450,7 +378,7 @@ textarea:focus-visible {
   flex-shrink: 0;
 }
 
-/* GREEN: Bàn trống, Đã xác nhận, Hoàn thành, Đã thanh toán/đã cọc, Hoạt động, Còn phục vụ */
+/* SUCCESS / GREEN */
 .badge-trang-thai.da-xac-nhan,
 .badge-trang-thai.thanh-cong,
 .badge-trang-thai.hoan-thanh,
@@ -482,7 +410,7 @@ textarea:focus-visible {
   background-color: var(--st-green-text) !important;
 }
 
-/* BLUE: Đã đặt bàn */
+/* BOOKED / GOLD ACCENT */
 .badge-trang-thai.ban-da-dat,
 .badge-tt.ban-da-dat,
 .badge-tt.badge-dadat {
@@ -496,7 +424,7 @@ textarea:focus-visible {
   background-color: var(--st-blue-text) !important;
 }
 
-/* AMBER: Chờ duyệt, Chưa thanh toán, Chờ cọc */
+/* WARNING / AMBER */
 .badge-trang-thai.cho-duyet,
 .badge-trang-thai.cho-xac-nhan,
 .badge-tt.badge-cho,
@@ -516,7 +444,7 @@ textarea:focus-visible {
   background-color: var(--st-amber-text) !important;
 }
 
-/* PURPLE: Đang phục vụ / Đang ăn */
+/* SERVING / PLUM */
 .badge-trang-thai.dang-an,
 .badge-trang-thai.dang-phuc-vu,
 .badge-tt.badge-dangphucvu,
@@ -536,7 +464,7 @@ textarea:focus-visible {
   background-color: var(--st-purple-text) !important;
 }
 
-/* RED: Đã hủy, Tài khoản bị khóa, Thất bại */
+/* DANGER / RED */
 .badge-trang-thai.da-huy,
 .badge-trang-thai.that-bai,
 .badge-tt.badge-huy,
@@ -556,7 +484,7 @@ textarea:focus-visible {
   background-color: var(--st-red-text) !important;
 }
 
-/* GRAY: Không cọc, Món ngừng phục vụ, Hết món, Bảo dưỡng */
+/* NEUTRAL / GRAY */
 .badge-trang-thai.het-mon,
 .badge-trang-thai.khong-kha-dung,
 .badge-tt.badge-khongkhadung,
@@ -579,35 +507,17 @@ textarea:focus-visible {
 }
 
 /* ==========================================================================
-   SECTION TITLES, SKELETON LOADING, TOAST & MODALS
+   SKELETON, SPINNER, TOAST, SHARED MODAL OVERLAYS
    ========================================================================== */
-.tieu-de-section {
-  text-align: center;
-  margin-bottom: 2.5rem;
-}
-.tieu-de-section h2 {
-  font-size: clamp(1.65rem, 2.5vw, 2.25rem);
-  color: var(--text-primary);
-  margin-bottom: 0.5rem;
-  font-weight: 800;
-}
-.tieu-de-section .duong-ke {
-  width: 52px;
-  height: 3px;
-  background-color: var(--primary);
-  margin: 0.6rem auto;
-  border-radius: 999px;
-}
-.tieu-de-section p {
-  color: var(--text-muted);
-  font-size: 1rem;
-}
-
-/* Skeleton shimmer cho Staff & Admin & Customer */
 .skeleton {
-  background: linear-gradient(90deg, var(--bg-hover) 25%, var(--border-color) 50%, var(--bg-hover) 75%);
+  background: linear-gradient(
+    90deg,
+    var(--bg-surface) 25%,
+    var(--bg-hover) 50%,
+    var(--bg-surface) 75%
+  );
   background-size: 200% 100%;
-  animation: skeletonShimmer 1.4s ease-in-out infinite;
+  animation: skeletonShimmer 1.5s ease-in-out infinite;
   border-radius: var(--radius-sm);
 }
 @keyframes skeletonShimmer {
@@ -618,17 +528,16 @@ textarea:focus-visible {
 .spinner {
   width: 32px;
   height: 32px;
-  border: 3px solid var(--border-color);
-  border-top-color: var(--primary);
+  border: 2px solid var(--border-subtle);
+  border-top-color: var(--gold);
   border-radius: 50%;
-  animation: spin 0.75s linear infinite;
+  animation: spin 0.8s linear infinite;
   margin: 0 auto;
 }
 @keyframes spin {
   to { transform: rotate(360deg); }
 }
 
-/* Global Toast notification */
 .ui-toast {
   position: fixed;
   top: 20px;
@@ -646,22 +555,22 @@ textarea:focus-visible {
   font-size: 0.88rem;
   font-weight: 500;
   max-width: 380px;
-  animation: toastSlideIn 240ms cubic-bezier(0.16, 1, 0.3, 1);
+  animation: toastSlideIn 240ms ease;
 }
-.ui-toast.toast-success { border-left: 4px solid var(--act-success); }
-.ui-toast.toast-error { border-left: 4px solid var(--act-danger); }
-.ui-toast.toast-warning { border-left: 4px solid var(--act-warning); }
+.ui-toast.toast-success { border-left: 3px solid var(--st-green-text); }
+.ui-toast.toast-error { border-left: 3px solid var(--st-red-text); }
+.ui-toast.toast-warning { border-left: 3px solid var(--st-amber-text); }
 
 @keyframes toastSlideIn {
   from { opacity: 0; transform: translateX(16px); }
   to { opacity: 1; transform: translateX(0); }
 }
 
-/* Shared VietQR Modal Overlay */
+/* Shared VietQR & Detail Modals */
 .overlay-qr {
   position: fixed;
   inset: 0;
-  background: rgba(15, 23, 42, 0.56);
+  background: rgba(8, 7, 5, 0.78);
   backdrop-filter: blur(4px);
   display: flex;
   align-items: center;
@@ -673,7 +582,7 @@ textarea:focus-visible {
 .popup-qr {
   background: var(--bg-surface);
   color: var(--text-primary);
-  border-radius: var(--radius-xl);
+  border-radius: var(--radius-lg);
   padding: 28px 30px;
   max-width: 440px;
   width: 100%;
@@ -682,28 +591,29 @@ textarea:focus-visible {
   text-align: center;
   box-shadow: var(--shadow-modal);
   border: 1px solid var(--border-color);
-  animation: modalPopIn 240ms cubic-bezier(0.16, 1, 0.3, 1);
+  animation: modalPopIn 220ms ease;
 }
 .popup-qr-header h3 {
-  font-size: 1.25rem;
-  color: var(--text-primary);
+  font-family: var(--font-serif);
+  font-size: 1.35rem;
+  color: var(--gold);
   margin: 0 0 6px 0;
 }
 .popup-qr-header p {
-  font-size: 0.86rem;
+  font-size: 0.85rem;
   color: var(--text-muted);
-  margin: 0 0 16px 0;
+  margin: 0 0 18px 0;
 }
 
 /* ==========================================================================
-   MOTION & PAGE TRANSITIONS (200-350ms, REDUCED-MOTION SAFE)
+   MOTION & PAGE TRANSITIONS
    ========================================================================== */
 @keyframes fadeIn {
   from { opacity: 0; }
   to { opacity: 1; }
 }
 @keyframes modalPopIn {
-  from { opacity: 0; transform: translateY(10px) scale(0.97); }
+  from { opacity: 0; transform: translateY(10px) scale(0.98); }
   to { opacity: 1; transform: translateY(0) scale(1); }
 }
 @keyframes pageFadeIn {
@@ -712,15 +622,14 @@ textarea:focus-visible {
 }
 
 router-outlet + * {
-  animation: pageFadeIn 240ms cubic-bezier(0.16, 1, 0.3, 1);
+  animation: pageFadeIn 240ms ease;
   display: block;
 }
 
-/* Scroll Reveal utility */
 .reveal-section {
   opacity: 0;
-  transform: translateY(16px);
-  transition: opacity 320ms ease, transform 320ms cubic-bezier(0.16, 1, 0.3, 1);
+  transform: translateY(14px);
+  transition: opacity 340ms ease, transform 340ms ease;
 }
 .reveal-section.is-visible {
   opacity: 1;
