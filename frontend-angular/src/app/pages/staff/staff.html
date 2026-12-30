@@ -241,10 +241,10 @@
       <div class="ban-grid">
         <article class="ban-card" *ngFor="let ban of dsBanAn" [ngClass]="'ban-tt-' + (ban.trangThai || '').toLowerCase()">
           <div class="ban-anh-wrap">
-            <img [src]="anhBan(ban)" [alt]="ban.tenBan" loading="lazy">
+            <img [src]="anhBan(ban)" [alt]="ban.tenBan" loading="lazy" (error)="$any($event.target).src=fallbackImg">
           </div>
           <div class="ban-card-body">
-            <div class="ban-ten"><code class="ma-dat-ban" style="margin-right:6px;">{{ maBan(ban) }}</code>{{ ban.tenBan }}</div>
+            <div class="ban-ten"><code class="ma-dat-ban" style="margin-right:6px;">{{ maBan(ban) }}</code>{{ tenBanGon(ban) }}</div>
             <div class="ban-loai">{{ tenLoaiBan(ban.loai) }} · {{ ban.sucChua }} chỗ</div>
             <div class="ban-trangThai">
               <span [class]="'badge-tt ' + mauTrangThaiBan(ban.trangThai)">

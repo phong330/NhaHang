@@ -313,11 +313,11 @@
             <tr *ngFor="let ban of dsBanAn; let i=index">
               <td>{{ i+1 }}</td>
               <td>
-                <img [src]="anhBan(ban)" [alt]="ban.tenBan" class="thumb" loading="lazy">
+                <img [src]="anhBan(ban)" [alt]="ban.tenBan" class="thumb" loading="lazy" (error)="$any($event.target).src=fallbackImg">
               </td>
               <td>
                 <code class="ma-dat-ban" style="margin-right:6px;">{{ maBan(ban) }}</code>
-                <strong>{{ ban.tenBan }}</strong>
+                <strong>{{ tenBanGon(ban) }}</strong>
               </td>
               <td><span class="tag">{{ tenLoaiBan(ban.loai) }}</span></td>
               <td class="text-center">{{ ban.sucChua }} người</td>

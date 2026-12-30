@@ -127,7 +127,13 @@ export class LichSuDatBanComponent implements OnInit {
   }
 
   anhBanDon(don: any): string {
-    return layAnhBanLocal({ loai: don?.loaiBan, sucChua: don?.soNguoi, tenBan: don?.tenBan });
+    return layAnhBanLocal({
+      id: don?.banAnId,
+      hinh: don?.hinhBan,
+      loai: don?.loaiBan,
+      sucChua: don?.sucChua || don?.soNguoi,
+      tenBan: don?.tenBan
+    });
   }
 
   maBanDon(don: any): string {

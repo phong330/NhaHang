@@ -121,7 +121,7 @@
             vào ngày <strong>{{ ngayDenHienThi }}</strong> lúc <strong>{{ gioDenHienThi }}</strong>
           </p>
         </div>
-        <span class="note-anh-minh-hoa">Ảnh minh họa theo khu vực & sức chứa</span>
+        <span class="note-anh-minh-hoa">Ảnh minh họa không gian theo từng bàn · Ưu tiên bàn vừa đủ số khách</span>
       </div>
 
       <div *ngIf="thongBaoBanThayDoi" class="canh-bao-loi" style="margin-bottom:18px;">
@@ -172,34 +172,12 @@
         </button>
       </div>
 
-      <!-- PHÂN NHÓM KHU A -> KHU B -> KHU VIP -->
-      <ng-container *ngIf="!dangTai && dsBanTrongHienThi.length > 0">
-        <ng-container *ngIf="khuVucLoc === 'TatCa'; else gridDonKhuVuc">
-          <div class="nhom-khu-vuc-block" *ngFor="let nhom of nhomBanHienThi">
-            <div class="nhom-khu-vuc-head">
-              <div>
-                <h3>{{ nhom.tenKhuVuc }}</h3>
-                <span class="nhom-kv-desc">{{ nhom.moTa }}</span>
-              </div>
-              <span class="nhom-kv-count">{{ nhom.danhSachBan.length }} bàn trống</span>
-            </div>
-
-            <div class="luoi-ban">
-              <ng-container *ngFor="let ban of nhom.danhSachBan">
-                <ng-container *ngTemplateOutlet="tableCardTpl; context: { $implicit: ban }"></ng-container>
-              </ng-container>
-            </div>
-          </div>
+      <!-- DANH SÁCH BÀN ĐÃ SẮP XẾP ƯU TIÊN SỨC CHỨA VỪA ĐỦ -> KHU VỰC -> MÃ BÀN -->
+      <div *ngIf="!dangTai && dsBanTrongHienThi.length > 0" class="luoi-ban">
+        <ng-container *ngFor="let ban of dsBanTrongHienThi">
+          <ng-container *ngTemplateOutlet="tableCardTpl; context: { $implicit: ban }"></ng-container>
         </ng-container>
-
-        <ng-template #gridDonKhuVuc>
-          <div class="luoi-ban">
-            <ng-container *ngFor="let ban of dsBanTrongHienThi">
-              <ng-container *ngTemplateOutlet="tableCardTpl; context: { $implicit: ban }"></ng-container>
-            </ng-container>
-          </div>
-        </ng-template>
-      </ng-container>
+      </div>
 
       <!-- TEMPLATE CARD BÀN 4:3 — VIỀN VÀNG & DẤU TÍCH KHI CHỌN -->
       <ng-template #tableCardTpl let-ban>
@@ -226,7 +204,10 @@
 
           <div class="noi-dung-ban">
             <div class="ban-top-meta">
-              <span class="ma-ban-pill">{{ maBan(ban) }}</span>
+              <div class="ban-meta-left">
+                <span class="ma-ban-pill">{{ maBan(ban) }}</span>
+                <span *ngIf="ban.sucChua === +formThongTin.value.soNguoi" class="badge-phu-hop">Phù hợp nhất</span>
+              </div>
               <span class="badge-tt ban-trong"><span class="tt-dot"></span> Bàn trống</span>
             </div>
 

@@ -9,7 +9,8 @@ import { BanService } from '../../services/ban.service';
 import { ThanhtoanService } from '../../services/thanhtoan.service';
 import { ThemeService } from '../../services/theme.service';
 import { BanAn } from '../../models/ban-an';
-import { layAnhBanLocal, layMaBan, sapXepBanTheoMa, tenKhuVucChuan } from '../../services/ban-hinh-anh.helper';
+import { layAnhBanLocal, layMaBan, layTenBanHienThi, sapXepBanTheoMa, tenKhuVucChuan } from '../../services/ban-hinh-anh.helper';
+import { ANH_DU_PHONG_LOCAL } from '../../services/mon-an-hinh-anh.helper';
 
 @Component({
   selector: 'app-staff',
@@ -66,12 +67,18 @@ export class StaffComponent implements OnInit {
     });
   }
 
-  anhBan(ban: { loai?: string; sucChua?: number; tenBan?: string } | null): string {
+  readonly fallbackImg = ANH_DU_PHONG_LOCAL;
+
+  anhBan(ban: { id?: number; hinh?: string; loai?: string; sucChua?: number; tenBan?: string } | null): string {
     return layAnhBanLocal(ban);
   }
 
   maBan(ban: { id?: number; tenBan?: string } | null): string {
     return layMaBan(ban);
+  }
+
+  tenBanGon(ban: { tenBan?: string } | null): string {
+    return layTenBanHienThi(ban?.tenBan);
   }
 
   locDonTheoNgay() { this.taiDonDatBan(); }

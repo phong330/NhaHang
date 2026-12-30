@@ -9,24 +9,32 @@
 | Banner Trang chủ | /images/hero/hero-nha-hang.jpg | Wikimedia Commons (File:Table set for dining in a modern restaurant interior with wooden walls and elegant decor.jpg) | CC BY 2.0 | Ảnh minh họa không gian nhà hàng gỗ ấm |
 | Ảnh dự phòng | /images/fallback-neutral.svg | Tự tạo nội bộ (SVG trung tính) | Nội bộ dự án | Hiển thị khi ảnh lỗi |
 
-## 2. Hình Ảnh 20 Bàn Ăn (Ánh Xạ Tập Trung Theo Khu Vực & Sức Chứa — Tỷ Lệ 4:3)
+## 2. Hình Ảnh 20 Bàn Ăn (20 Ảnh Riêng Biệt Theo Từng Bàn B01–B20 — Tỷ Lệ 4:3)
 
-Ánh xạ tập trung tại src/app/services/ban-hinh-anh.helper.ts:
+Đồng bộ nguồn ảnh cục bộ giữa Database (`BanAn.Hinh`) và ánh xạ tập trung tại `src/app/services/ban-hinh-anh.helper.ts`. Toàn bộ là **ảnh chụp thực tế (ảnh minh họa không gian nhà hàng)**:
 
-| File cục bộ | Áp dụng cho bàn | Khu vực & Sức chứa | Nguồn ảnh thực tế | Giấy phép |
-|---|---|---|---|---|
-| /images/tables/khu-a-2.jpg | B01, B02 | Khu A - Bàn 2 khách trong nhà gỗ ấm cúng (Ảnh minh họa) | Unsplash (Jason Leung) | Unsplash License |
-| /images/tables/khu-a-4.jpg | B03, B04 | Khu A - Bàn 4 khách trong nhà gỗ hiện đại (Ảnh minh họa) | Wikimedia Commons (File:Restaurant table at Amantaka luxury Resort & Hotel in Luang Prabang Laos.jpg) | CC BY-SA 4.0 |
-| /images/tables/khu-a-6.jpg | B05, B06 | Khu A - Bàn 6 khách trong nhà ấm cúng (Ảnh minh họa) | Wikimedia Commons (File:Bahay ni Cabel Heritage Restaurant 2026-06-15Interior floors 06.jpg) | CC BY 4.0 |
-| /images/tables/khu-a-8.jpg | B07 | Khu A - Bàn 8 khách sảnh trong nhà (Ảnh minh họa) | Wikimedia Commons (File:Bahay ni Cabel Heritage Restaurant 2026-06-15Interior floors 05.jpg) | CC BY 4.0 |
-| /images/tables/khu-b-2.jpg | B08 | Khu B - Bàn 2 khách sân vườn cây xanh (Ảnh minh họa) | Wikimedia Commons (File:'Hortorum' pelargonium with cafe tables and chairs Gibberd Garden Essex England 01.JPG) | CC BY-SA 4.0 |
-| /images/tables/khu-b-4.jpg | B09, B10 | Khu B - Bàn 4 khách sân vườn thoáng mát (Ảnh minh họa) | Unsplash (Nick Karvounis) | Unsplash License |
-| /images/tables/khu-b-6.jpg | B11, B12 | Khu B - Bàn 6 khách không gian mở (Ảnh minh họa) | Wikimedia Commons (File:Easton Lodge Gardens, Little Easton, Essex, England outdoor café 17.jpg) | CC BY-SA 4.0 |
-| /images/tables/khu-b-8.jpg | B13, B14 | Khu B - Bàn tiệc 8 khách sân vườn (Ảnh minh họa) | Wikimedia Commons (File:Easton Lodge Gardens, Little Easton, Essex, England outdoor café 19.jpg) | CC BY-SA 4.0 |
-| /images/tables/vip-2.jpg | B15 | Khu VIP - Bàn 2 khách phòng riêng ấm áp (Ảnh minh họa) | Unsplash | Unsplash License |
-| /images/tables/vip-4.jpg | B16, B17 | Khu VIP - Bàn 4 khách phòng riêng sang trọng (Ảnh minh họa) | Wikimedia Commons (File:Monet private dining room, Dalat Palace Hotel 02.jpg) | Public domain |
-| /images/tables/vip-6.jpg | B18 | Khu VIP - Bàn 6 khách phòng tiếp khách riêng (Ảnh minh họa) | Wikimedia Commons (File:Jump Restaurant Private Dining Room (9160005659).jpg) | CC BY 2.0 |
-| /images/tables/vip-8.jpg | B19, B20 | Khu VIP - Bàn tiệc 8 khách phòng VIP riêng tư (Ảnh minh họa) | Wikimedia Commons (File:Giuseppe Grill Leblon Private Dining Room Rio de Janeiro.jpg) | CC BY-SA 4.0 |
+| Mã bàn | Tên bàn chuẩn hóa | Khu vực & Sức chứa | File cục bộ | Nguồn ảnh thực tế | Giấy phép |
+|---|---|---|---|---|---|
+| B01 | B01 - Bàn 2 khách - Khu A | Khu A - 2 khách trong nhà gỗ ấm cúng (Ảnh minh họa) | `/images/tables/b01.jpg` | Unsplash (Jason Leung) | Unsplash License |
+| B02 | B02 - Bàn 2 khách - Khu A | Khu A - 2 khách ánh nến dịu nhẹ (Ảnh minh họa) | `/images/tables/b02.jpg` | Unsplash | Unsplash License |
+| B03 | B03 - Bàn 4 khách - Khu A | Khu A - 4 khách bàn gỗ ghế da nâu (Ảnh minh họa) | `/images/tables/b03.jpg` | Unsplash | Unsplash License |
+| B04 | B04 - Bàn 4 khách - Khu A | Khu A - 4 khách trần gỗ ánh đèn ấm (Ảnh minh họa) | `/images/tables/b04.jpg` | Wikimedia Commons (File:Hotel Interlaken Interior Restaurant.jpg) | CC BY-SA 4.0 |
+| B05 | B05 - Bàn 6 khách - Khu A | Khu A - 6 khách bàn tròn không gian sang trọng (Ảnh minh họa) | `/images/tables/b05.jpg` | Wikimedia Commons (File:Restaurant room of Amantaka luxury Resort & Hotel in Luang Prabang Laos.jpg) | CC BY-SA 4.0 |
+| B06 | B06 - Bàn 6 khách - Khu A | Khu A - 6 khách bàn gỗ dài hiện đại (Ảnh minh họa) | `/images/tables/b06.jpg` | Wikimedia Commons (File:Barbieri - ViaSophia25668.jpg) | CC BY-SA 4.0 |
+| B07 | B07 - Bàn 8 khách - Khu A | Khu A - 8 khách sảnh chính nội thất gỗ ấm (Ảnh minh họa) | `/images/tables/b07.jpg` | Unsplash | Unsplash License |
+| B08 | B08 - Bàn 2 khách - Khu B | Khu B - 2 khách hành lang hiên gỗ mở cây xanh (Ảnh minh họa) | `/images/tables/b08.jpg` | Wikimedia Commons (File:Row of round tables and doors in restaurant of Amantaka luxury Resort & Hotel in Luang Prabang Laos.jpg) | CC BY-SA 4.0 |
+| B09 | B09 - Bàn 4 khách - Khu B | Khu B - 4 khách vườn cây xanh đèn dây ấm (Ảnh minh họa) | `/images/tables/b09.jpg` | Unsplash | Unsplash License |
+| B10 | B10 - Bàn 4 khách - Khu B | Khu B - 4 khách sân hiên ngoài trời thoáng gió (Ảnh minh họa) | `/images/tables/b10.jpg` | Unsplash (Nick Karvounis) | Unsplash License |
+| B11 | B11 - Bàn 6 khách - Khu B | Khu B - 6 khách nhà kính mái gỗ ngập cây xanh (Ảnh minh họa) | `/images/tables/b11.jpg` | Unsplash | Unsplash License |
+| B12 | B12 - Bàn 6 khách - Khu B | Khu B - 6 khách sân vườn đèn trang trí buổi tối (Ảnh minh họa) | `/images/tables/b12.jpg` | Flickr / Openverse (Lit Umbrella, patio table and chairs) | CC BY 2.0 |
+| B13 | B13 - Bàn 8 khách - Khu B | Khu B - 8 khách bàn gỗ chữ nhật sân vườn 8 ghế, đĩa ly khăn ăn gọn gàng (Ảnh minh họa) | `/images/tables/b13.jpg` | Ảnh minh họa dựng riêng cho Nhà hàng Phương Nam (4:3, 1080×810) | Nội bộ dự án |
+| B14 | B14 - Bàn 8 khách - Khu B | Khu B - 8 khách bàn tiệc dài cạnh vườn cây nhiệt đới (Ảnh minh họa) | `/images/tables/b14.jpg` | Unsplash | Unsplash License |
+| B15 | B15 - Bàn 2 khách - Khu VIP | Khu VIP - 2 khách phòng riêng rèm cao cấp ánh vàng (Ảnh minh họa) | `/images/tables/b15.jpg` | Unsplash | Unsplash License |
+| B16 | B16 - Bàn 4 khách - Khu VIP | Khu VIP - 4 khách bàn tiệc thắp nến yên tĩnh (Ảnh minh họa) | `/images/tables/b16.jpg` | Wikimedia Commons (File:Evening Kai.jpg) | CC BY-SA 3.0 |
+| B17 | B17 - Bàn 4 khách - Khu VIP | Khu VIP - 4 khách không gian vòm cổ điển ánh nến (Ảnh minh họa) | `/images/tables/b17.jpg` | Wikimedia Commons (File:Hotel Bel Air restaurant.jpg) | CC BY 2.0 |
+| B18 | B18 - Bàn 6 khách - Khu VIP | Khu VIP - 6 khách phòng riêng bàn tròn sang trọng (Ảnh minh họa) | `/images/tables/b18.jpg` | Wikimedia Commons (File:Aria Restaurant at China New World Hotel Beijing.jpg) | CC BY-SA 3.0 |
+| B19 | B19 - Bàn 8 khách - Khu VIP | Khu VIP - 8 khách phòng tiệc tân cổ điển (Ảnh minh họa) | `/images/tables/b19.jpg` | Wikimedia Commons (File:Monet private dining room, Dalat Palace Hotel 02.jpg) | Public domain |
+| B20 | B20 - Bàn 8 khách - Khu VIP | Khu VIP - 8 khách bàn gỗ nguyên khối cạnh hầm rượu (Ảnh minh họa) | `/images/tables/b20.jpg` | Wikimedia Commons (File:Giuseppe Grill Leblon Private Dining Room Rio de Janeiro.jpg) | CC BY-SA 4.0 |
 
 ## 3. Hình Ảnh 50 Món Ăn (Lưu Cục Bộ — Tỷ Lệ 4:3)
 

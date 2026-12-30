@@ -10,7 +10,7 @@ import { ThanhtoanService } from '../../services/thanhtoan.service';
 import { ThemeService } from '../../services/theme.service';
 import { BanAn } from '../../models/ban-an';
 import { MonAn } from '../../models/mon-an';
-import { layAnhBanLocal, layMaBan, sapXepBanTheoMa, tenKhuVucChuan } from '../../services/ban-hinh-anh.helper';
+import { layAnhBanLocal, layMaBan, layTenBanHienThi, sapXepBanTheoMa, tenKhuVucChuan } from '../../services/ban-hinh-anh.helper';
 import { ANH_DU_PHONG_LOCAL, layAnhMonLocal } from '../../services/mon-an-hinh-anh.helper';
 import * as XLSX from 'xlsx';
 
@@ -312,6 +312,10 @@ export class AdminComponent {
 
   maBan(ban: BanAn): string {
     return layMaBan(ban);
+  }
+
+  tenBanGon(ban: BanAn): string {
+    return layTenBanHienThi(ban?.tenBan);
   }
 
   batDauThemBan() {

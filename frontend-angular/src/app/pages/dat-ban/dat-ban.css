@@ -19,7 +19,7 @@
 .booking-container {
   flex: 1;
   width: 100%;
-  padding-bottom: 56px;
+  padding-bottom: 136px; /* Tránh thanh điều hướng dưới cùng che nút chọn bàn */
 }
 
 /* BANNER THẤP */
@@ -366,6 +366,7 @@
   overflow: hidden;
   display: flex;
   flex-direction: column;
+  height: 100%;
   cursor: pointer;
   transition: transform 220ms ease, border-color 220ms ease, box-shadow 220ms ease;
 }
@@ -396,7 +397,7 @@
 }
 
 .the-ban:hover .anh-ban-wrap img {
-  transform: scale(1.04);
+  transform: scale(1.03);
 }
 
 .badge-loai-ban {
@@ -458,6 +459,24 @@
   justify-content: space-between;
   gap: 8px;
   margin-bottom: 10px;
+}
+
+.ban-meta-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.badge-phu-hop {
+  font-size: 0.7rem;
+  font-weight: 600;
+  padding: 2px 7px;
+  border-radius: 4px;
+  background-color: var(--gold-soft);
+  border: 1px solid var(--border-color);
+  color: var(--gold);
+  white-space: nowrap;
 }
 
 .ma-ban-pill {
@@ -1181,6 +1200,7 @@
 
 @media (max-width: 768px) {
   .container { padding: 0 16px; }
+  .booking-container { padding-bottom: 168px; }
   .hop-buoc { padding: 20px 16px; }
   .luoi-form-3cot,
   .luoi-mon-chon {

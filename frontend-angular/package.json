@@ -3,7 +3,9 @@
   "version": "1.0.0",
   "scripts": {
     "start": "ng serve --open",
-    "build": "ng build"
+    "dev": "ng serve",
+    "build": "ng build",
+    "clean:cache": "node -e \"const fs=require('fs');fs.rmSync('.angular/cache',{recursive:true,force:true});\""
   },
   "dependencies": {
     "@angular/animations": "21.1.1",

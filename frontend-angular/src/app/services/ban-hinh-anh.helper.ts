@@ -81,10 +81,51 @@ export function layTenBanHienThi(tenBan?: string | null): string {
 }
 
 /**
- * Ánh xạ ảnh bàn ăn cục bộ đồng nhất (tỷ lệ 4:3) theo đúng Khu vực (Khu A, Khu B, VIP)
- * và đúng Sức chứa (2, 4, 6, 8+ chỗ). Không sử dụng ảnh quán cà phê / quầy bar / ảnh mạng dễ lỗi.
+ * Bản đồ 20 ảnh bàn ăn cục bộ riêng biệt (tỷ lệ 4:3, ảnh chụp thực tế minh họa)
+ * đồng nhất giữa Database (BanAn.Hinh), Customer (Đặt bàn, Lịch sử), Staff và Admin.
  */
-export function layAnhBanLocal(ban?: { loai?: string | null; sucChua?: number | null; tenBan?: string | null } | null): string {
+const ANH_BAN_THEO_MA: Record<string, string> = {
+  B01: '/images/tables/b01.jpg',
+  B02: '/images/tables/b02.jpg',
+  B03: '/images/tables/b03.jpg',
+  B04: '/images/tables/b04.jpg',
+  B05: '/images/tables/b05.jpg',
+  B06: '/images/tables/b06.jpg',
+  B07: '/images/tables/b07.jpg',
+  B08: '/images/tables/b08.jpg',
+  B09: '/images/tables/b09.jpg',
+  B10: '/images/tables/b10.jpg',
+  B11: '/images/tables/b11.jpg',
+  B12: '/images/tables/b12.jpg',
+  B13: '/images/tables/b13.jpg',
+  B14: '/images/tables/b14.jpg',
+  B15: '/images/tables/b15.jpg',
+  B16: '/images/tables/b16.jpg',
+  B17: '/images/tables/b17.jpg',
+  B18: '/images/tables/b18.jpg',
+  B19: '/images/tables/b19.jpg',
+  B20: '/images/tables/b20.jpg'
+};
+
+/**
+ * Ánh xạ ảnh bàn ăn cục bộ đồng nhất (tỷ lệ 4:3):
+ * 1. Ưu tiên ảnh local hợp lệ trong DB (`ban.hinh` bắt đầu bằng `/images/tables/`).
+ * 2. Ánh xạ trực tiếp theo mã bàn B01..B20 để thống nhất tuyệt đối giữa Customer, Staff, Admin và Lịch sử đặt bàn.
+ * 3. Nếu là bàn mới tạo chưa có ảnh riêng, fallback theo đúng Khu vực (Khu A, Khu B, VIP) & Sức chứa (2, 4, 6, 8).
+ */
+export function layAnhBanLocal(
+  ban?: { id?: number | null; hinh?: string | null; loai?: string | null; sucChua?: number | null; tenBan?: string | null } | null
+): string {
+  const dbImg = (ban?.hinh || '').trim();
+  if (dbImg.startsWith('/images/tables/')) {
+    return dbImg;
+  }
+
+  const ma = layMaBan({ id: ban?.id ?? undefined, tenBan: ban?.tenBan });
+  if (ANH_BAN_THEO_MA[ma]) {
+    return ANH_BAN_THEO_MA[ma];
+  }
+
   const kv = chuanHoaKhuVuc(ban?.loai);
   const rawCap = Number(ban?.sucChua || 0);
 
@@ -126,22 +167,29 @@ export function sapXepBanTheoMa<T extends { id?: number; tenBan?: string }>(ds: 
 }
 
 /**
- * Sắp xếp bàn khả dụng cho khách chọn (Bước 2 Đặt bàn):
- * - Nếu lọc 'TatCa': nhóm theo Khu A -> Khu B -> Khu VIP.
- * - Trong từng khu vực: ưu tiên sức chứa vừa đủ gần với số khách nhất, cùng sức chứa xếp mã bàn tăng dần B01 -> B20.
- * - Loại bỏ hoàn toàn bàn trùng lặp.
+ * Lọc và sắp xếp bàn khả dụng cho khách chọn (Bước 2 Đặt bàn):
+ * - Không hiển thị bàn có sức chứa nhỏ hơn số khách đã chọn.
+ * - Lọc theo khu vực (Tất cả / Khu A / Khu B / Khu VIP) và loại trùng lặp.
+ * - Sắp xếp ổn định theo thứ tự ưu tiên:
+ *   1. Sức chứa vừa đủ với số khách nhất (vd: 2 khách -> bàn 2 chỗ trước, rồi 4 chỗ, 6 chỗ, 8 chỗ).
+ *   2. Khu vực (Khu A -> Khu B -> Khu VIP).
+ *   3. Mã bàn tăng dần theo số học (B01 -> B20).
  */
 export function locVaSapXepBanDat(
   ds: BanAn[],
   khuVucLoc: string,
   soNguoi: number
 ): BanAn[] {
+  const minGuests = Math.max(1, Number(soNguoi) || 1);
   const seen = new Set<number>();
   const filtered: BanAn[] = [];
 
   for (const b of ds || []) {
     if (seen.has(b.id)) continue;
     seen.add(b.id);
+    if ((b.sucChua || 0) < minGuests) {
+      continue;
+    }
     const kv = chuanHoaKhuVuc(b.loai);
     if (khuVucLoc !== 'TatCa' && kv !== chuanHoaKhuVuc(khuVucLoc)) {
       continue;
@@ -150,19 +198,16 @@ export function locVaSapXepBanDat(
   }
 
   return filtered.sort((a, b) => {
+    // 1. Ưu tiên bàn có sức chứa vừa đủ với số khách nhất
+    const capDiff = (a.sucChua || 0) - (b.sucChua || 0);
+    if (capDiff !== 0) return capDiff;
+
+    // 2. Cùng sức chứa: sắp xếp theo khu vực (Khu A -> Khu B -> Khu VIP)
     const kvA = THU_TU_KHU_VUC[chuanHoaKhuVuc(a.loai)];
     const kvB = THU_TU_KHU_VUC[chuanHoaKhuVuc(b.loai)];
     if (kvA !== kvB) return kvA - kvB;
 
-    // Ưu tiên bàn có sức chứa vừa đủ nhất với số khách
-    const fitA = Math.abs((a.sucChua || 0) - soNguoi);
-    const fitB = Math.abs((b.sucChua || 0) - soNguoi);
-    if (fitA !== fitB) return fitA - fitB;
-
-    if ((a.sucChua || 0) !== (b.sucChua || 0)) {
-      return (a.sucChua || 0) - (b.sucChua || 0);
-    }
-
+    // 3. Cùng sức chứa và khu vực: sắp xếp theo mã bàn tăng dần (B01 -> B20)
     return laySoMaBan(a) - laySoMaBan(b);
   });
 }
