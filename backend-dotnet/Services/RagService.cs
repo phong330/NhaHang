@@ -490,7 +490,7 @@ namespace RestaurantApi.Services
                     Title = "Quy trình đặt bàn trực tuyến 4 bước",
                     Category = "DatBan",
                     Content = "Để đặt bàn trên website Nhà hàng Phương Nam, khách hàng đăng nhập (Email/Mật khẩu hoặc Google), vào mục 'Đặt bàn' và thực hiện 4 bước: " +
-                              "Bước 1 (Thời gian & Khách): Chọn ngày đến, ca trưa 10:30–13:00 hoặc ca tối 17:00–20:30, số khách và ghi chú. " +
+                              "Bước 1 (Thời gian & Khách): Chọn ngày đến, lượt cách nhau 30 phút trong ca trưa 10:00–13:30 hoặc ca tối 17:00–20:30, số khách và ghi chú. Đặt trước giờ đến hơn 15 phút theo giờ Việt Nam. " +
                               "Bước 2 (Chọn bàn ăn): Chọn bàn trống theo Khu vực A, Khu vực B hoặc Khu VIP. " +
                               "Bước 3 (Đặt món trước - không bắt buộc): Chọn trước món để bếp chuẩn bị. " +
                               "Bước 4 (Xác nhận & Cọc): Kiểm tra hóa đơn và chọn thanh toán tại quầy hoặc chuyển khoản cọc VietQR."
@@ -504,7 +504,8 @@ namespace RestaurantApi.Services
                               "1) Thanh toán tại quầy (tiền cọc 0đ, đơn ở trạng thái Chờ duyệt). " +
                               "2) Chuyển khoản đặt cọc qua mã VietQR tự động theo đúng tiền cọc của bàn đã chọn kèm mã đơn. " +
                               "Sau khi khách chuyển khoản, nhân viên/quản trị viên đối soát và xác nhận đơn sang trạng thái Đã xác nhận. " +
-                              "Khách có thể mở lại mã QR trong mục 'Lịch sử đặt bàn' -> nút 'Quét mã cọc'."
+                              $"Trong {ThoiHanCoc.SoPhutGiuBan} phút từ khi đặt bàn, khách cần chuyển khoản và chọn 'Tôi đã chuyển cọc'. Khi đã báo đúng hạn, bàn tiếp tục được giữ trong lúc nhà hàng đối soát. " +
+                              "Khách có thể mở lại mã QR còn hạn trong mục 'Lịch sử đặt bàn' -> nút 'Quét mã cọc'."
                 },
                 new()
                 {

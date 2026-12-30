@@ -19,6 +19,7 @@ namespace RestaurantApi.Models
 
         // Ngày/giờ khách đến ăn
         public DateTime NgayDen { get; set; }
+        public DateTime? BatDauPhucVuLuc { get; set; }
 
         // Số lượng người
         public int SoNguoi { get; set; } = 1;
@@ -32,7 +33,13 @@ namespace RestaurantApi.Models
         // Tiền cọc đã thu
         public decimal TienCoc { get; set; } = 0;
 
-        // TrangThaiCoc: "ChuaThanhToan" | "DaThanhToan"
+        // TrangThaiCoc: "ChuaThanhToan" | "ChoDoiSoat" | "DaThanhToan" | "KhongCanCoc" | "HetHan"
         public string TrangThaiCoc { get; set; } = "ChuaThanhToan";
+
+        public bool? VietQrDemo { get; set; }
+        public string? VietQrMaNganHang { get; set; }
+        public string? VietQrTenNganHang { get; set; }
+        public string? VietQrSoTaiKhoan { get; set; }
+        public string? VietQrTenChuTaiKhoan { get; set; }
     }
 }

@@ -15,6 +15,13 @@ Hệ thống quản lý và đặt bàn nhà hàng trực tuyến hoàn chỉnh 
   - Thanh toán trực tiếp tại quầy
   - Đăng nhập tài khoản nhanh bằng **Google OAuth**
 
+### Cấu hình VietQR
+
+Bản mặc định dùng tài khoản mẫu trong `VietQR:Demo` để quét thử thông tin ngay trên giao diện. Dừng trước bước xác nhận chuyển tiền khi xem mã demo.
+Đơn VietQR demo xuất hiện trong lịch sử của người tạo và không giữ bàn hay ghi nhận doanh thu. Các đơn mới lưu tài khoản nhận và chế độ VietQR tại thời điểm đặt. Đối với đơn cũ chưa lưu thông tin này, nhà hàng đối soát cọc theo sao kê.
+
+Để nhận cọc thật, cấu hình `VietQR:TaiKhoanNhan` với `MaNganHang`, `TenNganHang`, `SoTaiKhoan` và `TenChuTaiKhoan`. Sau khi xác minh tài khoản nhận của nhà hàng, đặt cả `VietQR:BatNhanCocThat` và `VietQR:TaiKhoanDaXacNhan` thành `true`. Các thiết lập có thể cấp qua biến môi trường, ví dụ `VietQR__TaiKhoanNhan__SoTaiKhoan`. Khi cấu hình nhận cọc thật chưa hợp lệ, khách vẫn có thể chọn thanh toán tại nhà hàng.
+
 ---
 
 ## 📂 Cấu Trúc Dự Án
@@ -71,9 +78,14 @@ QuanLyNhaHang/
 ## 🚀 Hướng Dẫn Cài Đặt & Khởi Chạy
 
 ### 1. Khởi tạo Cơ sở dữ liệu SQL Server
+
+Với CSDL đang sử dụng, chạy `database/CapNhat_YeuCauDatBan_VietQR.sql` trước khi khởi động phiên bản mới. Script này bổ sung cột và bảng yêu cầu đặt bàn, có thể chạy lại và giữ dữ liệu hiện có.
+
+Chỉ dùng các bước sau để khởi tạo CSDL mẫu. Script khởi tạo xóa các bảng cũ nếu đã tồn tại.
+
 1. Mở **SQL Server Management Studio (SSMS)**.
 2. Mở file [database/NhaHangDB.sql](file:///D:/webCK/QuanLyNhaHang/database/NhaHangDB.sql).
-3. Nhấn **Execute (F5)** để tạo CSDL `NhaHangDB` cùng 5 bảng và nạp đầy đủ dữ liệu mẫu (20 bàn ăn, 50 món ăn, 4 tài khoản mẫu).
+3. Nhấn **Execute (F5)** để tạo CSDL `NhaHangDB` và nạp dữ liệu mẫu.
 
 ### 2. Khởi chạy dự án
 

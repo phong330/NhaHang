@@ -428,20 +428,20 @@ namespace RestaurantApi.Services
             var guests = Math.Clamp(GetIntArg(args, "guestCount") ?? 2, 1, 50);
             var area = NormalizeAreaArg(GetStringArg(args, "area"));
 
-            var allTables = await _db.BanAns
-                .AsNoTracking()
-                .OrderBy(b => b.SucChua)
-                .ThenBy(b => b.Id)
-                .ToListAsync(ct);
-
             bool hasDate = DateTime.TryParseExact(dateStr, new[] { "yyyy-MM-dd", "dd/MM/yyyy", "dd-MM-yyyy" },
                 CultureInfo.InvariantCulture, DateTimeStyles.None, out var parsedDate);
-            bool hasTime = TimeSpan.TryParse(timeStr, out var parsedTime);
+            bool hasTime = TimeSpan.TryParse(timeStr, out var parsedTime) &&
+                parsedTime >= TimeSpan.Zero && parsedTime < TimeSpan.FromDays(1);
 
             if (!hasDate || !hasTime)
             {
-                var summary = allTables
+                var allTables = await _db.BanAns.AsNoTracking()
                     .Where(b => b.TrangThai != "BaoDuong")
+                    .OrderBy(b => b.SucChua)
+                    .ThenBy(b => b.Id)
+                    .ToListAsync(ct);
+
+                var summary = allTables
                     .GroupBy(b => b.Loai)
                     .Select(g => new
                     {
@@ -468,7 +468,9 @@ namespace RestaurantApi.Services
             }
 
             var ngayDen = parsedDate.Date.Add(parsedTime);
-            if (ngayDen.Date < DateTime.Today || ngayDen < DateTime.Now.AddMinutes(-5))
+            var hienTai = LichDatBan.GioHienTai();
+            var loiGioDat = LichDatBan.KiemTraGioDat(ngayDen, hienTai);
+            if (loiGioDat != null)
             {
                 return new ToolExecutionResult
                 {
@@ -478,26 +480,16 @@ namespace RestaurantApi.Services
                     ResponsePayload = new
                     {
                         hopLe = false,
-                        thongBao = $"Thời điểm {ngayDen:dd/MM/yyyy HH:mm} nằm trong quá khứ. Hệ thống không nhận đặt bàn cho thời gian đã qua."
+                        thongBao = loiGioDat
                     }
                 };
             }
 
-            // Đúng logic block 2 tiếng của BanAnController.LayBanConTrong
-            var gioKetThuc = ngayDen.AddHours(2);
-            var banDaDatIds = await _db.DonDatBans
-                .AsNoTracking()
-                .Where(d =>
-                    d.TrangThai != "DaHuy" &&
-                    d.TrangThai != "HoanThanh" &&
-                    d.NgayDen < gioKetThuc &&
-                    d.NgayDen.AddHours(2) > ngayDen)
-                .Select(d => d.BanAnId)
-                .Distinct()
+            var banTrong = await LichDatBan.TimBanTrong(_db, ngayDen, hienTai, guests)
+                .OrderBy(b => b.SucChua)
+                .ThenBy(b => b.Id)
                 .ToListAsync(ct);
-
-            var available = allTables
-                .Where(b => !banDaDatIds.Contains(b.Id) && b.TrangThai != "BaoDuong" && b.SucChua >= guests)
+            var available = banTrong
                 .Where(b => string.IsNullOrEmpty(area) || string.Equals(b.Loai, area, StringComparison.OrdinalIgnoreCase))
                 .ToList();
 

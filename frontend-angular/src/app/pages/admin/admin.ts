@@ -169,7 +169,12 @@ export class AdminComponent {
         this.taiThongKe();
         this.taiBanAn();
       },
-      error: (err: any) => alert(err.error?.thongBao || 'Xác nhận cọc thất bại!')
+      error: (err: any) => {
+        alert(err.error?.thongBao || 'Xác nhận cọc thất bại!');
+        this.taiDonDatBan();
+        this.taiThongKe();
+        this.taiBanAn();
+      }
     });
   }
 
@@ -211,7 +216,8 @@ export class AdminComponent {
   }
 
   tenTrangThaiCoc(tt: string): string {
-    const map: any = { DaThanhToan: 'Đã thanh toán', KhongCanCoc: 'Không cần cọc', ChuaThanhToan: 'Chưa thanh toán' };
+    const map: any = { DaThanhToan: 'Đã thanh toán', KhongCanCoc: 'Không cần cọc', ChuaThanhToan: 'Chưa thanh toán',
+      ChoDoiSoat: 'Chờ đối soát', HetHan: 'Hết hạn cọc' };
     return map[tt] || tt || 'Chưa thanh toán';
   }
 

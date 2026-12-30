@@ -2,7 +2,7 @@ import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
-import { AuthService } from '../../services/auth.service';
+import { AuthService, KetQuaDangNhap } from '../../services/auth.service';
 
 declare const google: any;
 
@@ -53,7 +53,7 @@ export class DangnhapComponent {
         callback: (res: any) => {
           if (!res.credential) return;
           this.auth.dangNhapGoogle(res.credential).subscribe({
-            next: (r: any) => this.xuLyDangNhapThanhCong(r.user),
+            next: r => this.xuLyDangNhapThanhCong(r),
             error: () => alert('Đăng nhập Google thất bại!')
           });
         }
@@ -62,9 +62,13 @@ export class DangnhapComponent {
     } catch {}
   }
 
-  xuLyDangNhapThanhCong(user: any) {
-    this.auth.luuDangNhap(user);
-    const vaiTro = user.vaiTro;
+  xuLyDangNhapThanhCong(ketQua: KetQuaDangNhap) {
+    if (!this.auth.luuDangNhap(ketQua)) {
+      alert('Không nhận được phiên đăng nhập hợp lệ. Vui lòng đăng nhập lại.');
+      return;
+    }
+
+    const vaiTro = ketQua.user.vaiTro;
     if (vaiTro === 'Admin' || vaiTro === 'QuanLy') {
       this.router.navigate(['/admin']);
     } else if (vaiTro === 'Staff' || vaiTro === 'NhanVien') {
@@ -85,7 +89,7 @@ export class DangnhapComponent {
       return;
     }
     this.auth.dangNhap(this.formDangNhap.value).subscribe({
-      next: (r: any) => this.xuLyDangNhapThanhCong(r.user),
+      next: r => this.xuLyDangNhapThanhCong(r),
       error: (err: any) => alert(err.error?.message || 'Email hoặc mật khẩu không đúng!')
     });
   }

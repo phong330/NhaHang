@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authentication.BearerToken;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.FileProviders;
 using RestaurantApi.Data;
@@ -6,6 +7,9 @@ using RestaurantApi.Services;
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllers();
+builder.Services.AddAuthentication(BearerTokenDefaults.AuthenticationScheme)
+    .AddBearerToken(options => options.BearerTokenExpiration = TimeSpan.FromHours(8));
+builder.Services.AddAuthorization();
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseSqlServer(
         builder.Configuration.GetConnectionString("NhaHangDb")
@@ -17,12 +21,15 @@ builder.Services.AddHttpClient("GeminiClient", client =>
 builder.Services.AddScoped<GeminiService>();
 builder.Services.AddScoped<ChatbotToolExecutor>();
 builder.Services.AddScoped<RagService>();
+builder.Services.AddHostedService<HuyDonCocHetHanService>();
 builder.Services.AddCors(opt =>
     opt.AddPolicy("ChoPhepAngular", p =>
         p.AllowAnyOrigin().AllowAnyHeader().AllowAnyMethod()));
 
 var app = builder.Build();
 app.UseCors("ChoPhepAngular");
+app.UseAuthentication();
+app.UseAuthorization();
 
 app.MapGet("/api/health", () => Results.Json(new
 {

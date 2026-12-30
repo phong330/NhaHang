@@ -16,6 +16,7 @@ GO
 
 -- Xóa bảng cũ nếu tồn tại
 IF OBJECT_ID('ChiTietDatMon','U') IS NOT NULL DROP TABLE ChiTietDatMon;
+IF OBJECT_ID('YeuCauDatBan','U') IS NOT NULL DROP TABLE YeuCauDatBan;
 IF OBJECT_ID('DonDatBan','U')    IS NOT NULL DROP TABLE DonDatBan;
 IF OBJECT_ID('MonAn','U')        IS NOT NULL DROP TABLE MonAn;
 IF OBJECT_ID('BanAn','U')        IS NOT NULL DROP TABLE BanAn;
@@ -49,6 +50,7 @@ CREATE TABLE BanAn (
     SucChua     INT            NOT NULL DEFAULT 4,
     -- SucChua: 2 đến 8 khách
     TrangThai   NVARCHAR(50)   NOT NULL DEFAULT N'Trong',
+    BatDauPhucVuLuc DATETIME2  NULL,
     -- TrangThai: Trong | DaDat | DangPhucVu | BaoDuong
     MoTa        NVARCHAR(500)  NOT NULL DEFAULT '',
     Hinh        NVARCHAR(MAX)  NOT NULL DEFAULT '',
@@ -82,13 +84,28 @@ CREATE TABLE DonDatBan (
     BanAnId     INT            NOT NULL FOREIGN KEY REFERENCES BanAn(Id),
     NgayDat     DATETIME       NOT NULL DEFAULT GETDATE(),
     NgayDen     DATETIME       NOT NULL,
+    BatDauPhucVuLuc DATETIME2  NULL,
     SoNguoi     INT            NOT NULL DEFAULT 1,
     GhiChu      NVARCHAR(500)  NOT NULL DEFAULT '',
     TrangThai   NVARCHAR(50)   NOT NULL DEFAULT N'ChoDuyet',
     -- TrangThai: ChoDuyet | DaXacNhan | DangAn | HoanThanh | DaHuy
     TienCoc     DECIMAL(18,2)  NOT NULL DEFAULT 0,
-    TrangThaiCoc NVARCHAR(50)  NOT NULL DEFAULT N'ChuaThanhToan'
-    -- TrangThaiCoc: ChuaThanhToan | DaThanhToan | KhongCanCoc
+    TrangThaiCoc NVARCHAR(50)  NOT NULL DEFAULT N'ChuaThanhToan',
+    -- TrangThaiCoc: ChuaThanhToan | DaThanhToan | KhongCanCoc | ChoDoiSoat | HetHan
+    VietQrDemo BIT NULL,
+    VietQrMaNganHang NVARCHAR(MAX) NULL,
+    VietQrTenNganHang NVARCHAR(MAX) NULL,
+    VietQrSoTaiKhoan NVARCHAR(MAX) NULL,
+    VietQrTenChuTaiKhoan NVARCHAR(MAX) NULL
+);
+GO
+
+CREATE TABLE YeuCauDatBan (
+    NguoiGuiId INT              NOT NULL,
+    Khoa       UNIQUEIDENTIFIER NOT NULL,
+    DonDatBanId INT             NULL REFERENCES DonDatBan(Id),
+    DaHuy      BIT              NOT NULL,
+    CONSTRAINT PK_YeuCauDatBan PRIMARY KEY (NguoiGuiId, Khoa)
 );
 GO
 

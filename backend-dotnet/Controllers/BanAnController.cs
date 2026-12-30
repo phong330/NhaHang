@@ -1,3 +1,4 @@
+using System.Data;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using RestaurantApi.Data;
@@ -31,6 +32,9 @@ namespace RestaurantApi.Controllers
         [HttpGet]
         public async Task<IActionResult> LayTatCaBan()
         {
+            var hienTai = LichDatBan.GioHienTai();
+            var banDangPhucVu = LichDatBan.BanDangPhucVuHomNay(_context, hienTai);
+            var donGiuBan = LichDatBan.DonGiuBanHienTai(_context, hienTai, DateTime.Now);
             var danhSach = await _context.BanAns
                 .AsNoTracking()
                 .OrderBy(b => b.Id)
@@ -40,7 +44,9 @@ namespace RestaurantApi.Controllers
                     tenBan = b.TenBan,
                     loai = b.Loai,
                     sucChua = b.SucChua,
-                    trangThai = b.TrangThai,
+                    trangThai = b.TrangThai == "DangPhucVu" && !banDangPhucVu.Any(x => x.Id == b.Id)
+                        ? donGiuBan.Any(d => d.BanAnId == b.Id) ? "DaDat" : "Trong"
+                        : b.TrangThai,
                     moTa = b.MoTa,
                     hinh = b.Hinh,
                     tienCoc = b.TienCoc
@@ -59,35 +65,12 @@ namespace RestaurantApi.Controllers
             if (soNguoi < 1 || soNguoi > 20)
                 return BadRequest(new { thongBao = "Số lượng khách phải từ 1 đến 20 người!" });
 
-            if (ngayDen.Date < DateTime.Today)
-                return BadRequest(new { thongBao = "Không thể tìm bàn trống cho ngày trong quá khứ! Vui lòng chọn từ hôm nay trở đi." });
+            var hienTai = LichDatBan.GioHienTai();
+            var loiGioDat = LichDatBan.KiemTraGioDat(ngayDen, hienTai);
+            if (loiGioDat != null)
+                return BadRequest(new { thongBao = loiGioDat });
 
-            if (ngayDen < DateTime.Now.AddMinutes(-5))
-                return BadRequest(new { thongBao = "Khung giờ này đã trôi qua! Vui lòng chọn khung giờ sắp tới hoặc ngày khác." });
-
-            var phutTrongNgay = ngayDen.Hour * 60 + ngayDen.Minute;
-            if (phutTrongNgay < 10 * 60 || phutTrongNgay > 20 * 60 + 30)
-                return BadRequest(new { thongBao = "Nhà hàng nhận đặt bàn trong khung giờ từ 10:00 đến 20:30!" });
-
-            var gioKetThuc = ngayDen.AddHours(2);
-
-            var banDaDatIds = await _context.DonDatBans
-                .AsNoTracking()
-                .Where(d =>
-                    d.TrangThai != "DaHuy" &&
-                    d.TrangThai != "HoanThanh" &&
-                    d.NgayDen < gioKetThuc &&
-                    d.NgayDen.AddHours(2) > ngayDen)
-                .Select(d => d.BanAnId)
-                .Distinct()
-                .ToListAsync();
-
-            var banTrong = await _context.BanAns
-                .AsNoTracking()
-                .Where(b =>
-                    !banDaDatIds.Contains(b.Id) &&
-                    b.TrangThai != "BaoDuong" &&
-                    b.SucChua >= soNguoi)
+            var banTrong = await LichDatBan.TimBanTrong(_context, ngayDen, hienTai, soNguoi)
                 .OrderBy(b => b.SucChua)
                 .ThenBy(b => b.Id)
                 .Select(b => new
@@ -113,6 +96,15 @@ namespace RestaurantApi.Controllers
             if (ban == null)
                 return NotFound(new { thongBao = "Không tìm thấy bàn!" });
 
+            var hienTai = LichDatBan.GioHienTai();
+            if (ban.TrangThai == "DangPhucVu" &&
+                !await LichDatBan.BanDangPhucVuHomNay(_context, hienTai).AnyAsync(b => b.Id == id))
+            {
+                bool conDon = await LichDatBan.DonGiuBanHienTai(_context, hienTai, DateTime.Now).AnyAsync(d => d.BanAnId == id);
+                ban.TrangThai = conDon ? "DaDat" : "Trong";
+                ban.BatDauPhucVuLuc = null;
+            }
+
             return Ok(ban);
         }
 
@@ -131,6 +123,8 @@ namespace RestaurantApi.Controllers
 
             if (dto.TienCoc < 0)
                 return BadRequest(new { thongBao = "Tiền cọc không được âm!" });
+            if (!decimal.IsInteger(dto.TienCoc))
+                return BadRequest(new { thongBao = "Tiền cọc phải là số nguyên theo đơn vị đồng!" });
 
             string loai = !string.IsNullOrWhiteSpace(dto.Loai) && LoaiBanHopLe.Contains(dto.Loai.Trim())
                 ? dto.Loai.Trim()
@@ -173,6 +167,9 @@ namespace RestaurantApi.Controllers
             if (ban == null)
                 return NotFound(new { thongBao = "Không tìm thấy bàn!" });
 
+            if (dto.TienCoc != ban.TienCoc && !decimal.IsInteger(dto.TienCoc))
+                return BadRequest(new { thongBao = "Tiền cọc phải là số nguyên theo đơn vị đồng!" });
+
             string loai = !string.IsNullOrWhiteSpace(dto.Loai) && LoaiBanHopLe.Contains(dto.Loai.Trim())
                 ? dto.Loai.Trim()
                 : ban.Loai;
@@ -198,12 +195,23 @@ namespace RestaurantApi.Controllers
             if (string.IsNullOrWhiteSpace(dto.TrangThai) || !TrangThaiBanHopLe.Contains(dto.TrangThai))
                 return BadRequest(new { thongBao = "Trạng thái bàn không hợp lệ!" });
 
+            await using var tx = await _context.Database.BeginTransactionAsync(IsolationLevel.ReadCommitted);
+            if (!await _context.KhoaDatBanAsync(id))
+                return StatusCode(409, new { thongBao = "Bàn đang được xử lý bởi thao tác khác. Vui lòng thử lại sau giây lát!" });
+
             var ban = await _context.BanAns.FindAsync(id);
             if (ban == null)
                 return NotFound(new { thongBao = "Không tìm thấy bàn!" });
 
+            var hienTai = LichDatBan.GioHienTai();
+            if (dto.TrangThai != "DangPhucVu" &&
+                await LichDatBan.DonDangPhucVu(_context.DonDatBans, hienTai.Date).AnyAsync(d => d.BanAnId == id))
+                return Conflict(new { thongBao = "Bàn vẫn có đơn đang phục vụ. Vui lòng hoàn tất đơn trước khi đổi trạng thái bàn!" });
+
             ban.TrangThai = dto.TrangThai;
+            ban.BatDauPhucVuLuc = dto.TrangThai == "DangPhucVu" ? hienTai : null;
             await _context.SaveChangesAsync();
+            await tx.CommitAsync();
 
             return Ok(new { thongBao = "Cập nhật trạng thái thành công!", trangThai = ban.TrangThai });
         }

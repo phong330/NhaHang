@@ -1,9 +1,14 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.ModelBinding;
 using Microsoft.EntityFrameworkCore;
+using System.Data;
+using System.Globalization;
 using System.Net;
 using System.Security.Cryptography;
 using System.Text;
 using RestaurantApi.Data;
+using RestaurantApi.Models;
 using RestaurantApi.Services;
 
 namespace RestaurantApi.Controllers
@@ -19,6 +24,7 @@ namespace RestaurantApi.Controllers
         // POST /api/ThanhToan/tao-thanh-toan-vnpay
         // Luôn lấy tiền cọc từ DB, không tin số tiền client gửi. Nếu thiếu cấu hình VNPay Sandbox thì trả về giả lập chế độ test.
         [HttpPost("tao-thanh-toan-vnpay")]
+        [Authorize]
         public async Task<IActionResult> TaoVnPay([FromBody] VnPayDto dto)
         {
             if (!AuthHelper.DaDangNhap(Request))
@@ -34,8 +40,17 @@ namespace RestaurantApi.Controllers
             if (!AuthHelper.LaStaff(Request) && don.TaiKhoanId != AuthHelper.LayUserId(Request))
                 return StatusCode(403, new { thongBao = "Bạn không có quyền thanh toán cho đơn đặt bàn của người khác!" });
 
+            if (ThoiHanCoc.LaDonDemo(don))
+                return Conflict(new { thongBao = "Đơn VietQR demo không nhận thanh toán." });
+
             if (don.TrangThai == "DaHuy")
                 return BadRequest(new { thongBao = "Đơn đặt bàn này đã bị hủy!" });
+
+            if (ThoiHanCoc.DaHetHan(don, DateTime.Now))
+                return Conflict(new { thongBao = ThoiHanCoc.ThongBaoHetHan });
+
+            if (don.TrangThaiCoc == ThoiHanCoc.ChoDoiSoat)
+                return Conflict(new { thongBao = "Nhà hàng đang đối soát khoản cọc của đơn này!" });
 
             if (don.TrangThaiCoc == "DaThanhToan")
                 return BadRequest(new { thongBao = "Đơn đặt bàn này đã thanh toán cọc!" });
@@ -102,21 +117,51 @@ namespace RestaurantApi.Controllers
 
             if (responseCode == "00")
             {
-                var don = await _db.DonDatBans.FirstOrDefaultAsync(d => d.MaDatBan == maDatBan);
-                if (don != null && don.TrangThai != "DaHuy")
+                string ketQua = $"http://localhost:4200/thanh-toan-ket-qua?maDatBan={Uri.EscapeDataString(maDatBan)}";
+                var thongTinDon = await _db.DonDatBans
+                    .Where(d => d.MaDatBan == maDatBan)
+                    .Select(d => new { d.Id, d.BanAnId })
+                    .FirstOrDefaultAsync();
+                if (thongTinDon == null)
+                    return Redirect($"{ketQua}&trangThai=fail&maLoi=don-khong-con-hieu-luc");
+
+                await using var tx = await _db.Database.BeginTransactionAsync(IsolationLevel.ReadCommitted);
+                if (!await _db.KhoaDatBanAsync(thongTinDon.BanAnId))
+                    return Redirect($"{ketQua}&trangThai=fail&maLoi=cho-doi-soat");
+
+                var don = await _db.DonDatBans.FindAsync(thongTinDon.Id);
+                if (don == null)
+                    return Redirect($"{ketQua}&trangThai=fail&maLoi=don-khong-con-hieu-luc");
+
+                if (q["vnp_TransactionStatus"] != "00" ||
+                    !long.TryParse(q["vnp_Amount"], NumberStyles.None, CultureInfo.InvariantCulture, out long soTien) ||
+                    soTien != don.TienCoc * 100m)
+                    return Redirect($"{ketQua}&trangThai=fail&maLoi=cho-doi-soat");
+
+                if (don.TrangThaiCoc == "DaThanhToan" && don.TrangThai != "DaHuy")
+                    return Redirect($"{ketQua}&trangThai=success");
+
+                DateTime? gioChuyen = null;
+                if (DateTime.TryParseExact(q["vnp_PayDate"], "yyyyMMddHHmmss", CultureInfo.InvariantCulture,
+                    DateTimeStyles.None, out DateTime gioVietNam))
                 {
-                    don.TrangThaiCoc = "DaThanhToan";
-                    if (don.TrangThai == "ChoDuyet") don.TrangThai = "DaXacNhan";
-                    await _db.SaveChangesAsync();
+                    gioChuyen = new DateTimeOffset(gioVietNam, TimeSpan.FromHours(7)).LocalDateTime;
                 }
-                return Redirect($"http://localhost:4200/thanh-toan-ket-qua?maDatBan={Uri.EscapeDataString(maDatBan)}&trangThai=success");
+
+                if (await ApDungXacNhanCocAsync(don, gioChuyen) != null)
+                    return Redirect($"{ketQua}&trangThai=fail&maLoi=cho-doi-soat");
+
+                await _db.SaveChangesAsync();
+                await tx.CommitAsync();
+                return Redirect($"{ketQua}&trangThai=success");
             }
 
             return Redirect($"http://localhost:4200/thanh-toan-ket-qua?maDatBan={Uri.EscapeDataString(maDatBan)}&trangThai=fail&maLoi={Uri.EscapeDataString(responseCode)}");
         }
 
-        // POST /api/ThanhToan/tao-ma-qr (Chế độ test VietQR — chỉ chủ đơn hoặc Staff/Admin được gọi, lấy số tiền cọc từ DB)
+        // POST /api/ThanhToan/tao-ma-qr — chủ đơn hoặc Staff/Admin, lấy số tiền cọc từ DB.
         [HttpPost("tao-ma-qr")]
+        [Authorize]
         public async Task<IActionResult> TaoMaQR([FromBody] QRDto dto)
         {
             if (!AuthHelper.DaDangNhap(Request))
@@ -135,66 +180,122 @@ namespace RestaurantApi.Controllers
             if (don.TrangThai == "DaHuy")
                 return BadRequest(new { thongBao = "Đơn đặt bàn này đã bị hủy, không thể thanh toán!" });
 
+            var hanCoc = ThoiHanCoc.HanCoc(don);
+            if (hanCoc <= DateTime.Now)
+                return Conflict(new { thongBao = ThoiHanCoc.ThongBaoHetHan });
+
+            if (don.TrangThaiCoc == ThoiHanCoc.ChoDoiSoat)
+                return Conflict(new { thongBao = "Nhà hàng đang đối soát khoản cọc của đơn này!" });
+
             if (don.TrangThaiCoc == "DaThanhToan")
                 return BadRequest(new { thongBao = "Đơn đặt bàn này đã được xác nhận thanh toán cọc trước đó!" });
 
-            long soTien = (long)don.TienCoc;
-            if (soTien <= 0)
+            if (don.TienCoc <= 0)
                 return BadRequest(new { thongBao = "Đơn đặt bàn này không yêu cầu thanh toán tiền cọc!" });
+            if (!CauHinhVietQr.SoTienHopLe(don.TienCoc))
+                return BadRequest(new { thongBao = CauHinhVietQr.ThongBaoSoTien });
 
-            string soTK = "0123456789";
-            string nganHang = "MB";
-            string chuTK = "NHA HANG PHUONG NAM";
-            string noiDung = $"Dat coc {don.MaDatBan}";
-            string qrUrl = $"https://img.vietqr.io/image/{nganHang}-{soTK}-compact2.png?amount={soTien}&addInfo={Uri.EscapeDataString(noiDung)}&accountName={Uri.EscapeDataString(chuTK)}";
+            var taiKhoan = CauHinhVietQr.LayTaiKhoanDaLuu(don);
+            if (taiKhoan == null)
+                return Conflict(new { thongBao = CauHinhVietQr.ThongBaoThieuThongTinDon });
+
+            string noiDung = taiKhoan.CheDoDemo ? $"Demo {don.MaDatBan}" : $"Dat coc {don.MaDatBan}";
 
             return Ok(new
             {
-                cheDoTest = true,
+                cheDoTest = taiKhoan.CheDoDemo,
                 maDatBan = don.MaDatBan,
-                soTaiKhoan = soTK,
-                nganHang = "MB Bank",
-                chuTaiKhoan = chuTK,
-                soTien,
+                soTaiKhoan = taiKhoan.SoTaiKhoan,
+                nganHang = taiKhoan.TenNganHang,
+                chuTaiKhoan = taiKhoan.TenChuTaiKhoan,
+                soTien = don.TienCoc,
+                hanCocLuc = hanCoc.HasValue ? new DateTimeOffset(hanCoc.Value) : (DateTimeOffset?)null,
                 noiDung,
-                qrUrl
+                qrUrl = taiKhoan.TaoLienKet(don.TienCoc, noiDung)
             });
+        }
+
+        [HttpPost("bao-da-chuyen-coc")]
+        [Authorize]
+        public async Task<IActionResult> BaoDaChuyenCoc([FromBody] QRDto dto)
+        {
+            int taiKhoanId = AuthHelper.LayUserId(Request);
+            if (taiKhoanId <= 0)
+                return Unauthorized(new { thongBao = "Vui lòng đăng nhập để báo đã chuyển cọc!" });
+            if (string.IsNullOrWhiteSpace(dto.MaDatBan))
+                return BadRequest(new { thongBao = "Mã đặt bàn không được để trống!" });
+
+            var thongTinDon = await _db.DonDatBans
+                .Where(d => d.MaDatBan == dto.MaDatBan.Trim() && d.TaiKhoanId == taiKhoanId)
+                .Select(d => new { d.Id, d.BanAnId })
+                .FirstOrDefaultAsync();
+            if (thongTinDon == null)
+                return NotFound(new { thongBao = "Không tìm thấy đơn đặt bàn của bạn!" });
+
+            await using var tx = await _db.Database.BeginTransactionAsync(IsolationLevel.ReadCommitted);
+            if (!await _db.KhoaDatBanAsync(thongTinDon.BanAnId))
+                return Conflict(new { thongBao = "Bàn đang được xử lý bởi thao tác khác. Vui lòng thử lại sau giây lát!" });
+
+            var don = await _db.DonDatBans.FindAsync(thongTinDon.Id);
+            if (don == null)
+                return NotFound(new { thongBao = "Không tìm thấy đơn đặt bàn của bạn!" });
+            if (don.TrangThai == "DaHuy")
+                return Conflict(new { thongBao = don.TrangThaiCoc == ThoiHanCoc.HetHan
+                    ? ThoiHanCoc.ThongBaoHetHan : "Đơn đặt bàn này đã bị hủy!" });
+            if (don.TrangThaiCoc == "DaThanhToan")
+                return Ok(new { thongBao = "Khoản cọc của đơn này đã được xác nhận!" });
+            if (don.TrangThaiCoc == ThoiHanCoc.ChoDoiSoat)
+                return Ok(new { thongBao = "Nhà hàng đã nhận thông báo và đang đối soát khoản cọc!" });
+
+            if (ThoiHanCoc.LaDonDemo(don))
+                return Conflict(new { thongBao = "Đơn VietQR demo không nhận thông báo chuyển cọc." });
+            if (CauHinhVietQr.LayTaiKhoanDaLuu(don) == null)
+                return Conflict(new { thongBao = CauHinhVietQr.ThongBaoThieuThongTinDon });
+
+            var hienTai = DateTime.Now;
+            var hanCoc = ThoiHanCoc.HanCoc(don);
+            if (hanCoc == null || hanCoc <= hienTai)
+                return Conflict(new { thongBao = ThoiHanCoc.ThongBaoHetHan });
+            if (await CoDonTrungLichAsync(don, hienTai))
+                return Conflict(new { thongBao = "Bàn đã có lịch đặt khác trong cùng khung giờ. Vui lòng liên hệ nhà hàng để đối soát!" });
+
+            don.TrangThaiCoc = ThoiHanCoc.ChoDoiSoat;
+            await _db.SaveChangesAsync();
+            await tx.CommitAsync();
+            return Ok(new { thongBao = "Nhà hàng đã nhận thông báo và sẽ giữ bàn trong lúc đối soát khoản cọc." });
         }
 
         // POST /api/ThanhToan/xac-nhan-coc/{id}
         [HttpPost("xac-nhan-coc/{id}")]
-        public async Task<IActionResult> XacNhanCoc(int id)
+        [Authorize]
+        public async Task<IActionResult> XacNhanCoc(int id, [FromBody(EmptyBodyBehavior = EmptyBodyBehavior.Allow)] XacNhanCocDto? dto)
         {
             if (!AuthHelper.LaStaff(Request))
                 return StatusCode(403, new { thongBao = "Chỉ Nhân viên và Quản trị viên mới có quyền xác nhận cọc!" });
+
+            var banAnId = await _db.DonDatBans
+                .Where(d => d.Id == id)
+                .Select(d => (int?)d.BanAnId)
+                .FirstOrDefaultAsync();
+            if (banAnId == null)
+                return NotFound(new { thongBao = "Không tìm thấy đơn đặt bàn!" });
+
+            await using var tx = await _db.Database.BeginTransactionAsync(IsolationLevel.ReadCommitted);
+            if (!await _db.KhoaDatBanAsync(banAnId.Value))
+                return StatusCode(409, new { thongBao = "Bàn đang được xử lý bởi thao tác khác. Vui lòng thử lại sau giây lát!" });
 
             var don = await _db.DonDatBans.FindAsync(id);
             if (don == null)
                 return NotFound(new { thongBao = "Không tìm thấy đơn đặt bàn!" });
 
-            if (don.TrangThai == "DaHuy")
-                return BadRequest(new { thongBao = "Đơn đặt bàn này đã bị hủy, không thể xác nhận cọc!" });
-
-            if (don.TienCoc <= 0)
-                return BadRequest(new { thongBao = "Đơn đặt bàn này không có tiền cọc để xác nhận!" });
-
             if (don.TrangThaiCoc == "DaThanhToan")
                 return BadRequest(new { thongBao = "Đơn đặt bàn này đã được xác nhận thanh toán cọc trước đó!" });
 
-            don.TrangThaiCoc = "DaThanhToan";
-
-            if (don.TrangThai == "ChoDuyet")
-            {
-                don.TrangThai = "DaXacNhan";
-            }
-
-            var ban = await _db.BanAns.FindAsync(don.BanAnId);
-            if (ban != null && ban.TrangThai == "Trong")
-            {
-                ban.TrangThai = "DaDat";
-            }
+            var loi = await ApDungXacNhanCocAsync(don, dto?.GioChuyenKhoan?.LocalDateTime);
+            if (loi != null) return loi;
 
             await _db.SaveChangesAsync();
+            await tx.CommitAsync();
             return Ok(new
             {
                 thongBao = "Xác nhận tiền cọc thành công!",
@@ -204,6 +305,52 @@ namespace RestaurantApi.Controllers
                 trangThai = don.TrangThai
             });
         }
+
+        // Gọi sau khi đã khóa bàn để việc kiểm tra lịch và xác nhận cọc cùng nằm trong transaction.
+        private async Task<IActionResult?> ApDungXacNhanCocAsync(DonDatBan don, DateTime? gioChuyenKhoan)
+        {
+            if (ThoiHanCoc.LaDonDemo(don))
+                return Conflict(new { thongBao = "Không thể ghi nhận cọc cho đơn VietQR demo." });
+
+            var hienTai = DateTime.Now;
+            bool khoiPhuc = ThoiHanCoc.KhoiPhucSauHetHan(don, hienTai);
+            if (don.TrangThai == "DaHuy" && !khoiPhuc)
+                return BadRequest(new { thongBao = "Đơn đặt bàn này đã bị hủy, không thể xác nhận cọc!" });
+            if (don.TienCoc <= 0)
+                return BadRequest(new { thongBao = "Đơn đặt bàn này không có tiền cọc để xác nhận!" });
+
+            if (ThoiHanCoc.CanKiemTraGioChuyen(don, hienTai))
+            {
+                if (gioChuyenKhoan == null)
+                    return Conflict(new { maLoi = "can-gio-chuyen-khoan", thongBao = "Vui lòng nhập giờ chuyển khoản trên sao kê để đối soát!" });
+                if (!ThoiHanCoc.ChuyenDungHan(don, gioChuyenKhoan.Value, hienTai))
+                    return Conflict(new { thongBao = "Giờ chuyển khoản trên sao kê nằm ngoài hạn giữ bàn. Vui lòng xử lý khoản cọc riêng!" });
+            }
+
+            var ban = await _db.BanAns.FindAsync(don.BanAnId);
+            if (khoiPhuc)
+            {
+                var gioNhaHang = LichDatBan.GioHienTai();
+                if (don.NgayDen <= gioNhaHang || ban == null || ban.TrangThai == "BaoDuong" ||
+                    ban.SucChua < don.SoNguoi || !await LichDatBan.LoaiBanDangPhucVu(_db, _db.BanAns, don.NgayDen, gioNhaHang)
+                        .AnyAsync(b => b.Id == don.BanAnId))
+                    return Conflict(new { thongBao = "Bàn hoặc giờ đặt không còn khả dụng để khôi phục đơn. Vui lòng xử lý khoản cọc riêng!" });
+            }
+
+            bool xacNhanLich = khoiPhuc || don.TrangThai == "ChoDuyet";
+            if (xacNhanLich && await CoDonTrungLichAsync(don, hienTai))
+                return Conflict(new { thongBao = "Bàn đã có đơn khác trong cùng khung giờ. Vui lòng xử lý khoản cọc riêng!" });
+
+            don.TrangThaiCoc = "DaThanhToan";
+            if (xacNhanLich) don.TrangThai = "DaXacNhan";
+            if (ban != null && ban.TrangThai == "Trong") ban.TrangThai = "DaDat";
+
+            return null;
+        }
+
+        private Task<bool> CoDonTrungLichAsync(DonDatBan don, DateTime hienTai) =>
+            LichDatBan.TimDonTrungLich(_db.DonDatBans, don.NgayDen, hienTai)
+                .AnyAsync(d => d.Id != don.Id && d.BanAnId == don.BanAnId);
 
         private string XayQueryString(SortedList<string, string> data)
         {
@@ -230,5 +377,6 @@ namespace RestaurantApi.Controllers
     }
 
     public class VnPayDto { public string MaDatBan { get; set; } = ""; public long SoTien { get; set; } }
-    public class QRDto { public string MaDatBan { get; set; } = ""; public long SoTien { get; set; } }
+    public class QRDto { public string MaDatBan { get; set; } = ""; }
+    public class XacNhanCocDto { public DateTimeOffset? GioChuyenKhoan { get; set; } }
 }

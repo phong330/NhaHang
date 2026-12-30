@@ -225,10 +225,11 @@
                   </span>
                   <span *ngIf="don.trangThaiCoc!=='DaThanhToan' && don.trangThaiCoc!=='KhongCanCoc'" class="badge-tt chua-coc">
                     <span class="tt-dot"></span> {{ formatGia(don.tienCoc) }}
+                    <span *ngIf="don.trangThaiCoc === 'ChoDoiSoat' || don.trangThaiCoc === 'HetHan'">{{ tenTrangThaiCoc(don.trangThaiCoc) }}</span>
                   </span>
                   <button
                     type="button"
-                    *ngIf="don.tienCoc > 0 && don.trangThaiCoc !== 'DaThanhToan' && don.trangThai !== 'DaHuy'"
+                    *ngIf="don.tienCoc > 0 && don.trangThaiCoc !== 'DaThanhToan' && (don.trangThai !== 'DaHuy' || don.trangThaiCoc === 'HetHan')"
                     (click)="xacNhanCoc(don)"
                     class="btn-xacnhan-coc"
                     title="Xác nhận đã nhận tiền cọc VietQR">

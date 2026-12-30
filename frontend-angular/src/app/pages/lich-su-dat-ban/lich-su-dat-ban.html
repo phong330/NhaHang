@@ -51,6 +51,7 @@
         <div class="don-header">
           <div class="don-header-left">
             <span class="ma-dat-ban">{{don.maDatBan}}</span>
+            <span *ngIf="don.cheDoVietQrDemo">VietQR demo · Không giữ bàn</span>
             <span [class]="'badge-tt ' + mauTrangThai(don.trangThai)">
               <span class="tt-dot"></span>
               {{tenTrangThai(don.trangThai)}}
@@ -58,7 +59,7 @@
           </div>
           <div class="don-header-actions">
             <button type="button" class="nut-chi-tiet-don" (click)="xemChiTiet(don)">Chi tiết</button>
-            <button type="button" class="nut-huy" *ngIf="don.trangThai === 'ChoDuyet' && don.trangThaiCoc !== 'DaThanhToan'" (click)="huyDon(don.id)">
+            <button type="button" class="nut-huy" *ngIf="don.trangThai === 'ChoDuyet' && don.trangThaiCoc !== 'DaThanhToan' && don.trangThaiCoc !== 'ChoDoiSoat'" (click)="huyDon(don.id)">
               Hủy đặt bàn
             </button>
           </div>
@@ -88,16 +89,19 @@
               Cọc: <strong>{{formatGia(don.tienCoc)}}</strong>
               <span [class]="'badge-tt ' + (don.trangThaiCoc === 'DaThanhToan' ? 'da-thanh-toan' : don.trangThaiCoc === 'KhongCanCoc' ? 'khong-can-coc' : 'chua-thanh-toan')">
                 <span class="tt-dot"></span>
-                {{don.trangThaiCoc === 'DaThanhToan' ? 'Đã thanh toán' : don.trangThaiCoc === 'KhongCanCoc' ? 'Không cọc' : 'Chờ cọc'}}
+                {{don.trangThaiCoc === 'ChuaThanhToan' && don.trangThai !== 'DaHuy' ? (don.coThongTinVietQr === false ? 'Cần liên hệ đối soát' : 'Chờ cọc') : tenTrangThaiCoc(don.trangThaiCoc)}}
               </span>
               <button
                 type="button"
-                *ngIf="don.trangThaiCoc === 'ChuaThanhToan' && don.trangThai !== 'DaHuy'"
+                *ngIf="don.coThongTinVietQr !== false && don.trangThaiCoc === 'ChuaThanhToan' && don.trangThai !== 'DaHuy'"
                 (click)="xemLaiQR(don)"
                 class="nut-quet-qr-nho">
                 Quét mã cọc
               </button>
             </span>
+          </div>
+          <div class="don-info" *ngIf="don.tienCoc > 0 && don.coThongTinVietQr === false && don.trangThaiCoc === 'ChuaThanhToan' && don.trangThai !== 'DaHuy'" style="color: var(--st-amber-text, #D97706); font-size: 0.84rem;">
+            <span>Đơn chưa lưu thông tin tài khoản VietQR tự động. Vui lòng liên hệ nhà hàng (<strong>0256 3823 4567</strong>) để được hỗ trợ thanh toán hoặc đối soát giữ bàn.</span>
           </div>
           <div class="don-info" *ngIf="don.soMonDatTruoc > 0">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a7 7 0 0 0-7 7h14a7 7 0 0 0-7-7Z"/><path d="M2 12h20"/><path d="M5 12v2a7 7 0 0 0 14 0v-2"/></svg>
@@ -123,7 +127,11 @@
           <div class="dong-ck"><span>Thời gian đến</span><strong>{{chiTietDon.ngayDen}}</strong></div>
           <div class="dong-ck"><span>Số lượng khách</span><strong>{{chiTietDon.soNguoi}} người</strong></div>
           <div class="dong-ck"><span>Trạng thái đơn</span><strong>{{tenTrangThai(chiTietDon.trangThai)}}</strong></div>
-          <div class="dong-ck"><span>Tiền cọc</span><strong class="ck-tien">{{formatGia(chiTietDon.tienCoc)}} ({{tenTrangThaiCoc(chiTietDon.trangThaiCoc)}})</strong></div>
+          <div class="dong-ck"><span>{{chiTietDon.cheDoVietQrDemo ? 'Tiền cọc demo' : 'Tiền cọc'}}</span><strong class="ck-tien">{{formatGia(chiTietDon.tienCoc)}} ({{tenTrangThaiCoc(chiTietDon.trangThaiCoc)}})</strong></div>
+          <div class="dong-ck" *ngIf="chiTietDon.tienCoc > 0 && chiTietDon.coThongTinVietQr === false && chiTietDon.trangThaiCoc === 'ChuaThanhToan' && chiTietDon.trangThai !== 'DaHuy'" style="color: var(--st-amber-text, #D97706);">
+            <span>Hướng dẫn đối soát</span>
+            <strong>Liên hệ nhà hàng 0256 3823 4567 để đối soát cọc &amp; giữ bàn</strong>
+          </div>
           <div class="dong-ck" *ngIf="chiTietDon.ghiChu"><span>Ghi chú</span><strong>{{chiTietDon.ghiChu}}</strong></div>
         </div>
 
@@ -146,18 +154,25 @@
     </div>
 
     <!-- POPUP QR CHUYỂN KHOẢN -->
-    <div class="overlay-qr" *ngIf="hienQR" (click)="hienQR=false">
+    <div class="overlay-qr" *ngIf="hienQR" (click)="dongMaQR()">
       <div class="popup-qr" (click)="$event.stopPropagation()">
+        @let hetHanCoc = daHetHanCoc$ | async;
+        @let coTheBaoCoc = !hetHanCoc && !thongTinQR?.cheDoTest && !!thongTinQR?.hanCocLuc;
         <div class="popup-qr-header">
-          <h3>Quét mã VietQR để thanh toán</h3>
-          <p>Mở ứng dụng ngân hàng hoặc ví điện tử để quét mã chuyển tiền</p>
+          <h3>{{ hetHanCoc ? 'Đã hết hạn đặt cọc' : thongTinQR?.cheDoTest ? 'VietQR demo' : 'Quét mã VietQR để thanh toán' }}</h3>
+          <p *ngIf="hetHanCoc && !thongTinQR?.cheDoTest">Nếu đã chuyển khoản, vui lòng liên hệ nhà hàng để được đối soát.</p>
+          <p *ngIf="!hetHanCoc && thongTinQR?.cheDoTest">Quét để xem thông tin demo. Dừng trước bước xác nhận chuyển tiền.</p>
+          <p *ngIf="coTheBaoCoc">
+            Sau khi chuyển khoản, hãy báo đã chuyển cọc trước {{ thongTinQR.hanCocLuc | date:'HH:mm:ss dd/MM/yyyy':'+0700' }} (giờ Việt Nam) để bàn được giữ trong lúc đối soát.
+          </p>
+          <p *ngIf="!hetHanCoc && !thongTinQR?.cheDoTest && !coTheBaoCoc">Mở ứng dụng ngân hàng hoặc ví điện tử để quét mã chuyển tiền</p>
         </div>
 
-        <div class="qr-img-box">
+        <div class="qr-img-box" *ngIf="!hetHanCoc">
           <img [src]="thongTinQR?.qrUrl" alt="QR Code" class="qr-img-ls">
         </div>
 
-        <div class="tt-chuyen-khoan-card">
+        <div class="tt-chuyen-khoan-card" *ngIf="!hetHanCoc">
           <div class="dong-ck"><span>Ngân hàng:</span><strong>{{thongTinQR?.nganHang}}</strong></div>
           <div class="dong-ck"><span>Số tài khoản:</span><strong class="ck-stk">{{thongTinQR?.soTaiKhoan}}</strong></div>
           <div class="dong-ck"><span>Chủ tài khoản:</span><strong>{{thongTinQR?.chuTaiKhoan}}</strong></div>
@@ -165,7 +180,11 @@
           <div class="dong-ck"><span>Nội dung chuyển:</span><strong class="ck-nd">{{thongTinQR?.noiDung}}</strong></div>
         </div>
 
-        <button type="button" (click)="hienQR=false" class="nut-chinh nut-dong-modal">
+        <button *ngIf="coTheBaoCoc" type="button" class="nut-chinh nut-dong-modal"
+          [disabled]="dangBaoDaChuyenCoc" (click)="baoDaChuyenCoc()">
+          {{ dangBaoDaChuyenCoc ? 'Đang gửi...' : 'Tôi đã chuyển cọc' }}
+        </button>
+        <button type="button" [disabled]="dangBaoDaChuyenCoc" (click)="dongMaQR()" class="nut-chinh nut-dong-modal">
           Đóng
         </button>
       </div>

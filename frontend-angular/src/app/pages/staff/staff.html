@@ -104,11 +104,11 @@
                   <strong>{{ formatGia(don.tienCoc) }}</strong>
                   <span [class]="'badge-tt ' + (don.trangThaiCoc==='DaThanhToan' ? 'da-thanh-toan' : don.trangThaiCoc==='KhongCanCoc' ? 'khong-can-coc' : 'chua-coc')">
                     <span class="tt-dot"></span>
-                    {{ don.trangThaiCoc==='DaThanhToan' ? 'Đã cọc' : don.trangThaiCoc==='KhongCanCoc' ? 'Không cọc' : 'Chờ cọc' }}
+                    {{ don.trangThaiCoc==='ChuaThanhToan' ? 'Chờ cọc' : tenTrangThaiCoc(don.trangThaiCoc) }}
                   </span>
                   <button
                     type="button"
-                    *ngIf="don.tienCoc > 0 && don.trangThaiCoc !== 'DaThanhToan' && don.trangThai !== 'DaHuy'"
+                    *ngIf="don.tienCoc > 0 && don.trangThaiCoc !== 'DaThanhToan' && (don.trangThai !== 'DaHuy' || don.trangThaiCoc === 'HetHan')"
                     (click)="xacNhanCoc(don)"
                     class="btn-xacnhan-coc"
                     title="Xác nhận đã nhận tiền cọc VietQR">
@@ -179,11 +179,11 @@
               {{ formatGia(chiTietDon.tienCoc) }}
               <span [class]="'badge-tt ' + (chiTietDon.trangThaiCoc === 'DaThanhToan' ? 'da-thanh-toan' : chiTietDon.trangThaiCoc === 'KhongCanCoc' ? 'khong-can-coc' : 'chua-coc')">
                 <span class="tt-dot"></span>
-                {{ chiTietDon.trangThaiCoc === 'DaThanhToan' ? 'Đã thanh toán' : chiTietDon.trangThaiCoc === 'KhongCanCoc' ? 'Không cọc' : 'Chờ cọc' }}
+                {{ chiTietDon.trangThaiCoc === 'ChuaThanhToan' ? 'Chờ cọc' : tenTrangThaiCoc(chiTietDon.trangThaiCoc) }}
               </span>
               <button
                 type="button"
-                *ngIf="chiTietDon.tienCoc > 0 && chiTietDon.trangThaiCoc !== 'DaThanhToan' && chiTietDon.trangThai !== 'DaHuy'"
+                *ngIf="chiTietDon.tienCoc > 0 && chiTietDon.trangThaiCoc !== 'DaThanhToan' && (chiTietDon.trangThai !== 'DaHuy' || chiTietDon.trangThaiCoc === 'HetHan')"
                 (click)="xacNhanCoc(chiTietDon)"
                 class="btn-xacnhan-coc">
                 Xác nhận đã nhận cọc

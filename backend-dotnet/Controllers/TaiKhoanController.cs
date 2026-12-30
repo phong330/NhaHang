@@ -1,6 +1,11 @@
+using System.Globalization;
 using System.Net.Mail;
+using System.Security.Claims;
+using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Authentication.BearerToken;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Data.SqlClient;
+using Microsoft.Extensions.Options;
 using Google.Apis.Auth;
 using RestaurantApi.Services;
 
@@ -10,7 +15,9 @@ namespace RestaurantApi.Controllers
     [ApiController]
     public class TaiKhoanController : ControllerBase
     {
+        private const string MatKhauDanhDauTaiKhoanGoogle = "GOOGLE";
         private readonly IConfiguration _cfg;
+        private readonly IOptionsMonitor<BearerTokenOptions> _bearerOptions;
         private string GoogleClientId
         {
             get
@@ -26,7 +33,33 @@ namespace RestaurantApi.Controllers
             }
         }
 
-        public TaiKhoanController(IConfiguration cfg) { _cfg = cfg; }
+        public TaiKhoanController(IConfiguration cfg, IOptionsMonitor<BearerTokenOptions> bearerOptions)
+        {
+            _cfg = cfg;
+            _bearerOptions = bearerOptions;
+        }
+
+        private IActionResult TraKetQuaDangNhap(int taiKhoanId, object user, string message)
+        {
+            const string scheme = BearerTokenDefaults.AuthenticationScheme;
+            var options = _bearerOptions.Get(scheme);
+            var danhTinh = new ClaimsIdentity(
+                new[] { new Claim(ClaimTypes.NameIdentifier, taiKhoanId.ToString(CultureInfo.InvariantCulture)) }, scheme);
+            var batDau = DateTimeOffset.UtcNow;
+            var ticket = new AuthenticationTicket(new ClaimsPrincipal(danhTinh), new AuthenticationProperties
+            {
+                IssuedUtc = batDau,
+                ExpiresUtc = batDau.Add(options.BearerTokenExpiration)
+            }, scheme);
+
+            return Ok(new
+            {
+                message,
+                user,
+                accessToken = options.BearerTokenProtector.Protect(ticket),
+                expiresIn = (int)options.BearerTokenExpiration.TotalSeconds
+            });
+        }
 
         private static bool EmailHopLe(string? email)
         {
@@ -82,6 +115,8 @@ namespace RestaurantApi.Controllers
             string matKhau = string.IsNullOrWhiteSpace(dto.MatKhau) ? "123456" : dto.MatKhau.Trim();
             if (matKhau.Length < 6)
                 return BadRequest(new { message = "Mật khẩu phải có ít nhất 6 ký tự!" });
+            if (matKhau == MatKhauDanhDauTaiKhoanGoogle)
+                return BadRequest(new { message = "Vui lòng chọn mật khẩu khác!" });
 
             using var conn = new SqlConnection(_cfg.GetConnectionString("NhaHangDb"));
             conn.Open();
@@ -202,6 +237,8 @@ namespace RestaurantApi.Controllers
 
             if (string.IsNullOrWhiteSpace(dto.MatKhau) || dto.MatKhau.Trim().Length < 6)
                 return BadRequest(new { message = "Mật khẩu phải có ít nhất 6 ký tự!" });
+            if (dto.MatKhau.Trim() == MatKhauDanhDauTaiKhoanGoogle)
+                return BadRequest(new { message = "Vui lòng chọn mật khẩu khác!" });
 
             using var conn = new SqlConnection(_cfg.GetConnectionString("NhaHangDb"));
             conn.Open();
@@ -232,9 +269,11 @@ namespace RestaurantApi.Controllers
             using var conn = new SqlConnection(_cfg.GetConnectionString("NhaHangDb"));
             conn.Open();
             using var cmd = new SqlCommand(@"SELECT Id,HoTen,Email,SoDienThoai,VaiTro,TrangThai FROM TaiKhoan
-                WHERE LOWER(LTRIM(RTRIM(Email)))=@Email AND LTRIM(RTRIM(MatKhau))=@MK", conn);
+                WHERE LOWER(LTRIM(RTRIM(Email)))=@Email AND LTRIM(RTRIM(MatKhau))=@MK
+                AND LTRIM(RTRIM(MatKhau)) COLLATE Latin1_General_100_BIN2 <> @DanhDauGoogle", conn);
             cmd.Parameters.AddWithValue("@Email", dto.Email.Trim().ToLower());
             cmd.Parameters.AddWithValue("@MK", dto.MatKhau.Trim());
+            cmd.Parameters.AddWithValue("@DanhDauGoogle", MatKhauDanhDauTaiKhoanGoogle);
             using var r = cmd.ExecuteReader();
             if (r.Read())
             {
@@ -244,17 +283,11 @@ namespace RestaurantApi.Controllers
                     return Unauthorized(new { message = "Tài khoản của bạn đã bị khóa bởi Quản trị viên! Vui lòng liên hệ nhà hàng để được hỗ trợ." });
                 }
 
-                return Ok(new {
-                    message = "Đăng nhập thành công!",
-                    user = new {
-                        id = r["Id"],
-                        hoTen = r["HoTen"],
-                        email = r["Email"],
-                        soDienThoai = r["SoDienThoai"],
-                        vaiTro = r["VaiTro"],
-                        trangThai = trangThai
-                    }
-                });
+                int id = Convert.ToInt32(r["Id"]);
+                return TraKetQuaDangNhap(id, new {
+                    id, hoTen = r["HoTen"], email = r["Email"], soDienThoai = r["SoDienThoai"],
+                    vaiTro = r["VaiTro"], trangThai
+                }, "Đăng nhập thành công!");
             }
             return Unauthorized(new { message = "Email hoặc mật khẩu không đúng!" });
         }
@@ -270,6 +303,9 @@ namespace RestaurantApi.Controllers
             {
                 var payload = await GoogleJsonWebSignature.ValidateAsync(dto.IdToken,
                     new GoogleJsonWebSignature.ValidationSettings { Audience = new[] { GoogleClientId } });
+                if (!payload.EmailVerified || string.IsNullOrWhiteSpace(payload.Email))
+                    return Unauthorized(new { message = "Email Google chưa được xác minh!" });
+
                 string email = payload.Email.Trim().ToLower();
                 string hoTen = string.IsNullOrWhiteSpace(payload.Name) ? email : payload.Name;
 
@@ -285,16 +321,22 @@ namespace RestaurantApi.Controllers
                     {
                         return Unauthorized(new { message = "Tài khoản của bạn đã bị khóa bởi Quản trị viên!" });
                     }
-                    return Ok(new { message = "Đăng nhập Google thành công!", user = new { id = r["Id"], hoTen = r["HoTen"], email = r["Email"], soDienThoai = r["SoDienThoai"], vaiTro = r["VaiTro"], trangThai = trangThai } });
+                    int id = Convert.ToInt32(r["Id"]);
+                    return TraKetQuaDangNhap(id, new {
+                        id, hoTen = r["HoTen"], email = r["Email"], soDienThoai = r["SoDienThoai"],
+                        vaiTro = r["VaiTro"], trangThai
+                    }, "Đăng nhập Google thành công!");
                 }
                 r.Close();
 
                 using var ins = new SqlCommand(@"INSERT INTO TaiKhoan(HoTen,Email,SoDienThoai,MatKhau,VaiTro,TrangThai)
-                    OUTPUT INSERTED.Id VALUES(@HoTen,@Email,'','GOOGLE',N'Customer',N'HoatDong')", conn);
+                    OUTPUT INSERTED.Id VALUES(@HoTen,@Email,'',@DanhDauGoogle,N'Customer',N'HoatDong')", conn);
                 ins.Parameters.AddWithValue("@HoTen", hoTen);
                 ins.Parameters.AddWithValue("@Email", email);
+                ins.Parameters.AddWithValue("@DanhDauGoogle", MatKhauDanhDauTaiKhoanGoogle);
                 int newId = Convert.ToInt32(ins.ExecuteScalar());
-                return Ok(new { message = "Đăng nhập Google thành công!", user = new { id = newId, hoTen, email, soDienThoai = "", vaiTro = "Customer", trangThai = "HoatDong" } });
+                return TraKetQuaDangNhap(newId, new { id = newId, hoTen, email, soDienThoai = "", vaiTro = "Customer", trangThai = "HoatDong" },
+                    "Đăng nhập Google thành công!");
             }
             catch (Exception ex) { return Unauthorized(new { message = "Token không hợp lệ!", error = ex.Message }); }
         }

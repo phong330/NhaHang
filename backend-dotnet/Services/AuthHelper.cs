@@ -1,3 +1,5 @@
+using System.Security.Claims;
+using Microsoft.AspNetCore.Authentication.BearerToken;
 using Microsoft.EntityFrameworkCore;
 using RestaurantApi.Data;
 using RestaurantApi.Models;
@@ -5,7 +7,7 @@ using RestaurantApi.Models;
 namespace RestaurantApi.Services
 {
     /// <summary>
-    /// Xác thực và phân quyền từ SQL Server dựa trên X-User-Id (không tin X-User-Role giả mạo từ client).
+    /// Đọc danh tính từ bearer token đã xác thực, rồi kiểm tra tài khoản và vai trò hiện tại trong SQL Server.
     /// Lưu cache trong HttpContext.Items suốt vòng đời 1 request để tránh truy vấn lặp lại.
     /// </summary>
     public static class AuthHelper
@@ -23,8 +25,9 @@ namespace RestaurantApi.Services
 
             items[CachedCheckedKey] = true;
 
-            int userId = LayUserIdHeader(request);
-            if (userId <= 0)
+            var danhTinh = request.HttpContext.User.Identities.FirstOrDefault(i =>
+                i.IsAuthenticated && i.AuthenticationType == BearerTokenDefaults.AuthenticationScheme);
+            if (!int.TryParse(danhTinh?.FindFirst(ClaimTypes.NameIdentifier)?.Value, out int userId) || userId <= 0)
             {
                 items[CachedUserKey] = null;
                 return null;
@@ -46,11 +49,6 @@ namespace RestaurantApi.Services
 
             items[CachedUserKey] = user;
             return user;
-        }
-
-        private static int LayUserIdHeader(HttpRequest request)
-        {
-            return request.Headers.TryGetValue("X-User-Id", out var id) && int.TryParse(id, out var userId) ? userId : 0;
         }
 
         public static string LayVaiTro(HttpRequest request)

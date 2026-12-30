@@ -18,6 +18,7 @@ namespace RestaurantApi.Models
 
         // TrangThai: "Trong" | "DaDat" | "DangPhucVu" | "BaoDuong"
         public string TrangThai { get; set; } = "Trong";
+        public DateTime? BatDauPhucVuLuc { get; set; }
 
         // Mô tả thêm về bàn
         public string MoTa { get; set; } = "";

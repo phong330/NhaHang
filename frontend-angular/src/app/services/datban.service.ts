@@ -4,6 +4,23 @@ import { Observable } from 'rxjs';
 import { AuthService } from './auth.service';
 import { API_BASE_URL } from './api.config';
 
+export interface TamTinhDatBan {
+  tienCoc: number;
+  tienCocChuan: number;
+  tongTienMon: number;
+  cheDoVietQrDemo: boolean;
+  chiTietMon: { monAnId: number; soLuong: number; donGia: number }[];
+}
+
+export interface DonDaLuu {
+  donId: number;
+  maDatBan: string;
+  tienCoc: number;
+  cheDoVietQrDemo: boolean;
+  trangThai: string;
+  trangThaiCoc: string;
+}
+
 @Injectable({ providedIn: 'root' })
 export class DatbanService {
   private api = `${API_BASE_URL}/DonDatBan`;
@@ -22,9 +39,19 @@ export class DatbanService {
     return this.http.get<any>(`${this.api}/${id}/chi-tiet`, { headers: this.auth.layHeaders() });
   }
 
-  taoDon(dto: any): Observable<any> { return this.http.post(this.api, dto, { headers: this.auth.layHeaders() }); }
+  taoDon(dto: any): Observable<DonDaLuu> {
+    return this.http.post<DonDaLuu>(this.api, dto, { headers: this.auth.layHeaders() });
+  }
 
-  tinhTamTinh(dto: any): Observable<any> { return this.http.post(`${this.api}/tinh-tam-tinh`, dto, { headers: this.auth.layHeaders() }); }
+  layYeuCau(khoa: string): Observable<DonDaLuu> {
+    return this.http.get<DonDaLuu>(`${this.api}/yeu-cau/${khoa}`, { headers: this.auth.layHeaders() });
+  }
+
+  huyYeuCau(khoa: string): Observable<{ thongBao: string }> {
+    return this.http.post<{ thongBao: string }>(`${this.api}/yeu-cau/${khoa}/huy`, {}, { headers: this.auth.layHeaders() });
+  }
+
+  tinhTamTinh(dto: any): Observable<TamTinhDatBan> { return this.http.post<TamTinhDatBan>(`${this.api}/tinh-tam-tinh`, dto, { headers: this.auth.layHeaders() }); }
 
   capNhatTrangThai(id: number, trangThai: string, trangThaiCoc?: string): Observable<any> {
     return this.http.put(`${this.api}/${id}/trang-thai`, { trangThai, trangThaiCoc }, { headers: this.auth.layHeaders() });

@@ -1,12 +1,26 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
+import { NguoiDung } from '../models/nguoi-dung';
 import { API_BASE_URL } from './api.config';
+
+export interface KetQuaDangNhap {
+  user: NguoiDung;
+  accessToken: string;
+  expiresIn: number;
+}
+
+interface PhienDangNhap {
+  user: NguoiDung;
+  accessToken: string;
+  hetHanLuc: number;
+}
 
 @Injectable({ providedIn: 'root' })
 export class AuthService {
   private api = `${API_BASE_URL}/TaiKhoan`;
-  private KEY = 'nguoiDungNhaHang';
+  private readonly key = 'phienDangNhapNhaHang';
+  private readonly keyCu = 'nguoiDungNhaHang';
 
   constructor(private http: HttpClient) {}
 
@@ -14,21 +28,46 @@ export class AuthService {
     return this.http.post<any>(`${this.api}/dang-ky`, dto);
   }
 
-  dangNhap(dto: any): Observable<any> {
-    return this.http.post<any>(`${this.api}/dang-nhap`, dto);
+  dangNhap(dto: any): Observable<KetQuaDangNhap> {
+    return this.http.post<KetQuaDangNhap>(`${this.api}/dang-nhap`, dto);
   }
 
-  dangNhapGoogle(idToken: string): Observable<any> {
-    return this.http.post<any>(`${this.api}/dang-nhap-google`, { idToken });
+  dangNhapGoogle(idToken: string): Observable<KetQuaDangNhap> {
+    return this.http.post<KetQuaDangNhap>(`${this.api}/dang-nhap-google`, { idToken });
   }
 
-  luuDangNhap(user: any) {
-    localStorage.setItem(this.KEY, JSON.stringify(user));
+  luuDangNhap(ketQua: KetQuaDangNhap): boolean {
+    if (!ketQua?.user?.id || typeof ketQua.accessToken !== 'string' || !ketQua.accessToken ||
+      !Number.isFinite(ketQua.expiresIn) || ketQua.expiresIn <= 0) return false;
+
+    const phien: PhienDangNhap = {
+      user: ketQua.user,
+      accessToken: ketQua.accessToken,
+      hetHanLuc: Date.now() + ketQua.expiresIn * 1000
+    };
+    localStorage.setItem(this.key, JSON.stringify(phien));
+    localStorage.removeItem(this.keyCu);
+    return true;
   }
 
-  layNguoiDung(): any {
-    const d = localStorage.getItem(this.KEY);
-    return d ? JSON.parse(d) : null;
+  private layPhien(): PhienDangNhap | null {
+    const duLieu = localStorage.getItem(this.key);
+    if (!duLieu) return null;
+
+    try {
+      const phien = JSON.parse(duLieu) as PhienDangNhap | null;
+      if (phien?.user?.id && typeof phien.accessToken === 'string' && phien.accessToken &&
+        Number.isFinite(phien.hetHanLuc) && phien.hetHanLuc > Date.now()) return phien;
+    } catch {
+      // Dữ liệu lưu trong trình duyệt không hợp lệ.
+    }
+
+    this.dangXuat();
+    return null;
+  }
+
+  layNguoiDung(): NguoiDung | null {
+    return this.layPhien()?.user ?? null;
   }
 
   daDangNhap(): boolean {
@@ -36,7 +75,8 @@ export class AuthService {
   }
 
   dangXuat() {
-    localStorage.removeItem(this.KEY);
+    localStorage.removeItem(this.key);
+    localStorage.removeItem(this.keyCu);
   }
 
   laAdmin(): boolean {
@@ -68,12 +108,8 @@ export class AuthService {
   }
 
   layHeaders(): { [key: string]: string } {
-    const user = this.layNguoiDung();
-    if (!user) return {};
-    return {
-      'X-User-Id': String(user.id),
-      'X-User-Role': user.vaiTro || ''
-    };
+    const phien = this.layPhien();
+    return phien ? { Authorization: `Bearer ${phien.accessToken}` } : {};
   }
 
   // Quản lý tài khoản (Admin)

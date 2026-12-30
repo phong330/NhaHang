@@ -38,7 +38,7 @@ export class StaffComponent implements OnInit {
     private thanhtoanService: ThanhtoanService,
     private router: Router,
     private cdr: ChangeDetectorRef
-  ) {}
+  ) { }
 
   ngOnInit(): void {
     this.taiDuLieu();
@@ -63,7 +63,7 @@ export class StaffComponent implements OnInit {
         this.dsBanAn = sapXepBanTheoMa(Array.isArray(ds) ? ds : []);
         this.cdr.detectChanges();
       },
-      error: () => {}
+      error: () => { }
     });
   }
 
@@ -109,7 +109,11 @@ export class StaffComponent implements OnInit {
           this.chiTietDon.trangThai = res.trangThai || 'DaXacNhan';
         }
       },
-      error: (err: any) => alert(err.error?.thongBao || 'Xác nhận cọc thất bại!')
+      error: (err: any) => {
+        alert(err.error?.thongBao || 'Xác nhận cọc thất bại!');
+        this.taiDonDatBan();
+        this.taiBanAn();
+      }
     });
   }
 

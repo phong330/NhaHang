@@ -1,6 +1,7 @@
-import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
+import { Component, OnInit, OnDestroy, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
+import { Observable, Subscription, timer } from 'rxjs';
 import { DatbanService } from '../../services/datban.service';
 import { AuthService } from '../../services/auth.service';
 import { ThanhtoanService } from '../../services/thanhtoan.service';
@@ -14,15 +15,21 @@ import * as XLSX from 'xlsx';
   templateUrl: './lich-su-dat-ban.html',
   styleUrls: ['./lich-su-dat-ban.css']
 })
-export class LichSuDatBanComponent implements OnInit {
+export class LichSuDatBanComponent implements OnInit, OnDestroy {
   dsDon: any[] = [];
   dangTai = true;
   thongBaoLoi = '';
   tabHienTai: 'tatca' | 'hoatdong' | 'dahuy' = 'tatca';
   thongTinQR: any = null;
+  daHetHanCoc$?: Observable<boolean>;
+  dangBaoDaChuyenCoc = false;
   hienQR = false;
   chiTietDon: any = null;
   hienChiTiet = false;
+  private yeuCauDanhSach?: Subscription;
+  private henTaiLai?: Subscription;
+  private yeuCauQR?: Subscription;
+  private maDatBanDangMoQR: string | null = null;
 
   constructor(
     private datbanService: DatbanService,
@@ -32,14 +39,65 @@ export class LichSuDatBanComponent implements OnInit {
   ) { }
 
   xemLaiQR(don: any) {
-    this.thanhtoanService.taoMaQR(don.maDatBan, don.tienCoc).subscribe({
+    if (don.trangThai === 'DaHuy' || don.trangThaiCoc !== 'ChuaThanhToan') return;
+    this.yeuCauQR?.unsubscribe();
+    this.maDatBanDangMoQR = don.maDatBan;
+    this.yeuCauQR = this.thanhtoanService.taoMaQR(don.maDatBan).subscribe({
       next: (r: any) => {
+        // Nếu trong lúc chờ API QR, danh sách đã cập nhật đơn sang trạng thái không còn chờ cọc thì không mở popup cũ.
+        const donMoiNhat = this.dsDon.find(d => d.maDatBan === don.maDatBan);
+        if (this.maDatBanDangMoQR !== don.maDatBan ||
+          (donMoiNhat && (donMoiNhat.trangThai === 'DaHuy' || donMoiNhat.trangThaiCoc !== 'ChuaThanhToan'))) {
+          this.maDatBanDangMoQR = null;
+          return;
+        }
         this.thongTinQR = r;
+        this.daHetHanCoc$ = this.thanhtoanService.theoDoiHanCoc(r.hanCocLuc);
         this.hienQR = true;
         this.cdr.detectChanges();
       },
-      error: (err: any) => alert(err.error?.thongBao || 'Không thể tạo mã QR!')
+      error: (err: any) => {
+        this.maDatBanDangMoQR = null;
+        alert(err.error?.thongBao || 'Không thể tạo mã QR!');
+        this.taiDuLieu(true);
+      }
     });
+  }
+
+  baoDaChuyenCoc() {
+    if (this.dangBaoDaChuyenCoc || this.thongTinQR?.cheDoTest || !this.thongTinQR?.maDatBan) return;
+
+    const maDatBan = this.thongTinQR.maDatBan;
+    this.dangBaoDaChuyenCoc = true;
+    this.thanhtoanService.baoDaChuyenCoc(maDatBan).subscribe({
+      next: res => {
+        this.dangBaoDaChuyenCoc = false;
+        this.hienQR = false;
+        this.maDatBanDangMoQR = null;
+        // Cập nhật cục bộ ngay sang ChoDoiSoat để nếu lần tải lại gặp lỗi mạng vẫn giữ lịch tự thử lại.
+        const don = this.dsDon.find(d => d.maDatBan === maDatBan);
+        if (don && don.trangThai !== 'DaHuy') {
+          don.trangThaiCoc = 'ChoDoiSoat';
+          don.conLaiCocMs = null;
+        }
+        alert(res.thongBao);
+        this.taiDuLieu(true);
+      },
+      error: err => {
+        this.dangBaoDaChuyenCoc = false;
+        alert(err.error?.thongBao || 'Chưa gửi được thông báo chuyển cọc. Vui lòng thử lại!');
+        if (err.status === 409) this.taiDuLieu(true);
+        this.cdr.detectChanges();
+      }
+    });
+  }
+
+  dongMaQR() {
+    if (!this.dangBaoDaChuyenCoc) {
+      this.yeuCauQR?.unsubscribe();
+      this.maDatBanDangMoQR = null;
+      this.hienQR = false;
+    }
   }
 
   get soDonHoatDong(): number {
@@ -60,26 +118,63 @@ export class LichSuDatBanComponent implements OnInit {
     this.taiDuLieu();
   }
 
-  taiDuLieu() {
+  ngOnDestroy(): void {
+    this.yeuCauDanhSach?.unsubscribe();
+    this.henTaiLai?.unsubscribe();
+    this.yeuCauQR?.unsubscribe();
+  }
+
+  taiDuLieu(tuDong = false) {
+    this.henTaiLai?.unsubscribe();
+    this.yeuCauDanhSach?.unsubscribe();
     const user = this.auth.layNguoiDung();
     if (!user) {
       this.dangTai = false;
       return;
     }
-    this.dangTai = true;
+    if (!tuDong || this.dsDon.length === 0) this.dangTai = true;
     this.thongBaoLoi = '';
-    this.datbanService.layTheoTaiKhoan(user.id).subscribe({
+    this.yeuCauDanhSach = this.datbanService.layTheoTaiKhoan(user.id).subscribe({
       next: ds => {
         this.dsDon = Array.isArray(ds) ? ds : [];
         this.dangTai = false;
+        const mocGanNhat = this.dsDon.reduce((moc, don) => Number.isFinite(don.conLaiCocMs)
+          ? Math.min(moc, don.conLaiCocMs) : moc, Infinity);
+        const dangDoiSoat = this.dsDon.some(don => don.trangThai !== 'DaHuy' && don.trangThaiCoc === 'ChoDoiSoat');
+        const choMs = Math.min(mocGanNhat, dangDoiSoat ? 15000 : Infinity);
+        if (Number.isFinite(choMs)) this.datLichTaiLai(Math.max(250, choMs));
+
+        if (this.hienChiTiet && this.chiTietDon) {
+          const moi = this.dsDon.find(d => d.id === this.chiTietDon.id);
+          if (moi) this.chiTietDon = { ...this.chiTietDon, trangThai: moi.trangThai, trangThaiCoc: moi.trangThaiCoc };
+        }
+        const maQrHienTai = this.maDatBanDangMoQR || this.thongTinQR?.maDatBan;
+        if (maQrHienTai && this.dsDon.some(d => d.maDatBan === maQrHienTai &&
+          (d.trangThai === 'DaHuy' || d.trangThaiCoc !== 'ChuaThanhToan'))) {
+          this.yeuCauQR?.unsubscribe();
+          this.maDatBanDangMoQR = null;
+          this.hienQR = false;
+        }
+
         this.cdr.detectChanges();
       },
-      error: () => {
+      error: err => {
         this.dangTai = false;
-        this.thongBaoLoi = 'Chưa thể kết nối để lấy danh sách đặt bàn.';
+        if (this.dsDon.length === 0) {
+          this.thongBaoLoi = 'Chưa thể kết nối để lấy danh sách đặt bàn.';
+        }
+        const canTheoDoiTiep = this.dsDon.some(d =>
+          Number.isFinite(d.conLaiCocMs) || (d.trangThai !== 'DaHuy' && d.trangThaiCoc === 'ChoDoiSoat'));
+        if ((tuDong || canTheoDoiTiep) && err.status !== 401 && err.status !== 403) {
+          this.datLichTaiLai(5000);
+        }
         this.cdr.detectChanges();
       }
     });
+  }
+
+  private datLichTaiLai(choMs: number) {
+    this.henTaiLai = timer(choMs).subscribe(() => this.taiDuLieu(true));
   }
 
   xemChiTiet(don: any) {
@@ -160,7 +255,8 @@ export class LichSuDatBanComponent implements OnInit {
   }
 
   tenTrangThaiCoc(tt: string): string {
-    const map: any = { DaThanhToan: 'Đã thanh toán', KhongCanCoc: 'Không cần cọc', ChuaThanhToan: 'Chưa thanh toán' };
+    const map: any = { DaThanhToan: 'Đã thanh toán', KhongCanCoc: 'Không cần cọc', ChuaThanhToan: 'Chưa thanh toán',
+      ChoDoiSoat: 'Chờ đối soát', HetHan: 'Hết hạn cọc' };
     return map[tt] || tt || 'Chưa thanh toán';
   }
 
@@ -200,7 +296,7 @@ export class LichSuDatBanComponent implements OnInit {
       don.ngayDen || '',
       don.soNguoi || 1,
       don.tienCoc || 0,
-      this.tenTrangThaiCoc(don.trangThaiCoc),
+      don.cheDoVietQrDemo ? `VietQR demo · ${this.tenTrangThaiCoc(don.trangThaiCoc)}` : this.tenTrangThaiCoc(don.trangThaiCoc),
       this.tenTrangThai(don.trangThai),
       don.ghiChu || ''
     ]);
