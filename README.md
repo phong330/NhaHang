@@ -19,8 +19,13 @@ Hệ thống quản lý và đặt bàn nhà hàng trực tuyến hoàn chỉnh 
 
 Bản mặc định dùng tài khoản mẫu trong `VietQR:Demo` để quét thử thông tin ngay trên giao diện. Dừng trước bước xác nhận chuyển tiền khi xem mã demo.
 Đơn VietQR demo xuất hiện trong lịch sử của người tạo và không giữ bàn hay ghi nhận doanh thu. Các đơn mới lưu tài khoản nhận và chế độ VietQR tại thời điểm đặt. Đối với đơn cũ chưa lưu thông tin này, nhà hàng đối soát cọc theo sao kê.
+Đơn mới giữ chỗ chờ cọc trong 10 phút. Đơn cũ dùng thời hạn đã áp dụng khi tạo. Quản trị viên phân loại từng đơn cọc cũ từ trang quản lý đơn sau khi đối chiếu chứng từ.
 
 Để nhận cọc thật, cấu hình `VietQR:TaiKhoanNhan` với `MaNganHang`, `TenNganHang`, `SoTaiKhoan` và `TenChuTaiKhoan`. Sau khi xác minh tài khoản nhận của nhà hàng, đặt cả `VietQR:BatNhanCocThat` và `VietQR:TaiKhoanDaXacNhan` thành `true`. Các thiết lập có thể cấp qua biến môi trường, ví dụ `VietQR__TaiKhoanNhan__SoTaiKhoan`. Khi cấu hình nhận cọc thật chưa hợp lệ, khách vẫn có thể chọn thanh toán tại nhà hàng.
+
+### Cấu hình Google Sign-In
+
+Bật theo từng địa chỉ web bằng `Authentication:Google:ClientId` và danh sách `Authentication:Google:AllowedOrigins`. Mỗi địa chỉ phải khớp với origin đã đăng ký trong OAuth client của môi trường. Khi chưa cấu hình, giao diện đăng nhập hướng khách đến email.
 
 ---
 
@@ -67,7 +72,8 @@ QuanLyNhaHang/
 │   ├── NhaHangDB.sql                # Script khởi tạo CSDL và nạp dữ liệu mẫu
 │   ├── CapNhat_ThucDon_BanAn.sql    # Script cập nhật dữ liệu thực đơn & bàn ăn
 │   ├── CapNhat_Hinh_BanAn.sql       # Script cập nhật hình ảnh bàn ăn
-│   └── all_monan.txt                # Dữ liệu danh sách món ăn
+│   ├── CapNhat_YeuCauDatBan_VietQR.sql # Script bổ sung cột/bảng VietQR, yêu cầu đặt bàn
+│   └── CapNhat_KetQuaQA.sql         # Script bổ sung cột mật khẩu băm, hạn cọc, ngày phục vụ
 │
 ├── .gitignore                    # Cấu hình bỏ qua file build/dependencies của Git
 └── README.md                     # Hướng dẫn chạy hệ thống
@@ -79,7 +85,7 @@ QuanLyNhaHang/
 
 ### 1. Khởi tạo Cơ sở dữ liệu SQL Server
 
-Với CSDL đang sử dụng, chạy `database/CapNhat_YeuCauDatBan_VietQR.sql` trước khi khởi động phiên bản mới. Script này bổ sung cột và bảng yêu cầu đặt bàn, có thể chạy lại và giữ dữ liệu hiện có.
+Với CSDL đang sử dụng, chạy lần lượt `database/CapNhat_YeuCauDatBan_VietQR.sql` và `database/CapNhat_KetQuaQA.sql` trước khi khởi động phiên bản mới. Hai script chỉ bổ sung cấu trúc, có thể chạy lại và giữ dữ liệu hiện có. Sau đó chạy lệnh nâng cấp tài khoản bên dưới để băm mật khẩu cũ và vô hiệu hóa các tài khoản còn dùng mật khẩu mẫu đã công bố.
 
 Chỉ dùng các bước sau để khởi tạo CSDL mẫu. Script khởi tạo xóa các bảng cũ nếu đã tồn tại.
 
@@ -109,12 +115,16 @@ Chỉ dùng các bước sau để khởi tạo CSDL mẫu. Script khởi tạo 
 
 ---
 
-## 👤 Tài Khoản Mẫu Trải Nghiệm
+## Khởi tạo và nâng cấp tài khoản
 
-| Vai trò | Email | Mật khẩu | Quyền hạn |
-| :--- | :--- | :--- | :--- |
-| **Quản lý (Admin)** | `admin@nhahang.vn` | `123456` | Toàn quyền quản trị Dashboard, bàn ăn, thực đơn, duyệt đơn, xem tài khoản |
-| **Nhân viên (Staff)** | `nhanvien@nhahang.vn` | `123456` | Xem sơ đồ bàn, đổi trạng thái bàn, duyệt đơn đặt bàn, phục vụ |
-| **Khách hàng (Customer)** | `an@gmail.com` | `123456` | Đặt bàn trực tuyến 4 bước, chọn món trước, xem lịch sử đặt bàn |
+Script cài mới chỉ tạo một tài khoản bị khóa để liên kết dữ liệu đặt bàn mẫu. Từ thư mục `backend-dotnet`, sau khi kiểm tra chuỗi kết nối đúng CSDL, chạy lệnh sau trong thời gian bảo trì với web đã dừng. Lệnh cập nhật CSDL và thoát, không mở web.
 
-*(Khách hàng cũng có thể tự tạo tài khoản mới ngay trên giao diện Đăng ký hoặc Đăng nhập bằng Google)*.
+```powershell
+dotnet run -- --nang-cap-tai-khoan
+```
+
+Nếu chưa có quản trị hoạt động với thông tin đăng nhập riêng, đặt `QuanTriKhoiTao:Email` và `QuanTriKhoiTao:MatKhau` qua User Secrets trong môi trường Development hoặc biến môi trường `QuanTriKhoiTao__Email` và `QuanTriKhoiTao__MatKhau`. Dùng email mới chưa có trong CSDL và mật khẩu riêng ít nhất 12 ký tự. Có thể gỡ cấu hình này sau khi lệnh thành công. Lệnh giữ ID và lịch sử của các tài khoản mẫu đã khóa. Sau đó quản trị có thể tạo tài khoản nhân viên, khách hàng đăng ký bằng email hoặc Google nếu đã cấu hình.
+
+### Cấu hình đường dẫn kết quả VNPay
+
+`VnPay:ReturnUrl` trỏ đến `api/ThanhToan/vnpay-return` của Backend. Đặt thêm `VnPay:FrontendBaseUrl` nếu Angular chạy ở địa chỉ khác Backend, chẳng hạn `http://localhost:4200` khi dùng `ng serve`. Với website do Backend phục vụ, đường dẫn kết quả mặc định nằm trên cùng website. Nếu thiếu cấu hình VNPay, ứng dụng hiển thị giao dịch giả lập và giữ nguyên trạng thái cọc.

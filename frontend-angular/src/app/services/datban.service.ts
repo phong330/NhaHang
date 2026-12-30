@@ -9,6 +9,7 @@ export interface TamTinhDatBan {
   tienCocChuan: number;
   tongTienMon: number;
   cheDoVietQrDemo: boolean;
+  soPhutGiuBan: number;
   chiTietMon: { monAnId: number; soLuong: number; donGia: number }[];
 }
 
@@ -55,6 +56,10 @@ export class DatbanService {
 
   capNhatTrangThai(id: number, trangThai: string, trangThaiCoc?: string): Observable<any> {
     return this.http.put(`${this.api}/${id}/trang-thai`, { trangThai, trangThaiCoc }, { headers: this.auth.layHeaders() });
+  }
+
+  phanLoaiCoc(id: number, demo: boolean): Observable<{ thongBao: string }> {
+    return this.http.put<{ thongBao: string }>(`${this.api}/${id}/phan-loai-coc`, { demo }, { headers: this.auth.layHeaders() });
   }
 
   layThongKe(): Observable<any> { return this.http.get(`${this.api}/thong-ke`, { headers: this.auth.layHeaders() }); }

@@ -230,9 +230,11 @@
 }
 
 .anh-mon-wrap img {
+  display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
+  object-position: center;
   transition: transform 320ms ease;
 }
 
@@ -595,6 +597,18 @@
 
   .thanh-dieu-khien-card {
     padding: 16px;
+  }
+
+  .tab-danh-muc {
+    width: 100%;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding: 3px;
+  }
+
+  .nut-tab-dm {
+    flex: 0 0 auto;
+    white-space: nowrap;
   }
 
   .luoi-mon-an {

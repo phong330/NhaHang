@@ -34,19 +34,4 @@ END;
 COMMIT TRANSACTION;
 GO
 
--- Phân loại lại các đơn cũ chưa có cờ VietQrDemo (NULL) để tránh đơn demo cũ lẫn vào giữ bàn hoặc doanh thu thật.
--- Lưu ý: Dùng batch riêng sau COMMIT để SQL Server nhận diện cột mới thêm ở batch trên.
--- Nếu hệ thống trước đó có đơn cọc thật đã đối soát thủ công, quản trị viên có thể cập nhật lại VietQrDemo = 0 cho mã đơn cụ thể.
-SET XACT_ABORT ON;
-BEGIN TRANSACTION;
-
-UPDATE dbo.DonDatBan
-SET VietQrDemo = 0
-WHERE VietQrDemo IS NULL AND TienCoc <= 0;
-
-UPDATE dbo.DonDatBan
-SET VietQrDemo = 1
-WHERE VietQrDemo IS NULL AND TienCoc > 0 AND VietQrSoTaiKhoan IS NULL;
-
-COMMIT TRANSACTION;
-GO
+-- Các đơn thiếu thông tin nhận tiền cần được đối soát theo từng đơn trong giao diện quản trị.

@@ -32,6 +32,7 @@ CREATE TABLE TaiKhoan (
     Email       NVARCHAR(100)  NOT NULL UNIQUE,
     SoDienThoai NVARCHAR(20)   NOT NULL DEFAULT '',
     MatKhau     NVARCHAR(255)  NOT NULL,
+    MatKhauDaBam BIT          NOT NULL DEFAULT 0,
     VaiTro      NVARCHAR(50)   NOT NULL DEFAULT N'Customer',
     -- VaiTro: Customer | Staff | Admin
     TrangThai   NVARCHAR(50)   NOT NULL DEFAULT N'HoatDong'
@@ -70,6 +71,7 @@ CREATE TABLE MonAn (
     Hinh    NVARCHAR(MAX)  NOT NULL DEFAULT '',
     MoTa    NVARCHAR(500)  NOT NULL DEFAULT '',
     NoiBat  BIT            NOT NULL DEFAULT 0,
+    NgayPhucVu DATE        NULL,
     ConHang BIT            NOT NULL DEFAULT 1
 );
 GO
@@ -93,6 +95,8 @@ CREATE TABLE DonDatBan (
     TrangThaiCoc NVARCHAR(50)  NOT NULL DEFAULT N'ChuaThanhToan',
     -- TrangThaiCoc: ChuaThanhToan | DaThanhToan | KhongCanCoc | ChoDoiSoat | HetHan
     VietQrDemo BIT NULL,
+    DaPhanLoaiCoc BIT NOT NULL DEFAULT 0,
+    HanCocLuc DATETIME2 NULL,
     VietQrMaNganHang NVARCHAR(MAX) NULL,
     VietQrTenNganHang NVARCHAR(MAX) NULL,
     VietQrSoTaiKhoan NVARCHAR(MAX) NULL,
@@ -122,12 +126,10 @@ CREATE TABLE ChiTietDatMon (
 GO
 
 -- =============================================
--- NẠP DỮ LIỆU MẪU: TÀI KHOẢN (3 Tài Khoản)
+-- Tài khoản bị khóa dùng làm chủ các đơn mẫu. Không tạo tài khoản đăng nhập dùng chung.
 -- =============================================
-INSERT INTO TaiKhoan (HoTen, Email, SoDienThoai, MatKhau, VaiTro, TrangThai) VALUES
-(N'Quản Lý Nhà Hàng', 'admin@nhahang.vn',    '0901234567', '123456', N'Admin',    N'HoatDong'),
-(N'Nhân Viên Phục Vụ','nhanvien@nhahang.vn', '0912345678', '123456', N'Staff',    N'HoatDong'),
-(N'Nguyễn Văn An',    'an@gmail.com',         '0923456789', '123456', N'Customer', N'HoatDong');
+INSERT INTO TaiKhoan (HoTen, Email, MatKhau, VaiTro, TrangThai) VALUES
+(N'Khách dữ liệu mẫu', N'mau-lich-su@example.invalid', N'GOOGLE', N'Customer', N'BiKhoa');
 GO
 
 -- =============================================
@@ -378,11 +380,13 @@ GO
 -- =============================================
 -- NẠP DỮ LIỆU MẪU: ĐƠN ĐẶT BÀN & THỐNG KÊ DOANH THU
 -- =============================================
+DECLARE @KhachMauId INT = (SELECT Id FROM TaiKhoan WHERE Email = N'mau-lich-su@example.invalid');
+
 INSERT INTO DonDatBan (MaDatBan, TaiKhoanId, BanAnId, NgayDat, NgayDen, SoNguoi, GhiChu, TrangThai, TienCoc, TrangThaiCoc) VALUES
-('PN-20261020-001', 3, 5, DATEADD(day, -3, GETDATE()), DATEADD(day, -3, GETDATE()), 6, N'Sinh nhật bạn thân, cần không gian riêng tư', N'HoanThanh', 300000, N'DaThanhToan'),
-('PN-20261021-002', 3, 8, DATEADD(day, -2, GETDATE()), DATEADD(day, -2, GETDATE()), 4, N'Gia đình có bé nhỏ, cần chuẩn bị ghế trẻ em', N'HoanThanh', 150000, N'DaThanhToan'),
-('PN-20261022-003', 3, 2, DATEADD(day, -1, GETDATE()), DATEADD(day, -1, GETDATE()), 4, N'Bàn gần cửa sổ đón gió mát', N'DaXacNhan', 100000, N'DaThanhToan'),
-('PN-20261023-004', 3, 1, GETDATE(), DATEADD(hour, 2, GETDATE()), 2, N'Kỷ niệm ngày cưới, setup nến và hoa tươi', N'ChoDuyet', 50000, N'ChuaThanhToan');
+('PN-20261020-001', @KhachMauId, 5, DATEADD(day, -3, GETDATE()), DATEADD(day, -3, GETDATE()), 6, N'Sinh nhật bạn thân, cần không gian riêng tư', N'HoanThanh', 300000, N'DaThanhToan'),
+('PN-20261021-002', @KhachMauId, 8, DATEADD(day, -2, GETDATE()), DATEADD(day, -2, GETDATE()), 4, N'Gia đình có bé nhỏ, cần chuẩn bị ghế trẻ em', N'HoanThanh', 150000, N'DaThanhToan'),
+('PN-20261022-003', @KhachMauId, 2, DATEADD(day, -1, GETDATE()), DATEADD(day, -1, GETDATE()), 4, N'Bàn gần cửa sổ đón gió mát', N'DaXacNhan', 100000, N'DaThanhToan'),
+('PN-20261023-004', @KhachMauId, 1, GETDATE(), DATEADD(hour, 2, GETDATE()), 2, N'Kỷ niệm ngày cưới, setup nến và hoa tươi', N'ChoDuyet', 50000, N'ChuaThanhToan');
 GO
 
 -- Chi tiết món đặt trước cho các đơn mẫu
@@ -399,7 +403,7 @@ GO
 
 PRINT N'======================================================';
 PRINT N'ĐÃ TẠO DATABASE NhaHangDB VÀ NẠP DỮ LIỆU THÀNH CÔNG!';
-PRINT N'- Tài khoản mẫu: 3 tài khoản (Admin, Nhân viên, Khách hàng)';
+PRINT N'- Tài khoản dữ liệu mẫu: 1 khách bị khóa, chưa có quản trị đăng nhập';
 PRINT N'- Bàn ăn mẫu: 20 bàn chuẩn (B01 đến B20, Khu A/B/VIP)';
 PRINT N'- Thực đơn: 50 món ăn chuẩn 6 danh mục sắc nét';
 PRINT N'- Đơn đặt bàn mẫu: 4 đơn đầy đủ dữ liệu thống kê';

@@ -19,8 +19,8 @@
           </svg>
           <input
             type="text"
-            [(ngModel)]="tuKhoaTimKiem"
-            (ngModelChange)="onThayDoiBoLoc()"
+            [ngModel]="tuKhoaTimKiem"
+            (ngModelChange)="tuKhoaTimKiem = $event; capNhatDanhSachMon()"
             placeholder="Tìm món ăn theo tên, nguyên liệu, hương vị..."
             class="input-tim-kiem"
           />
@@ -37,7 +37,7 @@
 
         <div class="o-sap-xep-gia">
           <span class="label-sap-xep">Sắp xếp</span>
-          <select [(ngModel)]="sapXepGia" (ngModelChange)="onThayDoiBoLoc()" class="select-sap-xep" aria-label="Sắp xếp theo giá">
+          <select [ngModel]="sapXepGia" (ngModelChange)="sapXepGia = $event; capNhatDanhSachMon()" class="select-sap-xep" aria-label="Sắp xếp theo giá">
             <option value="">Mặc định</option>
             <option value="tang">Giá tăng dần</option>
             <option value="giam">Giá giảm dần</option>
@@ -46,18 +46,19 @@
       </div>
 
       <div class="hang-danh-muc-thong-ke">
-        <div class="tab-danh-muc" role="tablist" aria-label="Danh mục món ăn">
+        <div class="tab-danh-muc" role="group" aria-label="Lọc theo danh mục">
           <button
             type="button"
             *ngFor="let dm of cacDanhMuc"
             [class.active]="danhMucChon === dm.key"
+            [attr.aria-pressed]="danhMucChon === dm.key"
             (click)="chonDanhMuc(dm.key)"
             class="nut-tab-dm">
             {{ dm.ten }}
           </button>
         </div>
 
-        <div *ngIf="!dangTai" class="thong-ke-va-cta">
+        <div *ngIf="!dangTai && !loiTaiMon" class="thong-ke-va-cta">
           <span class="thong-ke-text">
             <ng-container *ngIf="dsMonHienThi.length > 0; else khongCoMonText">
               Hiển thị <strong>{{ chiSoBatDau }}–{{ chiSoKetThuc }}</strong> / <strong>{{ dsMonHienThi.length }}</strong> món
@@ -85,9 +86,14 @@
     </div>
 
     <!-- DANH SÁCH MÓN ĂN -->
-    <div *ngIf="!dangTai" #dauDanhSachMon class="khu-vuc-danh-sach">
+    <div *ngIf="loiTaiMon" class="trong-du-lieu-card" role="status">
+      <h3>Chưa tải được thực đơn</h3>
+      <button type="button" class="nut-chinh" (click)="taiMon()">Thử lại</button>
+    </div>
+
+    <div *ngIf="!dangTai && !loiTaiMon" #dauDanhSachMon class="khu-vuc-danh-sach">
       <div *ngIf="dsMonHienThi.length === 0" class="trong-du-lieu-card">
-        <h3>Không tìm thấy món ăn phù hợp</h3>
+        <h3>{{ danhMucChon === 'HomNay' && !tuKhoaTimKiem ? 'Chưa có món được chọn cho hôm nay' : 'Không tìm thấy món ăn phù hợp' }}</h3>
         <p>Vui lòng thử từ khóa khác hoặc chuyển sang danh mục khác.</p>
         <div class="hang-nut-trong">
           <button *ngIf="tuKhoaTimKiem" type="button" (click)="xoaTimKiem()" class="nut-phu">
@@ -100,12 +106,13 @@
       </div>
 
       <div class="luoi-mon-an" *ngIf="dsMonHienThi.length > 0">
-        <article class="the-mon" *ngFor="let mon of dsMonTrangHienTai" [class.het-hang]="!mon.conHang">
+        <article class="the-mon" *ngFor="let mon of dsMonTrangHienTai; trackBy: theoDoiMon" [class.het-hang]="!mon.conHang">
           <div class="anh-mon-wrap" (click)="moChiTietMon(mon)">
             <img
-              [src]="anhMon(mon)"
+              [src]="anhTheMon(mon)"
               [alt]="mon.tenMon"
               loading="lazy"
+              decoding="async"
               (error)="$any($event.target).src=fallbackImg" />
 
             <span class="badge-noi-bat" *ngIf="mon.noiBat">Nổi bật</span>

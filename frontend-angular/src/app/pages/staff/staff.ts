@@ -2,7 +2,6 @@ import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
-import * as XLSX from 'xlsx';
 import { AuthService } from '../../services/auth.service';
 import { DatbanService } from '../../services/datban.service';
 import { BanService } from '../../services/ban.service';
@@ -164,9 +163,16 @@ export class StaffComponent implements OnInit {
     return map[tt] || tt || 'Chưa thanh toán';
   }
 
-  xuatExcel() {
-    if (!this.dsDonLoc || this.dsDonLoc.length === 0) {
+  async xuatExcel() {
+    const duLieu = this.dsDonLoc;
+    if (!duLieu || duLieu.length === 0) {
       alert('Không có dữ liệu đơn đặt bàn để xuất file!');
+      return;
+    }
+
+    const XLSX = await import('xlsx').catch(() => null);
+    if (!XLSX) {
+      alert('Chưa tải được chức năng xuất Excel. Vui lòng thử lại.');
       return;
     }
 
@@ -194,7 +200,7 @@ export class StaffComponent implements OnInit {
       'Ghi Chú'
     ];
 
-    const rows = this.dsDonLoc.map((don: any, idx: number) => [
+    const rows = duLieu.map((don: any, idx: number) => [
       idx + 1,
       don.maDatBan || '',
       don.hoTenKhach || '',

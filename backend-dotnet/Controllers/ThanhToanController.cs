@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
+using Microsoft.AspNetCore.WebUtilities;
 using Microsoft.EntityFrameworkCore;
 using System.Data;
 using System.Globalization;
@@ -42,6 +43,8 @@ namespace RestaurantApi.Controllers
 
             if (ThoiHanCoc.LaDonDemo(don))
                 return Conflict(new { thongBao = "Đơn VietQR demo không nhận thanh toán." });
+            if (ThoiHanCoc.CanPhanLoaiCoc(don))
+                return Conflict(new { thongBao = ThoiHanCoc.ThongBaoChuaPhanLoai });
 
             if (don.TrangThai == "DaHuy")
                 return BadRequest(new { thongBao = "Đơn đặt bàn này đã bị hủy!" });
@@ -65,7 +68,8 @@ namespace RestaurantApi.Controllers
             string returnUrl = _cfg["VnPay:ReturnUrl"] ?? "";
 
             // Thiếu khóa VNPay Sandbox -> Giả lập chế độ test rõ ràng (không tự ý xác nhận cọc trên DB nếu chưa có chữ ký thật)
-            if (string.IsNullOrWhiteSpace(vnpUrl) || string.IsNullOrWhiteSpace(tmnCode) || string.IsNullOrWhiteSpace(hashSecret))
+            if (string.IsNullOrWhiteSpace(vnpUrl) || string.IsNullOrWhiteSpace(tmnCode) ||
+                string.IsNullOrWhiteSpace(hashSecret) || string.IsNullOrWhiteSpace(returnUrl))
             {
                 return Ok(new
                 {
@@ -73,7 +77,7 @@ namespace RestaurantApi.Controllers
                     giaLap = true,
                     thongBao = "Chưa cấu hình khóa VNPay Sandbox trong appsettings — đang chạy ở chế độ giả lập test.",
                     soTien,
-                    paymentUrl = $"http://localhost:4200/thanh-toan-ket-qua?maDatBan={Uri.EscapeDataString(don.MaDatBan)}&trangThai=success&cheDo=test"
+                    paymentUrl = TaoUrlKetQuaVnPay(don.MaDatBan, "demo")
                 });
             }
 
@@ -105,7 +109,7 @@ namespace RestaurantApi.Controllers
             string responseCode = q["vnp_ResponseCode"].ToString();
 
             if (string.IsNullOrWhiteSpace(hashSecret))
-                return Redirect($"http://localhost:4200/thanh-toan-ket-qua?maDatBan={Uri.EscapeDataString(maDatBan)}&trangThai=fail&maLoi=chua-cau-hinh-vnpay");
+                return Redirect(TaoUrlKetQuaVnPay(maDatBan, "fail", "chua-cau-hinh-vnpay"));
 
             var p = new SortedList<string, string>();
             foreach (var item in q)
@@ -113,33 +117,32 @@ namespace RestaurantApi.Controllers
                     p.Add(item.Key, item.Value.ToString());
 
             if (!HmacSha512(hashSecret, XayQueryString(p)).Equals(vnpHash, StringComparison.OrdinalIgnoreCase))
-                return Redirect($"http://localhost:4200/thanh-toan-ket-qua?maDatBan={Uri.EscapeDataString(maDatBan)}&trangThai=fail&maLoi=sai-chu-ky");
+                return Redirect(TaoUrlKetQuaVnPay(maDatBan, "fail", "sai-chu-ky"));
 
             if (responseCode == "00")
             {
-                string ketQua = $"http://localhost:4200/thanh-toan-ket-qua?maDatBan={Uri.EscapeDataString(maDatBan)}";
                 var thongTinDon = await _db.DonDatBans
                     .Where(d => d.MaDatBan == maDatBan)
                     .Select(d => new { d.Id, d.BanAnId })
                     .FirstOrDefaultAsync();
                 if (thongTinDon == null)
-                    return Redirect($"{ketQua}&trangThai=fail&maLoi=don-khong-con-hieu-luc");
+                    return Redirect(TaoUrlKetQuaVnPay(maDatBan, "fail", "don-khong-con-hieu-luc"));
 
                 await using var tx = await _db.Database.BeginTransactionAsync(IsolationLevel.ReadCommitted);
                 if (!await _db.KhoaDatBanAsync(thongTinDon.BanAnId))
-                    return Redirect($"{ketQua}&trangThai=fail&maLoi=cho-doi-soat");
+                    return Redirect(TaoUrlKetQuaVnPay(maDatBan, "fail", "cho-doi-soat"));
 
                 var don = await _db.DonDatBans.FindAsync(thongTinDon.Id);
                 if (don == null)
-                    return Redirect($"{ketQua}&trangThai=fail&maLoi=don-khong-con-hieu-luc");
+                    return Redirect(TaoUrlKetQuaVnPay(maDatBan, "fail", "don-khong-con-hieu-luc"));
 
                 if (q["vnp_TransactionStatus"] != "00" ||
                     !long.TryParse(q["vnp_Amount"], NumberStyles.None, CultureInfo.InvariantCulture, out long soTien) ||
                     soTien != don.TienCoc * 100m)
-                    return Redirect($"{ketQua}&trangThai=fail&maLoi=cho-doi-soat");
+                    return Redirect(TaoUrlKetQuaVnPay(maDatBan, "fail", "cho-doi-soat"));
 
                 if (don.TrangThaiCoc == "DaThanhToan" && don.TrangThai != "DaHuy")
-                    return Redirect($"{ketQua}&trangThai=success");
+                    return Redirect(TaoUrlKetQuaVnPay(maDatBan, "success"));
 
                 DateTime? gioChuyen = null;
                 if (DateTime.TryParseExact(q["vnp_PayDate"], "yyyyMMddHHmmss", CultureInfo.InvariantCulture,
@@ -149,14 +152,48 @@ namespace RestaurantApi.Controllers
                 }
 
                 if (await ApDungXacNhanCocAsync(don, gioChuyen) != null)
-                    return Redirect($"{ketQua}&trangThai=fail&maLoi=cho-doi-soat");
+                    return Redirect(TaoUrlKetQuaVnPay(maDatBan, "fail", "cho-doi-soat"));
 
                 await _db.SaveChangesAsync();
                 await tx.CommitAsync();
-                return Redirect($"{ketQua}&trangThai=success");
+                return Redirect(TaoUrlKetQuaVnPay(maDatBan, "success"));
             }
 
-            return Redirect($"http://localhost:4200/thanh-toan-ket-qua?maDatBan={Uri.EscapeDataString(maDatBan)}&trangThai=fail&maLoi={Uri.EscapeDataString(responseCode)}");
+            return Redirect(TaoUrlKetQuaVnPay(maDatBan, "fail", responseCode));
+        }
+
+        [HttpGet("vnpay-ket-qua")]
+        [Authorize]
+        public async Task<IActionResult> LayKetQuaVnPay([FromQuery] string? maDatBan)
+        {
+            int userId = AuthHelper.LayUserId(Request);
+            if (userId <= 0) return Unauthorized();
+            if (string.IsNullOrWhiteSpace(maDatBan)) return BadRequest();
+
+            var donCuaNguoiDung = _db.DonDatBans.AsNoTracking().Where(d => d.MaDatBan == maDatBan.Trim());
+            if (!AuthHelper.LaStaff(Request)) donCuaNguoiDung = donCuaNguoiDung.Where(d => d.TaiKhoanId == userId);
+            var don = await donCuaNguoiDung.SingleOrDefaultAsync();
+            if (don == null) return NotFound();
+
+            return Ok(new { daXacNhanCoc = don.TienCoc > 0 && don.TrangThai != "DaHuy" &&
+                don.TrangThaiCoc == "DaThanhToan" && !ThoiHanCoc.LaDonDemo(don) });
+        }
+
+        private string TaoUrlKetQuaVnPay(string maDatBan, string trangThai, string? maLoi = null)
+        {
+            const string trangKetQua = "/thanh-toan-ket-qua";
+            var duongDan = Request.PathBase.Add(trangKetQua).Value!;
+            if (Uri.TryCreate(_cfg["VnPay:FrontendBaseUrl"], UriKind.Absolute, out var frontend) &&
+                frontend.Scheme is ("http" or "https") && string.IsNullOrEmpty(frontend.UserInfo))
+                duongDan = frontend.GetLeftPart(UriPartial.Path).TrimEnd('/') + trangKetQua;
+
+            return QueryHelpers.AddQueryString(duongDan, new Dictionary<string, string?>
+            {
+                ["maDatBan"] = maDatBan,
+                ["trangThai"] = trangThai,
+                ["maLoi"] = maLoi,
+                ["cheDo"] = trangThai == "demo" ? "test" : null
+            });
         }
 
         // POST /api/ThanhToan/tao-ma-qr — chủ đơn hoặc Staff/Admin, lấy số tiền cọc từ DB.
@@ -244,8 +281,6 @@ namespace RestaurantApi.Controllers
                     ? ThoiHanCoc.ThongBaoHetHan : "Đơn đặt bàn này đã bị hủy!" });
             if (don.TrangThaiCoc == "DaThanhToan")
                 return Ok(new { thongBao = "Khoản cọc của đơn này đã được xác nhận!" });
-            if (don.TrangThaiCoc == ThoiHanCoc.ChoDoiSoat)
-                return Ok(new { thongBao = "Nhà hàng đã nhận thông báo và đang đối soát khoản cọc!" });
 
             if (ThoiHanCoc.LaDonDemo(don))
                 return Conflict(new { thongBao = "Đơn VietQR demo không nhận thông báo chuyển cọc." });
@@ -256,13 +291,16 @@ namespace RestaurantApi.Controllers
             var hanCoc = ThoiHanCoc.HanCoc(don);
             if (hanCoc == null || hanCoc <= hienTai)
                 return Conflict(new { thongBao = ThoiHanCoc.ThongBaoHetHan });
+            const string daNhanThongBao = "Nhà hàng đã nhận thông báo. Nếu cọc chưa được xác nhận trước hạn, bàn sẽ được nhả khi hết hạn giữ bàn.";
+            if (don.TrangThaiCoc == ThoiHanCoc.ChoDoiSoat)
+                return Ok(new { thongBao = daNhanThongBao });
             if (await CoDonTrungLichAsync(don, hienTai))
                 return Conflict(new { thongBao = "Bàn đã có lịch đặt khác trong cùng khung giờ. Vui lòng liên hệ nhà hàng để đối soát!" });
 
             don.TrangThaiCoc = ThoiHanCoc.ChoDoiSoat;
             await _db.SaveChangesAsync();
             await tx.CommitAsync();
-            return Ok(new { thongBao = "Nhà hàng đã nhận thông báo và sẽ giữ bàn trong lúc đối soát khoản cọc." });
+            return Ok(new { thongBao = daNhanThongBao });
         }
 
         // POST /api/ThanhToan/xac-nhan-coc/{id}
@@ -311,6 +349,8 @@ namespace RestaurantApi.Controllers
         {
             if (ThoiHanCoc.LaDonDemo(don))
                 return Conflict(new { thongBao = "Không thể ghi nhận cọc cho đơn VietQR demo." });
+            if (ThoiHanCoc.CanPhanLoaiCoc(don))
+                return Conflict(new { thongBao = ThoiHanCoc.ThongBaoChuaPhanLoai });
 
             var hienTai = DateTime.Now;
             bool khoiPhuc = ThoiHanCoc.KhoiPhucSauHetHan(don, hienTai);

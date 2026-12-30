@@ -409,6 +409,10 @@ export class DatBanComponent {
     return nhomBanTheoKhuVuc(this.dsBanTrongHienThi);
   }
 
+  get sucChuaPhuHopNhat(): number {
+    return this.dsBanTrongHienThi.reduce((nhoNhat, ban) => Math.min(nhoNhat, ban.sucChua), Infinity);
+  }
+
   demBanTheoKhuVuc(key: string): number {
     if (key === 'TatCa') return this.dsBanTrong.length;
     return this.dsBanTrong.filter(b => chuanHoaKhuVuc(b.loai) === chuanHoaKhuVuc(key)).length;

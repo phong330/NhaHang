@@ -14,6 +14,7 @@ namespace RestaurantApi.Models
         public string SoDienThoai { get; set; } = "";
 
         public string MatKhau { get; set; } = "";
+        public bool MatKhauDaBam { get; set; }
 
         // VaiTro: "Customer" | "Staff" | "Admin" (hoặc "KhachHang" | "NhanVien" | "QuanLy")
         public string VaiTro { get; set; } = "Customer";

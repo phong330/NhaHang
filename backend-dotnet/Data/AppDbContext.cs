@@ -48,6 +48,7 @@ namespace RestaurantApi.Data
 
             modelBuilder.Entity<BanAn>().Property(b => b.TienCoc).HasColumnType("decimal(18,2)");
             modelBuilder.Entity<MonAn>().Property(m => m.Gia).HasColumnType("decimal(18,2)");
+            modelBuilder.Entity<MonAn>().Property(m => m.NgayPhucVu).HasColumnType("date");
             modelBuilder.Entity<DonDatBan>().Property(d => d.TienCoc).HasColumnType("decimal(18,2)");
             modelBuilder.Entity<ChiTietDatMon>().Property(c => c.DonGia).HasColumnType("decimal(18,2)");
         }

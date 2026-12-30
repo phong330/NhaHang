@@ -34,7 +34,7 @@ namespace RestaurantApi.Controllers
             if (!AuthHelper.LaStaff(Request))
                 return StatusCode(403, new { thongBao = "Chỉ Nhân viên và Quản trị viên mới có quyền xem tất cả đơn đặt bàn!" });
 
-            var q = ThoiHanCoc.LocDonThat(_db.DonDatBans);
+            var q = ThoiHanCoc.LocDonVanHanh(_db.DonDatBans);
             if (!string.IsNullOrEmpty(ngay) && DateTime.TryParse(ngay, out var dt))
                 q = q.Where(d => d.NgayDen.Date == dt.Date);
 
@@ -48,7 +48,7 @@ namespace RestaurantApi.Controllers
                         tenBan = b.TenBan, loaiBan = b.Loai,
                         ngayDen = x.d.NgayDen.ToString("dd/MM/yyyy HH:mm"),
                         x.d.SoNguoi, x.d.GhiChu, x.d.TrangThai,
-                        x.d.TienCoc, x.d.TrangThaiCoc,
+                        x.d.TienCoc, x.d.TrangThaiCoc, x.d.HanCocLuc, x.d.VietQrDemo,
                         ngayDatRaw = x.d.NgayDat,
                         ngayDat = x.d.NgayDat.ToString("dd/MM/yyyy HH:mm")
                     })
@@ -57,13 +57,13 @@ namespace RestaurantApi.Controllers
             var hienTai = DateTime.Now;
             var ds = dsRaw.Select(x =>
             {
-                bool hetHan = ThoiHanCoc.HanCoc(x.TrangThai, x.TrangThaiCoc, x.TienCoc, x.ngayDatRaw) <= hienTai;
+                bool hetHan = ThoiHanCoc.HanCoc(x.TrangThai, x.TrangThaiCoc, x.TienCoc, x.ngayDatRaw, x.HanCocLuc) <= hienTai;
                 return new {
                     x.Id, x.MaDatBan, x.hoTenKhach, x.emailKhach, x.sdtKhach,
                     x.banAnId, x.tenBan, x.loaiBan, x.ngayDen,
                     x.SoNguoi, x.GhiChu,
                     trangThai = hetHan ? "DaHuy" : x.TrangThai,
-                    x.TienCoc,
+                    x.TienCoc, canPhanLoaiCoc = x.TienCoc > 0 && x.VietQrDemo != false,
                     trangThaiCoc = hetHan ? ThoiHanCoc.HetHan : x.TrangThaiCoc,
                     x.ngayDat
                 };
@@ -91,7 +91,8 @@ namespace RestaurantApi.Controllers
                         d.Id, d.MaDatBan, d.BanAnId,
                         tenBan = b.TenBan, loaiBan = b.Loai, sucChua = b.SucChua,
                         ngayDen = d.NgayDen.ToString("dd/MM/yyyy HH:mm"),
-                        d.SoNguoi, d.GhiChu, d.TrangThai, d.TienCoc, d.TrangThaiCoc, d.NgayDat,
+                        d.SoNguoi, d.GhiChu, d.TrangThai, d.TienCoc, d.TrangThaiCoc, d.NgayDat, d.HanCocLuc,
+                        ngayDenRaw = d.NgayDen, d.DaPhanLoaiCoc,
                         d.VietQrDemo, d.VietQrMaNganHang, d.VietQrSoTaiKhoan, d.VietQrTenChuTaiKhoan
                     })
                 .ToListAsync();
@@ -108,10 +109,14 @@ namespace RestaurantApi.Controllers
                 .ToDictionaryAsync(x => x.donId);
 
             var hienTai = DateTime.Now;
+            var gioNhaHang = LichDatBan.GioHienTai();
             var ds = donRaw.Select(x =>
             {
-                var hanCoc = ThoiHanCoc.HanCoc(x.TrangThai, x.TrangThaiCoc, x.TienCoc, x.NgayDat);
+                var hanCoc = ThoiHanCoc.HanCoc(x.TrangThai, x.TrangThaiCoc, x.TienCoc, x.NgayDat, x.HanCocLuc);
                 bool hetHan = hanCoc <= hienTai;
+                bool demo = ThoiHanCoc.LaDonDemo(x.VietQrDemo, x.DaPhanLoaiCoc, x.VietQrSoTaiKhoan);
+                bool donChoHuy = !hetHan && x.TrangThai == "ChoDuyet" && x.TrangThaiCoc is not ("DaThanhToan" or ThoiHanCoc.ChoDoiSoat);
+                var hanHuy = ThoiHanCoc.HanTuHuy(x.ngayDenRaw);
                 bool coThongTinVietQr = x.VietQrDemo != null &&
                     !string.IsNullOrEmpty(x.VietQrMaNganHang) &&
                     !string.IsNullOrEmpty(x.VietQrSoTaiKhoan) &&
@@ -119,8 +124,10 @@ namespace RestaurantApi.Controllers
                 return new {
                     x.Id, x.MaDatBan, x.BanAnId, x.tenBan, x.loaiBan, x.sucChua,
                     x.ngayDen, x.SoNguoi, x.GhiChu, x.TienCoc,
-                    cheDoVietQrDemo = x.VietQrDemo == true,
+                    cheDoVietQrDemo = demo,
                     coThongTinVietQr,
+                    coTheHuy = donChoHuy && (demo || ThoiHanCoc.ConHanTuHuy(x.ngayDenRaw, gioNhaHang)),
+                    conLaiHuyMs = donChoHuy && !demo && gioNhaHang <= hanHuy ? (long?)(hanHuy - gioNhaHang).TotalMilliseconds : null,
                     trangThai = hetHan ? "DaHuy" : x.TrangThai,
                     trangThaiCoc = hetHan ? ThoiHanCoc.HetHan : x.TrangThaiCoc,
                     conLaiCocMs = hanCoc.HasValue && !hetHan ? (long?)(hanCoc.Value - hienTai).TotalMilliseconds : null,
@@ -162,7 +169,8 @@ namespace RestaurantApi.Controllers
                 banAnId = don.BanAnId,
                 tenBan = ban?.TenBan, loaiBan = ban?.Loai, sucChua = ban?.SucChua,
                 ngayDen = don.NgayDen.ToString("dd/MM/yyyy HH:mm"),
-                don.SoNguoi, don.GhiChu, don.TienCoc, cheDoVietQrDemo = don.VietQrDemo == true,
+                don.SoNguoi, don.GhiChu, don.TienCoc, cheDoVietQrDemo = ThoiHanCoc.LaDonDemo(don),
+                canPhanLoaiCoc = ThoiHanCoc.CanPhanLoaiCoc(don),
                 coThongTinVietQr = CauHinhVietQr.LayTaiKhoanDaLuu(don) != null,
                 trangThai = hetHan ? "DaHuy" : don.TrangThai,
                 trangThaiCoc = hetHan ? ThoiHanCoc.HetHan : don.TrangThaiCoc,
@@ -240,6 +248,7 @@ namespace RestaurantApi.Controllers
                 tongDuKien = tongTienMon,
                 phuongThucThanhToan = dungQr ? "qr" : "taiquan",
                 cheDoVietQrDemo = taiKhoanVietQr?.CheDoDemo == true,
+                soPhutGiuBan = ThoiHanCoc.SoPhutGiuBan,
                 chiTietMon
             });
         }
@@ -411,6 +420,7 @@ namespace RestaurantApi.Controllers
                         tamTinh = new {
                             tienCoc = tienCocThucTe, tienCocChuan = ban.TienCoc, tongTienMon,
                             cheDoVietQrDemo = cheDoDemo,
+                            soPhutGiuBan = ThoiHanCoc.SoPhutGiuBan,
                             chiTietMon = monGop.Select(m => new {
                                 m.MonAnId, m.SoLuong, donGia = monAns[m.MonAnId].Gia
                             })
@@ -418,19 +428,21 @@ namespace RestaurantApi.Controllers
                     });
                 }
 
-                string maDatBan = "DB" + DateTime.Now.ToString("yyyyMMddHHmmss") + Random.Shared.Next(100, 999);
+                var gioTao = DateTime.Now;
+                string maDatBan = "DB" + gioTao.ToString("yyyyMMddHHmmss") + Random.Shared.Next(100, 999);
 
                 var don = new DonDatBan
                 {
                     MaDatBan = maDatBan,
                     TaiKhoanId = targetUserId,
                     BanAnId = dto.BanAnId,
-                    NgayDat = DateTime.Now,
+                    NgayDat = gioTao,
                     NgayDen = dto.NgayDen,
                     SoNguoi = dto.SoNguoi,
                     GhiChu = (dto.GhiChu ?? "").Trim(),
                     TrangThai = "ChoDuyet",
                     TienCoc = tienCocThucTe,
+                    HanCocLuc = tienCocThucTe > 0 ? gioTao.AddMinutes(ThoiHanCoc.SoPhutGiuBan) : null,
                     TrangThaiCoc = tienCocThucTe > 0 ? "ChuaThanhToan" : "KhongCanCoc",
                     VietQrDemo = cheDoDemo,
                     VietQrMaNganHang = taiKhoanVietQr?.MaNganHang,
@@ -565,7 +577,7 @@ namespace RestaurantApi.Controllers
                 donId = don.Id, don.MaDatBan, don.TienCoc, tongTienMon,
                 tongDuKien = tongTienMon,
                 phuongThucThanhToan = yeuCauCoc ? "qr" : "taiquan",
-                cheDoVietQrDemo = don.VietQrDemo == true,
+                cheDoVietQrDemo = ThoiHanCoc.LaDonDemo(don),
                 trangThai = hetHan ? "DaHuy" : don.TrangThai,
                 trangThaiCoc = hetHan ? ThoiHanCoc.HetHan : don.TrangThaiCoc
             });
@@ -629,6 +641,8 @@ namespace RestaurantApi.Controllers
                     return BadRequest(new { thongBao = "Đơn đã được xác nhận hoặc đang phục vụ, không thể tự hủy!" });
                 if (don.TrangThaiCoc is "DaThanhToan" or ThoiHanCoc.ChoDoiSoat)
                     return BadRequest(new { thongBao = "Đơn đã báo chuyển hoặc đã thanh toán cọc. Vui lòng liên hệ nhà hàng để được hỗ trợ hủy!" });
+                if (!ThoiHanCoc.LaDonDemo(don) && !ThoiHanCoc.ConHanTuHuy(don.NgayDen, hienTai))
+                    return Conflict(new { maLoi = "qua-han-tu-huy", thongBao = ThoiHanCoc.ThongBaoHanHuy });
             }
 
             if (ThoiHanCoc.LaDonDemo(don))
@@ -644,6 +658,8 @@ namespace RestaurantApi.Controllers
             bool dangKichHoatLai = (don.TrangThai == "DaHuy" || don.TrangThai == "HoanThanh")
                 && (dto.TrangThai == "ChoDuyet" || dto.TrangThai == "DaXacNhan" || dto.TrangThai == "DangAn");
             bool ghiNhanCoc = dto.TrangThaiCoc == "DaThanhToan" && don.TrangThaiCoc != "DaThanhToan";
+            if (ghiNhanCoc && ThoiHanCoc.CanPhanLoaiCoc(don))
+                return Conflict(new { thongBao = ThoiHanCoc.ThongBaoChuaPhanLoai });
             if ((dangKichHoatLai && don.TrangThaiCoc == ThoiHanCoc.HetHan) ||
                 (ghiNhanCoc && ThoiHanCoc.CanKiemTraGioChuyen(don, thoiDiemKiemTraCoc)))
                 return Conflict(new { thongBao = "Vui lòng dùng chức năng xác nhận cọc để đối chiếu giờ chuyển trước khi giữ lại bàn!" });
@@ -651,8 +667,7 @@ namespace RestaurantApi.Controllers
             if (dangKichHoatLai)
             {
                 string trangThaiCocMoi = string.IsNullOrWhiteSpace(dto.TrangThaiCoc) ? don.TrangThaiCoc : dto.TrangThaiCoc;
-                if (dto.TrangThai == "ChoDuyet" && trangThaiCocMoi == "ChuaThanhToan" && don.TienCoc > 0 &&
-                    ThoiHanCoc.HanChuyenCoc(don) <= thoiDiemKiemTraCoc)
+                if (ThoiHanCoc.HanCoc(dto.TrangThai, trangThaiCocMoi, don.TienCoc, don.NgayDat, don.HanCocLuc) <= thoiDiemKiemTraCoc)
                     return Conflict(new { thongBao = ThoiHanCoc.ThongBaoHetHan });
             }
 
@@ -672,6 +687,8 @@ namespace RestaurantApi.Controllers
             bool batDauPhucVu = dto.TrangThai == "DangAn" && !dangPhucVuDon;
             if (batDauPhucVu)
             {
+                if (don.NgayDen.Date != hienTai.Date)
+                    return Conflict(new { thongBao = "Chỉ có thể bắt đầu phục vụ vào ngày hẹn theo giờ Việt Nam!" });
                 if (ban != null && ban.TrangThai == "BaoDuong")
                     return Conflict(new { thongBao = "Bàn hiện đang bảo trì, không thể bắt đầu phục vụ!" });
 
@@ -737,6 +754,41 @@ namespace RestaurantApi.Controllers
             return null;
         }
 
+        [HttpPut("{id}/phan-loai-coc")]
+        public async Task<IActionResult> PhanLoaiCoc(int id, [FromBody] PhanLoaiCocDto dto)
+        {
+            if (!AuthHelper.LaAdmin(Request))
+                return StatusCode(403, new { thongBao = "Chỉ Quản trị viên được phân loại đơn cọc cũ." });
+            if (dto.Demo is not bool demo)
+                return BadRequest(new { thongBao = "Vui lòng chọn kết quả đối soát." });
+
+            var banId = await _db.DonDatBans.Where(d => d.Id == id).Select(d => (int?)d.BanAnId).SingleOrDefaultAsync();
+            if (banId == null) return NotFound(new { thongBao = "Không tìm thấy đơn!" });
+
+            await using var tx = await _db.Database.BeginTransactionAsync(IsolationLevel.ReadCommitted);
+            if (!await _db.KhoaDatBanAsync(banId.Value))
+                return Conflict(new { thongBao = "Bàn đang được xử lý. Vui lòng thử lại." });
+            var don = await _db.DonDatBans.FindAsync(id);
+            if (don == null) return NotFound(new { thongBao = "Không tìm thấy đơn!" });
+            if (!ThoiHanCoc.CanPhanLoaiCoc(don))
+                return Conflict(new { thongBao = "Đơn này đã được phân loại hoặc không cần đối soát." });
+            if (demo && don.TrangThai == "DangAn")
+                return Conflict(new { thongBao = "Vui lòng hoàn tất lượt đang phục vụ trước khi phân loại đơn demo." });
+
+            var hienTai = DateTime.Now;
+            bool dangGiuBan = demo && await ThoiHanCoc.LocDonDangGiuBan(_db.DonDatBans, hienTai).AnyAsync(d => d.Id == id);
+            don.VietQrDemo = demo;
+            don.DaPhanLoaiCoc = true;
+            await _db.SaveChangesAsync();
+            if (dangGiuBan && !await LichDatBan.DonGiuBanHienTai(_db, LichDatBan.GioHienTai(), hienTai).AnyAsync(d => d.BanAnId == banId.Value))
+            {
+                await _db.BanAns.Where(b => b.Id == banId.Value && b.TrangThai == "DaDat")
+                    .ExecuteUpdateAsync(b => b.SetProperty(x => x.TrangThai, "Trong"));
+            }
+            await tx.CommitAsync();
+            return Ok(new { thongBao = "Đã lưu kết quả phân loại cọc." });
+        }
+
         // GET /api/DonDatBan/thong-ke
         [HttpGet("thong-ke")]
         public async Task<IActionResult> ThongKe()
@@ -746,7 +798,7 @@ namespace RestaurantApi.Controllers
 
             var homNay = DateTime.Today;
             var thoiDiemKiemTraCoc = DateTime.Now;
-            var donThat = ThoiHanCoc.LocDonThat(_db.DonDatBans);
+            var donThat = ThoiHanCoc.LocDonVanHanh(_db.DonDatBans);
             var donHetHanIds = ThoiHanCoc.TimDonHetHan(donThat, thoiDiemKiemTraCoc).Select(d => d.Id);
             var hienTai = LichDatBan.GioHienTai();
             var banDangPhucVu = LichDatBan.BanDangPhucVuHomNay(_db, hienTai);
@@ -755,11 +807,13 @@ namespace RestaurantApi.Controllers
                 tongDatBan = await donThat.CountAsync(),
                 datBanHomNay = await donThat.CountAsync(d => d.NgayDen.Date == homNay && d.TrangThai != "DaHuy" && !donHetHanIds.Contains(d.Id)),
                 choDuyet = await donThat.CountAsync(d => d.TrangThai == "ChoDuyet" && !donHetHanIds.Contains(d.Id)),
-                daXacNhan = await donThat.CountAsync(d => d.TrangThai == "DaXacNhan"),
+                daXacNhan = await donThat.CountAsync(d => d.TrangThai == "DaXacNhan" && !donHetHanIds.Contains(d.Id)),
                 daHuy = await donThat.CountAsync(d => d.TrangThai == "DaHuy" || donHetHanIds.Contains(d.Id)),
                 banTrong = await _db.BanAns.CountAsync(b => b.TrangThai == "Trong" ||
                     (b.TrangThai == "DangPhucVu" && !banDangPhucVu.Any(x => x.Id == b.Id) && !donGiuBan.Any(d => d.BanAnId == b.Id))),
-                tongDoanhThuCoc = await donThat
+                tongCocChoPhanLoai = await donThat.Where(d => d.VietQrDemo != false && d.TrangThaiCoc == "DaThanhToan" && d.TrangThai != "DaHuy")
+                    .SumAsync(d => d.TienCoc),
+                tongDoanhThuCoc = await ThoiHanCoc.LocCocDaPhanLoaiThat(_db.DonDatBans)
                     .Where(d => d.TrangThaiCoc == "DaThanhToan" && d.TrangThai != "DaHuy")
                     .SumAsync(d => d.TienCoc)
             });
@@ -773,7 +827,7 @@ namespace RestaurantApi.Controllers
                 return StatusCode(403, new { thongBao = "Chỉ Nhân viên và Quản trị viên mới được xem doanh thu!" });
 
             int nam = DateTime.Now.Year;
-            var data = await ThoiHanCoc.LocDonThat(_db.DonDatBans)
+            var data = await ThoiHanCoc.LocCocDaPhanLoaiThat(_db.DonDatBans)
                 .Where(d => d.NgayDat.Year == nam && d.TrangThaiCoc == "DaThanhToan" && d.TrangThai != "DaHuy")
                 .GroupBy(d => d.NgayDat.Month)
                 .Select(g => new { thangSo = g.Key, doanhThu = g.Sum(x => x.TienCoc) })
@@ -789,6 +843,11 @@ namespace RestaurantApi.Controllers
                 phanTram = Math.Round((x.doanhThu / max) * 100, 0)
             }));
         }
+    }
+
+    public class PhanLoaiCocDto
+    {
+        public bool? Demo { get; set; }
     }
 
     public class TinhTamTinhDto

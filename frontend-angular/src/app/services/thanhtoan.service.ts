@@ -13,6 +13,12 @@ export class ThanhtoanService {
     return this.http.post<any>(`${this.api}/tao-thanh-toan-vnpay`, { maDatBan, soTien }, { headers: this.auth.layHeaders() });
   }
 
+  layKetQuaVnPay(maDatBan: string): Observable<{ daXacNhanCoc: boolean }> {
+    return this.http.get<{ daXacNhanCoc: boolean }>(`${this.api}/vnpay-ket-qua`, {
+      params: { maDatBan }, headers: this.auth.layHeaders()
+    });
+  }
+
   taoMaQR(maDatBan: string): Observable<any> {
     return this.http.post<any>(`${this.api}/tao-ma-qr`, { maDatBan }, { headers: this.auth.layHeaders() });
   }

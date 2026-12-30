@@ -1,10 +1,48 @@
-import { Component } from '@angular/core';
+import { AfterViewInit, Component, DestroyRef, ElementRef, ViewChild, inject } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { AuthService, KetQuaDangNhap } from '../../services/auth.service';
+import { timeout } from 'rxjs';
 
-declare const google: any;
+interface GoogleSignIn {
+  accounts: { id: {
+    initialize(options: { client_id: string; callback: (result: { credential?: string }) => void }): void;
+    renderButton(element: HTMLElement, options: { theme: string; size: string; text: string; shape: string }): void;
+  } };
+}
+
+let dangTaiThuVienGoogle: Promise<GoogleSignIn> | undefined;
+
+function taiThuVienGoogle(): Promise<GoogleSignIn> {
+  const trinhDuyet = window as Window & { google?: GoogleSignIn };
+  if (trinhDuyet.google) return Promise.resolve(trinhDuyet.google);
+  if (dangTaiThuVienGoogle) return dangTaiThuVienGoogle;
+
+  dangTaiThuVienGoogle = new Promise<GoogleSignIn>((resolve, reject) => {
+    const script = document.createElement('script');
+    const loi = () => {
+      window.clearTimeout(henGio);
+      script.remove();
+      reject(new Error('Không tải được Google Sign-In.'));
+    };
+    const henGio = window.setTimeout(loi, 8000);
+    script.src = 'https://accounts.google.com/gsi/client';
+    script.async = true;
+    script.onerror = loi;
+    script.onload = () => {
+      window.clearTimeout(henGio);
+      if (trinhDuyet.google) resolve(trinhDuyet.google);
+      else loi();
+    };
+    document.head.appendChild(script);
+  }).catch(error => {
+    dangTaiThuVienGoogle = undefined;
+    throw error;
+  });
+  return dangTaiThuVienGoogle;
+}
 
 @Component({
   selector: 'app-dangnhap',
@@ -13,7 +51,7 @@ declare const google: any;
   templateUrl: './dangnhap.html',
   styleUrls: ['./dangnhap.css']
 })
-export class DangnhapComponent {
+export class DangnhapComponent implements AfterViewInit {
   dangMoDangKy = false;
   daBamDangNhap = false;
   daBamDangKy = false;
@@ -21,6 +59,10 @@ export class DangnhapComponent {
   formDangKy: FormGroup;
 
   private returnUrl = '';
+  private readonly destroyRef = inject(DestroyRef);
+  @ViewChild('nutGoogle') private nutGoogle!: ElementRef<HTMLElement>;
+  thongBaoGoogle = '';
+  hienNutGoogle = false;
 
   constructor(
     private fb: FormBuilder,
@@ -40,26 +82,40 @@ export class DangnhapComponent {
       matKhau: ['', [Validators.required, Validators.minLength(6)]]
     });
 
-    setTimeout(() => this.khoiTaoGoogle(), 500);
   }
 
-  khoiTaoGoogle() {
+  ngAfterViewInit() {
+    this.auth.layCauHinhGoogle(window.location.origin).pipe(timeout(5000), takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: ({ clientId }) => {
+        if (clientId) void this.khoiTaoGoogle(clientId);
+        else this.thongBaoGoogle = 'Google chưa được bật cho địa chỉ này. Bạn có thể đăng nhập bằng email.';
+      },
+      error: () => { this.thongBaoGoogle = 'Chưa kiểm tra được đăng nhập Google. Bạn có thể đăng nhập bằng email.'; }
+    });
+  }
+
+  private async khoiTaoGoogle(clientId: string) {
     try {
-      if (typeof google === 'undefined') return;
-      const el = document.getElementById('google-btn');
-      if (!el) return;
+      const google = await taiThuVienGoogle();
+      if (this.destroyRef.destroyed) return;
       google.accounts.id.initialize({
-        client_id: '596669911736-08pl881v6paa1cnb3pu65k2unav8s05h.apps.googleusercontent.com',
-        callback: (res: any) => {
-          if (!res.credential) return;
-          this.auth.dangNhapGoogle(res.credential).subscribe({
+        client_id: clientId,
+        callback: (res) => {
+          if (!res.credential || this.destroyRef.destroyed) return;
+          this.auth.dangNhapGoogle(res.credential).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
             next: r => this.xuLyDangNhapThanhCong(r),
-            error: () => alert('Đăng nhập Google thất bại!')
+            error: err => alert(err.error?.message || 'Đăng nhập Google thất bại!')
           });
         }
       });
-      google.accounts.id.renderButton(el, { theme:'outline', size:'large', text:'signin_with', shape:'pill' });
-    } catch {}
+      this.hienNutGoogle = true;
+      google.accounts.id.renderButton(this.nutGoogle.nativeElement, { theme:'outline', size:'large', text:'signin_with', shape:'pill' });
+    } catch {
+      if (!this.destroyRef.destroyed) {
+        this.hienNutGoogle = false;
+        this.thongBaoGoogle = 'Chưa tải được đăng nhập Google. Bạn có thể đăng nhập bằng email.';
+      }
+    }
   }
 
   xuLyDangNhapThanhCong(ketQua: KetQuaDangNhap) {

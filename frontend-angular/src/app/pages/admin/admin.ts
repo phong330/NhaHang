@@ -12,7 +12,6 @@ import { BanAn } from '../../models/ban-an';
 import { MonAn } from '../../models/mon-an';
 import { layAnhBanLocal, layMaBan, layTenBanHienThi, sapXepBanTheoMa, tenKhuVucChuan } from '../../services/ban-hinh-anh.helper';
 import { ANH_DU_PHONG_LOCAL, layAnhMonLocal } from '../../services/mon-an-hinh-anh.helper';
-import * as XLSX from 'xlsx';
 
 @Component({
   selector: 'app-admin',
@@ -42,7 +41,7 @@ export class AdminComponent {
   dsMonAn: MonAn[] = [];
   danhMucLocMon = 'TatCa';
   dangSuaMon = false;
-  formMon: any = { tenMon:'', danhMuc:'MonChinh', gia:0, hinh:'', moTa:'', noiBat:false, conHang:true };
+  formMon: any = { tenMon:'', danhMuc:'MonChinh', gia:0, hinh:'', moTa:'', noiBat:false, conHang:true, ngayPhucVu:'' };
   monDangSuaId = 0;
 
   // Tai khoan
@@ -145,6 +144,19 @@ export class AdminComponent {
 
   locDonTheoNgay() { this.taiDonDatBan(); }
 
+  phanLoaiCoc(don: any, demo: boolean) {
+    const loai = demo ? 'đơn demo' : 'đơn thật';
+    if (!confirm(`Bạn đã kiểm tra chứng từ của đơn ${don.maDatBan} và xác nhận đây là ${loai}?`)) return;
+    this.datbanService.phanLoaiCoc(don.id, demo).subscribe({
+      next: () => {
+        this.taiDonDatBan();
+        this.taiThongKe();
+        this.taiBanAn();
+      },
+      error: err => alert(err.error?.thongBao || 'Chưa thể lưu kết quả phân loại cọc.')
+    });
+  }
+
   capNhatTrangThaiDon(don: any) {
     this.datbanService.capNhatTrangThai(don.id, don.trangThai).subscribe({
       next: () => {
@@ -222,9 +234,16 @@ export class AdminComponent {
   }
 
   // Xuất file Excel (.xlsx) chuẩn OpenXML: Mở trực tiếp trên Microsoft Excel xem được luôn, không cảnh báo, không lỗi font
-  xuatExcelDonDatBan() {
-    if (!this.dsDonLoc || this.dsDonLoc.length === 0) {
+  async xuatExcelDonDatBan() {
+    const duLieu = this.dsDonLoc;
+    if (!duLieu || duLieu.length === 0) {
       alert('Không có dữ liệu đơn đặt bàn để xuất file!');
+      return;
+    }
+
+    const XLSX = await import('xlsx').catch(() => null);
+    if (!XLSX) {
+      alert('Chưa tải được chức năng xuất Excel. Vui lòng thử lại.');
       return;
     }
 
@@ -252,7 +271,7 @@ export class AdminComponent {
       'Ghi Chú'
     ];
 
-    const rows = this.dsDonLoc.map((don, idx) => [
+    const rows = duLieu.map((don, idx) => [
       idx + 1,
       don.maDatBan || '',
       don.hoTenKhach || '',
@@ -384,22 +403,26 @@ export class AdminComponent {
   batDauThemMon() {
     this.dangSuaMon = false;
     this.monDangSuaId = 0;
-    this.formMon = { tenMon:'', danhMuc:'MonChinh', gia:0, hinh:'', moTa:'', noiBat:false, conHang:true };
+    this.formMon = { tenMon:'', danhMuc:'MonChinh', gia:0, hinh:'', moTa:'', noiBat:false, conHang:true, ngayPhucVu:'' };
   }
 
   batDauSuaMon(mon: MonAn) {
     this.dangSuaMon = true;
     this.monDangSuaId = mon.id;
-    this.formMon = { tenMon: mon.tenMon, danhMuc: mon.danhMuc, gia: mon.gia, hinh: mon.hinh, moTa: mon.moTa, noiBat: mon.noiBat, conHang: mon.conHang };
+    this.formMon = {
+      tenMon: mon.tenMon, danhMuc: mon.danhMuc, gia: mon.gia, hinh: mon.hinh, moTa: mon.moTa,
+      noiBat: mon.noiBat, conHang: mon.conHang, ngayPhucVu: mon.ngayPhucVu?.slice(0, 10) ?? ''
+    };
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
   luuMon() {
     if (!this.formMon.tenMon.trim()) { alert('Vui lòng nhập tên món!'); return; }
     if (this.formMon.gia <= 0) { alert('Giá phải lớn hơn 0!'); return; }
+    const dto = { ...this.formMon, ngayPhucVu: this.formMon.ngayPhucVu || null };
     const obs = this.dangSuaMon
-      ? this.monanService.suaMon(this.monDangSuaId, this.formMon)
-      : this.monanService.themMon(this.formMon);
+      ? this.monanService.suaMon(this.monDangSuaId, dto)
+      : this.monanService.themMon(dto);
     obs.subscribe({
       next: () => { alert(this.dangSuaMon ? 'Cập nhật thành công!' : 'Thêm thành công!'); this.taiMonAn(); this.batDauThemMon(); },
       error: (err: any) => alert(err.error?.thongBao || 'Lưu món thất bại!')

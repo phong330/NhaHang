@@ -6,7 +6,6 @@ import { DatbanService } from '../../services/datban.service';
 import { AuthService } from '../../services/auth.service';
 import { ThanhtoanService } from '../../services/thanhtoan.service';
 import { dinhDangTienVND, layAnhBanLocal, layMaBan, tenKhuVucChuan } from '../../services/ban-hinh-anh.helper';
-import * as XLSX from 'xlsx';
 
 @Component({
   selector: 'app-lich-su-dat-ban',
@@ -138,11 +137,11 @@ export class LichSuDatBanComponent implements OnInit, OnDestroy {
       next: ds => {
         this.dsDon = Array.isArray(ds) ? ds : [];
         this.dangTai = false;
-        const mocGanNhat = this.dsDon.reduce((moc, don) => Number.isFinite(don.conLaiCocMs)
-          ? Math.min(moc, don.conLaiCocMs) : moc, Infinity);
+        const mocGanNhat = this.dsDon.reduce((moc, don) => Math.min(moc,
+          don.conLaiCocMs ?? Infinity, don.conLaiHuyMs ?? Infinity), Infinity);
         const dangDoiSoat = this.dsDon.some(don => don.trangThai !== 'DaHuy' && don.trangThaiCoc === 'ChoDoiSoat');
         const choMs = Math.min(mocGanNhat, dangDoiSoat ? 15000 : Infinity);
-        if (Number.isFinite(choMs)) this.datLichTaiLai(Math.max(250, choMs));
+        if (Number.isFinite(choMs)) this.datLichTaiLai(Math.max(250, Math.min(choMs, 86400000)));
 
         if (this.hienChiTiet && this.chiTietDon) {
           const moi = this.dsDon.find(d => d.id === this.chiTietDon.id);
@@ -261,10 +260,16 @@ export class LichSuDatBanComponent implements OnInit, OnDestroy {
   }
 
   // Xuất file Excel (.xlsx) chuẩn OpenXML: Mở trực tiếp trên Microsoft Excel xem được luôn, không cảnh báo, không lỗi font
-  xuatExcel() {
+  async xuatExcel() {
     const duLieu = this.dsDonHienThi;
     if (!duLieu || duLieu.length === 0) {
       alert('Không có đơn đặt bàn nào trong danh sách đang chọn để xuất file!');
+      return;
+    }
+
+    const XLSX = await import('xlsx').catch(() => null);
+    if (!XLSX) {
+      alert('Chưa tải được chức năng xuất Excel. Vui lòng thử lại.');
       return;
     }
 

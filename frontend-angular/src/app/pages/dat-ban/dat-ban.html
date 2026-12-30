@@ -141,6 +141,7 @@
 
     <!-- ==================== BƯỚC 2: CHỌN BÀN ==================== -->
     <section *ngIf="buoc === 2" class="hop-buoc step-anim">
+      @let sucChuaTotNhat = sucChuaPhuHopNhat;
       <div class="hop-buoc-header header-between">
         <div>
           <span class="step-kicker">Bước 02</span>
@@ -237,7 +238,7 @@
             <div class="ban-top-meta">
               <div class="ban-meta-left">
                 <span class="ma-ban-pill">{{ maBan(ban) }}</span>
-                <span *ngIf="ban.sucChua === +formThongTin.value.soNguoi" class="badge-phu-hop">Phù hợp nhất</span>
+                <span *ngIf="ban.sucChua === sucChuaTotNhat" class="badge-phu-hop">Phù hợp nhất</span>
               </div>
               <span class="badge-tt ban-trong"><span class="tt-dot"></span> Bàn trống</span>
             </div>
@@ -434,7 +435,7 @@
           </div>
 
           <div class="invoice-grand-total">
-            <span class="grand-label">Tiền cọc cần thanh toán</span>
+            <span class="grand-label">{{ tamTinhServer?.cheDoVietQrDemo ? 'Số tiền minh họa' : 'Tiền cọc cần thanh toán' }}</span>
             <strong class="grand-amount" *ngIf="phuongThucThanhToan === 'qr'">{{ formatGia(tienCocThanhToan())
               }}</strong>
             <strong class="grand-amount grand-zero" *ngIf="phuongThucThanhToan === 'taiquan'">0đ (Tại nhà hàng)</strong>
@@ -466,7 +467,8 @@
           <h3>Phương thức thanh toán cọc</h3>
           <div class="ds-phuong-thuc-grid">
             <label class="phuong-thuc-card" [class.active]="phuongThucThanhToan==='taiquan'">
-              <input type="radio" [(ngModel)]="phuongThucThanhToan" (ngModelChange)="capNhatTamTinhTuBackend()"
+              <input type="radio" [ngModel]="phuongThucThanhToan" (ngModelChange)="doiPhuongThucThanhToan($event)"
+                [disabled]="dangXuLyDon || choKetQuaDatBan"
                 value="taiquan">
               <div class="pt-info">
                 <strong>Thanh toán tại nhà hàng</strong>
@@ -481,12 +483,17 @@
             </label>
 
             <label class="phuong-thuc-card" [class.active]="phuongThucThanhToan==='qr'">
-              <input type="radio" [(ngModel)]="phuongThucThanhToan" (ngModelChange)="capNhatTamTinhTuBackend()"
+              <input type="radio" [ngModel]="phuongThucThanhToan" (ngModelChange)="doiPhuongThucThanhToan($event)"
+                [disabled]="dangXuLyDon || choKetQuaDatBan"
                 value="qr">
               <div class="pt-info">
-                <strong>Chuyển khoản VietQR tức thì</strong>
-                <p>Quét mã VietQR qua ứng dụng ngân hàng. Cọc <strong>{{ formatGia(tienCoc()) }}</strong> để giữ bàn
-                  chắc chắn.</p>
+                <strong>{{ tamTinhServer?.cheDoVietQrDemo ? 'VietQR demo' : 'VietQR' }}</strong>
+                <p *ngIf="phuongThucThanhToan !== 'qr'">Chọn để xem chế độ VietQR và số tiền áp dụng.</p>
+                <p *ngIf="phuongThucThanhToan === 'qr' && dangTinhTamTinh">Đang kiểm tra chế độ VietQR…</p>
+                <p *ngIf="tamTinhServer?.cheDoVietQrDemo">Chỉ dùng để quét thử. Không chuyển tiền. Đơn demo không giữ bàn.</p>
+                <p *ngIf="phuongThucThanhToan === 'qr' && tamTinhServer && !tamTinhServer.cheDoVietQrDemo && tamTinhServer.tienCoc > 0">
+                  Hãy chuyển cọc và báo đã chuyển trong {{ tamTinhServer.soPhutGiuBan }} phút. Bàn sẽ được nhả khi hết hạn nếu cọc chưa được xác nhận.
+                </p>
               </div>
               <div class="pt-check">
                 <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"
@@ -502,15 +509,20 @@
 
     <!-- POPUP VIETQR -->
     <div class="overlay-qr" *ngIf="hienQR" (click)="hoanTatVaXemLichSu()" role="dialog" aria-modal="true"
-      aria-label="Mã VietQR đặt cọc">
+      [attr.aria-label]="thongTinQR?.cheDoTest ? 'Mã VietQR demo' : 'Mã VietQR đặt cọc'">
       <div class="popup-qr" (click)="$event.stopPropagation()">
+        @let demo = thongTinQR?.cheDoTest;
+        @let hetHanCoc = (daHetHanCoc$ | async) ?? false;
+        @let coTheBaoCoc = !demo && !hetHanCoc && !!thongTinQR?.hanCocLuc;
         <div class="popup-qr-header">
-          <h3>Quét mã VietQR đặt cọc</h3>
-          <p>Mở ứng dụng ngân hàng để quét mã và hoàn tất giữ bàn</p>
+          <h3>{{ demo ? 'VietQR demo' : hetHanCoc ? 'Đã hết hạn đặt cọc' : 'Quét mã VietQR đặt cọc' }}</h3>
+          <p *ngIf="demo">Chỉ dùng để quét thử. Không chuyển tiền. Đơn demo không giữ bàn.</p>
+          <p *ngIf="coTheBaoCoc">Sau khi chuyển khoản, báo đã chuyển trước {{ thongTinQR.hanCocLuc | date:'HH:mm:ss dd/MM/yyyy':'+0700' }} (giờ Việt Nam).</p>
+          <p *ngIf="!demo && hetHanCoc">Nếu đã chuyển khoản, vui lòng liên hệ nhà hàng để đối soát.</p>
         </div>
 
         <div class="qr-img-box">
-          <img [src]="thongTinQR?.qrUrl" alt="Mã VietQR thanh toán cọc" class="qr-img">
+          <img [src]="thongTinQR?.qrUrl" [alt]="demo ? 'Mã VietQR demo' : 'Mã VietQR thanh toán cọc'" class="qr-img">
         </div>
 
         <div class="tt-chuyen-khoan-card">
@@ -518,13 +530,16 @@
           <div class="dong-tk"><span>Số tài khoản</span><strong class="so-tk-hl">{{ thongTinQR?.soTaiKhoan }}</strong>
           </div>
           <div class="dong-tk"><span>Chủ tài khoản</span><strong>{{ thongTinQR?.chuTaiKhoan }}</strong></div>
-          <div class="dong-tk"><span>Số tiền cọc</span><strong class="so-tien-hl">{{ formatGia(thongTinQR?.soTien)
+          <div class="dong-tk"><span>{{ demo ? 'Số tiền minh họa' : 'Số tiền cọc' }}</span><strong class="so-tien-hl">{{ formatGia(thongTinQR?.soTien)
               }}</strong></div>
           <div class="dong-tk"><span>Nội dung</span><strong class="noi-dung-hl">{{ thongTinQR?.noiDung }}</strong></div>
         </div>
 
-        <button type="button" class="nut-chinh nut-dong-qr" (click)="hoanTatVaXemLichSu()">
-          Tôi đã hoàn tất chuyển khoản
+        <button *ngIf="coTheBaoCoc" type="button" class="nut-chinh nut-dong-qr" [disabled]="dangXuLyDon" (click)="baoDaChuyenCoc()">
+          Báo đã chuyển cọc
+        </button>
+        <button type="button" class="nut-phu nut-dong-qr" [disabled]="dangXuLyDon" (click)="hoanTatVaXemLichSu()">
+          Xem lịch sử đặt bàn
         </button>
       </div>
     </div>
@@ -547,7 +562,7 @@
           <strong class="gold-val">{{ maBan(banDaChon) }} · {{ tenKhuVuc(banDaChon.loai) }}</strong>
         </div>
         <div class="sticky-chip" *ngIf="banDaChon">
-          <span class="sc-label">{{ buoc === 4 && phuongThucThanhToan === 'taiquan' ? 'Thanh toán cọc' : 'Cọc giữ bàn'
+          <span class="sc-label">{{ buoc === 4 && tamTinhServer?.cheDoVietQrDemo ? 'Số tiền minh họa' : buoc === 4 && phuongThucThanhToan === 'taiquan' ? 'Thanh toán cọc' : 'Cọc giữ bàn'
             }}</span>
           <strong class="gold-val">
             {{ buoc === 4 && phuongThucThanhToan === 'taiquan' ? '0đ (Tại quán)' : formatGia(tienCoc()) }}

@@ -1,10 +1,13 @@
-import { Component, OnInit, ChangeDetectorRef, ViewChild, ElementRef, HostListener } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef, ViewChild, ElementRef, HostListener, DestroyRef, inject } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
+import { timer } from 'rxjs';
 import { MonanService } from '../../services/monan.service';
 import { MonAn } from '../../models/mon-an';
 import { ANH_DU_PHONG_LOCAL, layAnhMonLocal } from '../../services/mon-an-hinh-anh.helper';
+import { ngayVietNam } from '../../services/lich-dat-ban';
 
 @Component({
   selector: 'app-thuc-don',
@@ -16,11 +19,15 @@ import { ANH_DU_PHONG_LOCAL, layAnhMonLocal } from '../../services/mon-an-hinh-a
 export class ThucDonComponent implements OnInit {
   danhMucChon = 'TatCa';
   dsMonAn: MonAn[] = [];
+  dsMonHienThi: MonAn[] = [];
   dangTai = true;
+  loiTaiMon = false;
   tuKhoaTimKiem = '';
   sapXepGia: '' | 'tang' | 'giam' = '';
   trangHienTai = 1;
   readonly soMonMoiTrang = 12;
+  private readonly destroyRef = inject(DestroyRef);
+  private ngayTaiMon = '';
 
   monDangXem: MonAn | null = null;
 
@@ -28,6 +35,7 @@ export class ThucDonComponent implements OnInit {
 
   cacDanhMuc = [
     { key: 'TatCa', ten: 'Tất cả' },
+    { key: 'HomNay', ten: 'Món hôm nay' },
     { key: 'KhaiVi', ten: 'Khai vị' },
     { key: 'MonChinh', ten: 'Món chính' },
     { key: 'HaiSan', ten: 'Hải sản' },
@@ -44,6 +52,20 @@ export class ThucDonComponent implements OnInit {
 
   ngOnInit(): void {
     this.taiMon();
+    const motNgayMs = 24 * 60 * 60 * 1000;
+    const nuaDemVietNam = new Date(`${ngayVietNam(1)}T00:00:00+07:00`);
+    timer(nuaDemVietNam, motNgayMs).pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
+      this.capNhatMonHomNay();
+    });
+  }
+
+  @HostListener('document:visibilitychange')
+  khiQuayLaiTrang(): void {
+    if (!document.hidden) this.capNhatMonHomNay();
+  }
+
+  private capNhatMonHomNay(): void {
+    if (this.danhMucChon === 'HomNay' && this.ngayTaiMon !== ngayVietNam()) this.taiMon();
   }
 
   @HostListener('document:keydown.escape')
@@ -62,16 +84,19 @@ export class ThucDonComponent implements OnInit {
   }
 
   taiMon() {
+    this.ngayTaiMon = ngayVietNam();
     this.dangTai = true;
+    this.loiTaiMon = false;
     this.cdr.markForCheck();
-    this.monanService.layTatCa(this.danhMucChon).subscribe({
+    this.monanService.layTatCa().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: ds => {
         this.dsMonAn = Array.isArray(ds) ? ds : [];
+        this.capNhatDanhSachMon();
         this.dangTai = false;
         this.cdr.detectChanges();
       },
-      error: err => {
-        console.error('Lỗi khi tải thực đơn:', err);
+      error: () => {
+        this.loiTaiMon = true;
         this.dangTai = false;
         this.cdr.detectChanges();
       }
@@ -80,22 +105,25 @@ export class ThucDonComponent implements OnInit {
 
   chonDanhMuc(dm: string) {
     this.danhMucChon = dm;
-    this.trangHienTai = 1;
-    this.taiMon();
+    this.capNhatDanhSachMon();
+    this.capNhatMonHomNay();
   }
 
-  onThayDoiBoLoc() {
+  capNhatDanhSachMon() {
     this.trangHienTai = 1;
-  }
-
-  get dsMonHienThi(): MonAn[] {
-    let ketQua = [...this.dsMonAn];
+    const danhMuc = this.danhMucChon.toLowerCase();
+    const homNay = ngayVietNam();
+    let ketQua = danhMuc === 'tatca'
+      ? [...this.dsMonAn]
+      : danhMuc === 'homnay'
+        ? this.dsMonAn.filter(m => m.conHang && m.ngayPhucVu?.slice(0, 10) === homNay)
+        : this.dsMonAn.filter(m => m.danhMuc?.trim().toLowerCase() === danhMuc);
 
     if (this.tuKhoaTimKiem.trim()) {
-      const kw = this.tuKhoaTimKiem.toLowerCase().trim();
+      const kw = this.chuanHoaTuKhoa(this.tuKhoaTimKiem.trim());
       ketQua = ketQua.filter(m =>
-        (m.tenMon && m.tenMon.toLowerCase().includes(kw)) ||
-        (m.moTa && m.moTa.toLowerCase().includes(kw))
+        this.chuanHoaTuKhoa(m.tenMon || '').includes(kw) ||
+        this.chuanHoaTuKhoa(m.moTa || '').includes(kw)
       );
     }
 
@@ -105,7 +133,11 @@ export class ThucDonComponent implements OnInit {
       ketQua.sort((a, b) => (b.gia || 0) - (a.gia || 0));
     }
 
-    return ketQua;
+    this.dsMonHienThi = ketQua;
+  }
+
+  private chuanHoaTuKhoa(chuoi: string): string {
+    return chuoi.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '').replace(/đ/g, 'd');
   }
 
   get tongSoTrang(): number {
@@ -144,7 +176,7 @@ export class ThucDonComponent implements OnInit {
 
   xoaTimKiem() {
     this.tuKhoaTimKiem = '';
-    this.trangHienTai = 1;
+    this.capNhatDanhSachMon();
   }
 
   datBanVoiMon(mon: MonAn) {
@@ -158,6 +190,14 @@ export class ThucDonComponent implements OnInit {
 
   anhMon(mon: MonAn): string {
     return layAnhMonLocal(mon);
+  }
+
+  anhTheMon(mon: MonAn): string {
+    return layAnhMonLocal(mon, 'the');
+  }
+
+  theoDoiMon(_chiSo: number, mon: MonAn): number {
+    return mon.id;
   }
 
   readonly fallbackImg = ANH_DU_PHONG_LOCAL;

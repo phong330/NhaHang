@@ -4,7 +4,8 @@ using Microsoft.Extensions.FileProviders;
 using RestaurantApi.Data;
 using RestaurantApi.Services;
 
-var builder = WebApplication.CreateBuilder(args);
+bool nangCapTaiKhoan = args.Contains(BaoTriTaiKhoan.LenhNangCap, StringComparer.Ordinal);
+var builder = WebApplication.CreateBuilder(args.Where(arg => arg != BaoTriTaiKhoan.LenhNangCap).ToArray());
 
 builder.Services.AddControllers();
 builder.Services.AddAuthentication(BearerTokenDefaults.AuthenticationScheme)
@@ -27,6 +28,13 @@ builder.Services.AddCors(opt =>
         p.AllowAnyOrigin().AllowAnyHeader().AllowAnyMethod()));
 
 var app = builder.Build();
+if (nangCapTaiKhoan)
+{
+    await using var scope = app.Services.CreateAsyncScope();
+    await BaoTriTaiKhoan.NangCapAsync(scope.ServiceProvider.GetRequiredService<AppDbContext>(), app.Configuration);
+    return;
+}
+
 app.UseCors("ChoPhepAngular");
 app.UseAuthentication();
 app.UseAuthorization();

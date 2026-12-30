@@ -1,3 +1,5 @@
+import { ANH_MAU_CU_THEO_ID } from './anh-mau-thuc-don';
+
 /**
  * Module ánh xạ hình ảnh cục bộ tập trung cho toàn bộ 50 món ăn thực tế (tỷ lệ 4:3).
  * Đảm bảo cùng một món ăn hiển thị nhất quán trên Trang chủ, Thực đơn, Đặt món trước,
@@ -8,15 +10,23 @@ export const ANH_DU_PHONG_LOCAL = '/images/fallback-neutral.svg';
 export const ANH_HERO_NHA_HANG = '/images/hero/hero-nha-hang.jpg';
 
 /**
- * Lấy đường dẫn ảnh local chuẩn (/images/dishes/mon-01.jpg .. mon-50.jpg)
- * cho các món ăn thuộc danh sách 50 món chuẩn; nếu là món mới do Admin thêm
- * (Id > 50) có URL ảnh riêng thì ưu tiên dùng URL đó, nếu trống thì dùng ảnh dự phòng cục bộ.
+ * Dùng ảnh tối ưu cho các món vẫn dùng hình mặc định. Ảnh thay thế do Admin
+ * lưu được dùng ở cả thẻ, chi tiết và trang chủ.
  */
-export function layAnhMonLocal(mon?: { id?: number | null; hinh?: string | null } | null): string {
+export function layAnhMonLocal(
+  mon?: { id?: number | null; hinh?: string | null } | null,
+  kichThuoc: 'goc' | 'the' = 'goc'
+): string {
   const id = Number(mon?.id || 0);
-  if (id >= 1 && id <= 50) {
-    return `/images/dishes/mon-${String(id).padStart(2, '0')}.jpg`;
-  }
   const url = (mon?.hinh || '').trim();
+  if (id >= 1 && id <= 50) {
+    const tenFile = `mon-${String(id).padStart(2, '0')}.jpg`;
+    const anhMacDinh = `/images/dishes/${tenFile}`;
+    if (url && url !== anhMacDinh && url !== anhMacDinh.slice(1) && url !== ANH_MAU_CU_THEO_ID[id - 1]) {
+      return url;
+    }
+    const thuMuc = kichThuoc === 'the' ? 'the/' : '';
+    return `/images/dishes/${thuMuc}${tenFile}`;
+  }
   return url || ANH_DU_PHONG_LOCAL;
 }

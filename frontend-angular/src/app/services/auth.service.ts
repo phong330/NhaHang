@@ -36,6 +36,10 @@ export class AuthService {
     return this.http.post<KetQuaDangNhap>(`${this.api}/dang-nhap-google`, { idToken });
   }
 
+  layCauHinhGoogle(origin: string): Observable<{ clientId: string | null }> {
+    return this.http.get<{ clientId: string | null }>(`${this.api}/google-config`, { params: { origin } });
+  }
+
   luuDangNhap(ketQua: KetQuaDangNhap): boolean {
     if (!ketQua?.user?.id || typeof ketQua.accessToken !== 'string' || !ketQua.accessToken ||
       !Number.isFinite(ketQua.expiresIn) || ketQua.expiresIn <= 0) return false;

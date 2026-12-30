@@ -25,18 +25,30 @@
     </div>
   </div>
 
-  <div class="hero-col-right">
-    <img
-      [src]="anhHeroMon"
-      alt="Món đặc biệt trên bàn tiệc ánh nến tại Nhà hàng Phương Nam"
-      class="hero-photo"
-      (error)="$any($event.target).src=fallbackImg" />
+  <div class="hero-col-right" #vungAnhNoiBat>
+    @for (anh of anhHero; track anh.id; let hienTai = $last) {
+      <img
+        [src]="anh.url"
+        [alt]="hienTai ? anh.alt : ''"
+        [attr.aria-hidden]="hienTai ? null : 'true'"
+        [attr.fetchpriority]="anh.id === 0 ? 'high' : null"
+        decoding="async"
+        class="hero-photo"
+        [class.hero-photo-hien]="hienTai && anh.id !== 0" />
+    }
     <div class="hero-photo-scrim" aria-hidden="true"></div>
+    <div class="dieu-khien-anh-hero" *ngIf="dsMonCoAnh.length > 1" role="group" aria-label="Ảnh món đặc biệt">
+      <button type="button" (click)="doiAnhNoiBat(-1)" aria-label="Món trước">‹</button>
+      <button type="button" (click)="tamDungAnh = !tamDungAnh">
+        {{ tamDungAnh ? 'Tự chuyển' : 'Tạm dừng' }}
+      </button>
+      <button type="button" (click)="doiAnhNoiBat(1)" aria-label="Món tiếp theo">›</button>
+    </div>
 
     <!-- THẺ NỀN KEM NỔI Ở GÓC DƯỚI ẢNH -->
     <a [routerLink]="monDacBiet ? '/dat-ban' : '/thuc-don'" [queryParams]="monDacBiet ? { monId: monDacBiet.id } : null" class="special-card-cream">
       <span class="special-label">Món đặc biệt tối nay</span>
-      <strong class="special-name">{{ monDacBiet ? monDacBiet.tenMon : 'Đang cập nhật thực đơn tối nay' }}</strong>
+      <strong class="special-name">{{ monDacBiet ? monDacBiet.tenMon : 'Xem thực đơn tối nay' }}</strong>
       <div class="special-footer">
         <span class="special-price" *ngIf="monDacBiet">{{ formatGia(monDacBiet.gia) }}</span>
         <span class="special-arrow">Thưởng thức →</span>
@@ -57,7 +69,7 @@
           <span class="trio-link">Khám phá thực đơn →</span>
         </div>
         <div class="trio-thumb">
-          <img src="/images/dishes/mon-20.jpg" alt="Thực đơn Nhà hàng Phương Nam" loading="lazy" (error)="$any($event.target).src=fallbackImg" />
+          <img src="/images/dishes/the/mon-20.jpg" alt="Thực đơn Nhà hàng Phương Nam" loading="lazy" decoding="async" (error)="$any($event.target).src=fallbackImg" />
         </div>
       </a>
 
@@ -125,7 +137,7 @@
 </section>
 
 <!-- MÓN ĂN TUYỂN CHỌN -->
-<section class="section-featured reveal-section" *ngIf="dsMonNoiBat.length > 0">
+<section class="section-featured" *ngIf="dsMonNoiBat.length > 0">
   <div class="container">
     <div class="section-head-split">
       <div>
@@ -138,7 +150,7 @@
     <div class="featured-grid">
       <article class="dish-card" *ngFor="let mon of dsMonNoiBat">
         <div class="dish-photo-wrap">
-          <img [src]="anhMon(mon)" [alt]="mon.tenMon" loading="lazy" (error)="$any($event.target).src=fallbackImg">
+          <img [src]="anhMon(mon)" [alt]="mon.tenMon" loading="lazy" decoding="async" (error)="$any($event.target).src=fallbackImg">
           <span class="dish-cat-pill">{{ tenDanhMuc(mon.danhMuc) }}</span>
         </div>
         <div class="dish-body">

@@ -3,19 +3,31 @@ import { adminGuard } from './guards/admin.guard';
 import { staffGuard } from './guards/staff.guard';
 import { dangNhapGuard } from './guards/dangnhap.guard';
 import { TrangchuComponent } from './pages/trangchu/trangchu';
-import { ThucDonComponent } from './pages/thuc-don/thuc-don';
-import { DatBanComponent } from './pages/dat-ban/dat-ban';
-import { LichSuDatBanComponent } from './pages/lich-su-dat-ban/lich-su-dat-ban';
-import { DangnhapComponent } from './pages/dangnhap/dangnhap';
+import type { DatBanComponent } from './pages/dat-ban/dat-ban';
 
 const doiLuuDon: CanDeactivateFn<DatBanComponent> = component => !component.dangXuLyDon;
 
 export const routes: Routes = [
   { path: '', component: TrangchuComponent },
-  { path: 'thuc-don', component: ThucDonComponent },
-  { path: 'dat-ban', component: DatBanComponent, canActivate: [dangNhapGuard], canDeactivate: [doiLuuDon] },
-  { path: 'lich-su-dat-ban', component: LichSuDatBanComponent, canActivate: [dangNhapGuard] },
-  { path: 'dang-nhap', component: DangnhapComponent },
+  {
+    path: 'thuc-don',
+    loadComponent: () => import('./pages/thuc-don/thuc-don').then(m => m.ThucDonComponent)
+  },
+  {
+    path: 'dat-ban',
+    canActivate: [dangNhapGuard],
+    canDeactivate: [doiLuuDon],
+    loadComponent: () => import('./pages/dat-ban/dat-ban').then(m => m.DatBanComponent)
+  },
+  {
+    path: 'lich-su-dat-ban',
+    canActivate: [dangNhapGuard],
+    loadComponent: () => import('./pages/lich-su-dat-ban/lich-su-dat-ban').then(m => m.LichSuDatBanComponent)
+  },
+  {
+    path: 'dang-nhap',
+    loadComponent: () => import('./pages/dangnhap/dangnhap').then(m => m.DangnhapComponent)
+  },
   {
     path: 'admin',
     canActivate: [adminGuard],

@@ -6,5 +6,6 @@ export interface MonAn {
   hinh: string;
   moTa: string;
   noiBat: boolean;
+  ngayPhucVu?: string | null;
   conHang: boolean;
 }

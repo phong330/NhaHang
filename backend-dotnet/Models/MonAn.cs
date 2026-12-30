@@ -20,6 +20,8 @@ namespace RestaurantApi.Models
 
         public bool NoiBat { get; set; } = false;
 
+        public DateTime? NgayPhucVu { get; set; }
+
         public bool ConHang { get; set; } = true;
     }
 }

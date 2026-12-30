@@ -137,6 +137,7 @@
             <div class="stat-body">
               <div class="stat-lbl">Doanh thu cọc</div>
               <div class="stat-val">{{ formatGia(thongKe.tongDoanhThuCoc || 0) }}</div>
+              <small *ngIf="thongKe.tongCocChoPhanLoai > 0">{{ formatGia(thongKe.tongCocChoPhanLoai) }} đang chờ phân loại</small>
             </div>
           </div>
         </div>
@@ -229,12 +230,17 @@
                   </span>
                   <button
                     type="button"
-                    *ngIf="don.tienCoc > 0 && don.trangThaiCoc !== 'DaThanhToan' && (don.trangThai !== 'DaHuy' || don.trangThaiCoc === 'HetHan')"
+                    *ngIf="!don.canPhanLoaiCoc && don.tienCoc > 0 && don.trangThaiCoc !== 'DaThanhToan' && (don.trangThai !== 'DaHuy' || don.trangThaiCoc === 'HetHan')"
                     (click)="xacNhanCoc(don)"
                     class="btn-xacnhan-coc"
                     title="Xác nhận đã nhận tiền cọc VietQR">
                     Nhận cọc
                   </button>
+                  <ng-container *ngIf="don.canPhanLoaiCoc">
+                    <small>Cọc cũ cần phân loại</small>
+                    <button type="button" class="btn-xacnhan-coc" (click)="phanLoaiCoc(don, false)">Đơn thật</button>
+                    <button type="button" class="btn-ghost" (click)="phanLoaiCoc(don, true)">Đơn demo</button>
+                  </ng-container>
                 </div>
               </td>
               <td>
@@ -384,6 +390,10 @@
           <div class="form-group">
             <label>Hình ảnh (URL)</label>
             <input type="text" [(ngModel)]="formMon.hinh" class="inp" placeholder="https://...">
+          </div>
+          <div class="form-group">
+            <label for="ngay-mon-hom-nay">Ngày hiển thị ở Món hôm nay</label>
+            <input id="ngay-mon-hom-nay" type="date" [(ngModel)]="formMon.ngayPhucVu" class="inp">
           </div>
           <div class="form-group form-full">
             <label>Mô tả</label>

@@ -1,4 +1,17 @@
 <div class="trang-ket-qua">
+  <div *ngIf="dangKiemTra" class="hop-ket-qua" role="status">
+    <h1>Đang kiểm tra trạng thái cọc</h1>
+  </div>
+
+  <div *ngIf="giaLap" class="hop-ket-qua">
+    <h1>VNPay giả lập</h1>
+    <p>Đây là kết quả thử nghiệm. Hệ thống chưa thu tiền hoặc xác nhận cọc cho đơn này.</p>
+    <div class="nhom-nut-kq">
+      <a routerLink="/lich-su-dat-ban" class="nut-xem-lich-su">Xem lịch sử đặt bàn</a>
+      <a routerLink="/" class="nut-ve-trangchu">Về trang chủ</a>
+    </div>
+  </div>
+
   <!-- THÀNH CÔNG -->
   <div *ngIf="thanhCong" class="hop-ket-qua thanh-cong">
     <div class="icon-ket-qua icon-success" aria-hidden="true">
@@ -18,7 +31,7 @@
   </div>
 
   <!-- THẤT BẠI -->
-  <div *ngIf="!thanhCong" class="hop-ket-qua that-bai">
+  <div *ngIf="!thanhCong && !dangKiemTra && !giaLap" class="hop-ket-qua that-bai">
     <div class="icon-ket-qua icon-error" aria-hidden="true">
       <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
     </div>

@@ -46,11 +46,11 @@ namespace RestaurantApi.Services
 
                 var hienTai = DateTime.Now;
                 var donHetHan = ThoiHanCoc.TimDonHetHan(db.DonDatBans, hienTai).Where(d => d.BanAnId == banAnId);
-                await donHetHan.Where(d => d.VietQrDemo == true || (d.VietQrDemo == null && d.TienCoc > 0))
+                await ThoiHanCoc.LocDonDemo(donHetHan)
                     .ExecuteUpdateAsync(d => d.SetProperty(x => x.TrangThai, "DaHuy")
                         .SetProperty(x => x.TrangThaiCoc, ThoiHanCoc.HetHan), cancellationToken);
 
-                var soDonDaHuy = await ThoiHanCoc.LocDonThat(donHetHan)
+                var soDonDaHuy = await ThoiHanCoc.LocDonVanHanh(donHetHan)
                     .ExecuteUpdateAsync(d => d.SetProperty(x => x.TrangThai, "DaHuy")
                         .SetProperty(x => x.TrangThaiCoc, ThoiHanCoc.HetHan), cancellationToken);
 

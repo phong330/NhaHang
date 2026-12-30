@@ -504,7 +504,8 @@ namespace RestaurantApi.Services
                               "1) Thanh toán tại quầy (tiền cọc 0đ, đơn ở trạng thái Chờ duyệt). " +
                               "2) Chuyển khoản đặt cọc qua mã VietQR tự động theo đúng tiền cọc của bàn đã chọn kèm mã đơn. " +
                               "Sau khi khách chuyển khoản, nhân viên/quản trị viên đối soát và xác nhận đơn sang trạng thái Đã xác nhận. " +
-                              $"Trong {ThoiHanCoc.SoPhutGiuBan} phút từ khi đặt bàn, khách cần chuyển khoản và chọn 'Tôi đã chuyển cọc'. Khi đã báo đúng hạn, bàn tiếp tục được giữ trong lúc nhà hàng đối soát. " +
+                              $"Đơn mới giữ bàn trong {ThoiHanCoc.SoPhutGiuBan} phút. Khách cần chuyển khoản và chọn 'Báo đã chuyển cọc' trước hạn trên mã QR. Nếu cọc chưa được xác nhận khi hết hạn, bàn sẽ được nhả. Nhà hàng vẫn có thể xác nhận cọc chuyển đúng hạn nếu bàn còn trống. " +
+                              "Mã VietQR demo chỉ để quét thử, không chuyển tiền và không giữ bàn. " +
                               "Khách có thể mở lại mã QR còn hạn trong mục 'Lịch sử đặt bàn' -> nút 'Quét mã cọc'."
                 },
                 new()
@@ -514,8 +515,8 @@ namespace RestaurantApi.Services
                     Category = "ChinhSach",
                     Content = "Mỗi lượt đặt bàn được giữ chỗ trong khung 2 tiếng kể từ giờ hẹn đến. " +
                               "Hệ thống không nhận đặt bàn cho thời gian đã qua. " +
-                              "Đơn ở trạng thái 'Chờ duyệt' có thể hủy trực tiếp tại 'Lịch sử đặt bàn'. " +
-                              "Cần thay đổi đơn đã xác nhận vui lòng gọi hotline 0256 3823 4567."
+                              "Khách có thể tự hủy đơn 'Chờ duyệt' chưa báo chuyển cọc hoặc thanh toán cọc nếu còn ít nhất 2 giờ trước giờ đến. " +
+                              "Cần thay đổi sát giờ hoặc khi đã xác nhận, vui lòng gọi hotline 0256 3823 4567."
                 },
                 new()
                 {

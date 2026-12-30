@@ -1,8 +1,11 @@
 using System.Globalization;
 using System.Net.Mail;
 using System.Security.Claims;
+using System.Security.Cryptography;
+using System.Text;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.BearerToken;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Data.SqlClient;
 using Microsoft.Extensions.Options;
@@ -16,22 +19,32 @@ namespace RestaurantApi.Controllers
     public class TaiKhoanController : ControllerBase
     {
         private const string MatKhauDanhDauTaiKhoanGoogle = "GOOGLE";
+        private static readonly object ThamSoNguoiDung = new();
+        private static readonly PasswordHasher<object> BoBamMatKhau = new();
         private readonly IConfiguration _cfg;
         private readonly IOptionsMonitor<BearerTokenOptions> _bearerOptions;
-        private string GoogleClientId
+        private string? GoogleClientId
         {
             get
             {
-                const string defaultId = "596669911736-08pl881v6paa1cnb3pu65k2unav8s05h.apps.googleusercontent.com";
                 var c1 = _cfg["Authentication:Google:ClientId"];
                 if (!string.IsNullOrWhiteSpace(c1) && !c1.StartsWith("YOUR_", StringComparison.OrdinalIgnoreCase))
                     return c1.Trim();
                 var c2 = _cfg["GoogleSettings:ClientId"];
                 if (!string.IsNullOrWhiteSpace(c2) && !c2.StartsWith("YOUR_", StringComparison.OrdinalIgnoreCase))
                     return c2.Trim();
-                return defaultId;
+                return null;
             }
         }
+
+        private bool ChoPhepGoogle(string? origin) =>
+            !string.IsNullOrWhiteSpace(origin) &&
+            _cfg.GetSection("Authentication:Google:AllowedOrigins").GetChildren()
+                .Any(item => string.Equals(item.Value?.TrimEnd('/'), origin, StringComparison.OrdinalIgnoreCase));
+
+        [HttpGet("google-config")]
+        public IActionResult CauHinhDangNhapGoogle([FromQuery] string? origin) =>
+            Ok(new { clientId = ChoPhepGoogle(origin) ? GoogleClientId : null });
 
         public TaiKhoanController(IConfiguration cfg, IOptionsMonitor<BearerTokenOptions> bearerOptions)
         {
@@ -129,12 +142,12 @@ namespace RestaurantApi.Controllers
 
             string vaiTro = dto.VaiTro is "Admin" or "Staff" or "Customer" ? dto.VaiTro : "Customer";
 
-            using var cmd = new SqlCommand(@"INSERT INTO TaiKhoan(HoTen,Email,SoDienThoai,MatKhau,VaiTro,TrangThai)
-                OUTPUT INSERTED.Id VALUES(@HoTen,@Email,@SDT,@MK,@VaiTro,N'HoatDong')", conn);
+            using var cmd = new SqlCommand(@"INSERT INTO TaiKhoan(HoTen,Email,SoDienThoai,MatKhau,MatKhauDaBam,VaiTro,TrangThai)
+                OUTPUT INSERTED.Id VALUES(@HoTen,@Email,@SDT,@MK,1,@VaiTro,N'HoatDong')", conn);
             cmd.Parameters.AddWithValue("@HoTen", dto.HoTen.Trim());
             cmd.Parameters.AddWithValue("@Email", email);
             cmd.Parameters.AddWithValue("@SDT", dto.SoDienThoai?.Trim() ?? "");
-            cmd.Parameters.AddWithValue("@MK", matKhau);
+            cmd.Parameters.AddWithValue("@MK", BoBamMatKhau.HashPassword(ThamSoNguoiDung, matKhau));
             cmd.Parameters.AddWithValue("@VaiTro", vaiTro);
             int id = Convert.ToInt32(cmd.ExecuteScalar());
 
@@ -249,12 +262,12 @@ namespace RestaurantApi.Controllers
             if (Convert.ToInt32(check.ExecuteScalar()) > 0)
                 return BadRequest(new { message = "Email đã tồn tại!" });
 
-            using var cmd = new SqlCommand(@"INSERT INTO TaiKhoan(HoTen,Email,SoDienThoai,MatKhau,VaiTro,TrangThai)
-                OUTPUT INSERTED.Id VALUES(@HoTen,@Email,@SDT,@MK,N'Customer',N'HoatDong')", conn);
+            using var cmd = new SqlCommand(@"INSERT INTO TaiKhoan(HoTen,Email,SoDienThoai,MatKhau,MatKhauDaBam,VaiTro,TrangThai)
+                OUTPUT INSERTED.Id VALUES(@HoTen,@Email,@SDT,@MK,1,N'Customer',N'HoatDong')", conn);
             cmd.Parameters.AddWithValue("@HoTen", dto.HoTen.Trim());
             cmd.Parameters.AddWithValue("@Email", email);
             cmd.Parameters.AddWithValue("@SDT", dto.SoDienThoai?.Trim() ?? "");
-            cmd.Parameters.AddWithValue("@MK", dto.MatKhau.Trim());
+            cmd.Parameters.AddWithValue("@MK", BoBamMatKhau.HashPassword(ThamSoNguoiDung, dto.MatKhau.Trim()));
             int id = Convert.ToInt32(cmd.ExecuteScalar());
             return Ok(new { message = "Đăng ký thành công!", id });
         }
@@ -268,15 +281,19 @@ namespace RestaurantApi.Controllers
 
             using var conn = new SqlConnection(_cfg.GetConnectionString("NhaHangDb"));
             conn.Open();
-            using var cmd = new SqlCommand(@"SELECT Id,HoTen,Email,SoDienThoai,VaiTro,TrangThai FROM TaiKhoan
-                WHERE LOWER(LTRIM(RTRIM(Email)))=@Email AND LTRIM(RTRIM(MatKhau))=@MK
-                AND LTRIM(RTRIM(MatKhau)) COLLATE Latin1_General_100_BIN2 <> @DanhDauGoogle", conn);
+            using var cmd = new SqlCommand(@"SELECT Id,HoTen,Email,SoDienThoai,VaiTro,TrangThai,MatKhau,MatKhauDaBam
+                FROM TaiKhoan WHERE LOWER(LTRIM(RTRIM(Email)))=@Email", conn);
             cmd.Parameters.AddWithValue("@Email", dto.Email.Trim().ToLower());
-            cmd.Parameters.AddWithValue("@MK", dto.MatKhau.Trim());
-            cmd.Parameters.AddWithValue("@DanhDauGoogle", MatKhauDanhDauTaiKhoanGoogle);
             using var r = cmd.ExecuteReader();
             if (r.Read())
             {
+                string matKhau = dto.MatKhau.Trim();
+                string matKhauDaLuu = (string)r["MatKhau"];
+                bool daBam = (bool)r["MatKhauDaBam"];
+                var ketQua = KiemTraMatKhau(matKhau, matKhauDaLuu, daBam);
+                if (ketQua == PasswordVerificationResult.Failed)
+                    return Unauthorized(new { message = "Email hoặc mật khẩu không đúng!" });
+
                 string trangThai = r["TrangThai"] != DBNull.Value ? r["TrangThai"].ToString()! : "HoatDong";
                 if (trangThai == "BiKhoa")
                 {
@@ -284,25 +301,59 @@ namespace RestaurantApi.Controllers
                 }
 
                 int id = Convert.ToInt32(r["Id"]);
-                return TraKetQuaDangNhap(id, new {
+                var user = new {
                     id, hoTen = r["HoTen"], email = r["Email"], soDienThoai = r["SoDienThoai"],
                     vaiTro = r["VaiTro"], trangThai
-                }, "Đăng nhập thành công!");
+                };
+                r.Close();
+
+                if (ketQua == PasswordVerificationResult.SuccessRehashNeeded)
+                {
+                    using var update = new SqlCommand(@"UPDATE TaiKhoan SET MatKhau=@Moi, MatKhauDaBam=1
+                        WHERE Id=@Id AND MatKhauDaBam=@DaBam AND MatKhau COLLATE Latin1_General_100_BIN2=@Cu", conn);
+                    update.Parameters.AddWithValue("@Id", id);
+                    update.Parameters.AddWithValue("@DaBam", daBam);
+                    update.Parameters.AddWithValue("@Cu", matKhauDaLuu);
+                    update.Parameters.AddWithValue("@Moi", BoBamMatKhau.HashPassword(ThamSoNguoiDung, matKhau));
+                    update.ExecuteNonQuery();
+                }
+
+                return TraKetQuaDangNhap(id, user, "Đăng nhập thành công!");
             }
             return Unauthorized(new { message = "Email hoặc mật khẩu không đúng!" });
+        }
+
+        private static PasswordVerificationResult KiemTraMatKhau(string matKhau, string daLuu, bool daBam)
+        {
+            if (daBam)
+            {
+                try { return BoBamMatKhau.VerifyHashedPassword(ThamSoNguoiDung, daLuu, matKhau); }
+                catch (FormatException) { return PasswordVerificationResult.Failed; }
+            }
+
+            string cu = daLuu.Trim(' ');
+            return cu != MatKhauDanhDauTaiKhoanGoogle &&
+                CryptographicOperations.FixedTimeEquals(Encoding.UTF8.GetBytes(cu), Encoding.UTF8.GetBytes(matKhau))
+                ? PasswordVerificationResult.SuccessRehashNeeded
+                : PasswordVerificationResult.Failed;
         }
 
         // POST /api/TaiKhoan/dang-nhap-google
         [HttpPost("dang-nhap-google")]
         public async Task<IActionResult> DangNhapGoogle([FromBody] GoogleDto dto)
         {
+            var origin = Request.Headers.Origin.FirstOrDefault() ?? $"{Request.Scheme}://{Request.Host}";
+            var clientId = GoogleClientId;
+            if (clientId == null || !ChoPhepGoogle(origin))
+                return StatusCode(403, new { message = "Đăng nhập Google chưa được bật cho địa chỉ này." });
+
             if (string.IsNullOrWhiteSpace(dto.IdToken))
                 return BadRequest(new { message = "Thiếu mã xác thực Google!" });
 
             try
             {
                 var payload = await GoogleJsonWebSignature.ValidateAsync(dto.IdToken,
-                    new GoogleJsonWebSignature.ValidationSettings { Audience = new[] { GoogleClientId } });
+                    new GoogleJsonWebSignature.ValidationSettings { Audience = new[] { clientId } });
                 if (!payload.EmailVerified || string.IsNullOrWhiteSpace(payload.Email))
                     return Unauthorized(new { message = "Email Google chưa được xác minh!" });
 

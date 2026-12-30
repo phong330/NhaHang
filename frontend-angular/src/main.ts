@@ -1,7 +1,6 @@
 import { bootstrapApplication } from '@angular/platform-browser';
 import { provideRouter, RouterOutlet, Router, NavigationEnd, withInMemoryScrolling } from '@angular/router';
 import { provideHttpClient } from '@angular/common/http';
-import { provideAnimations } from '@angular/platform-browser/animations';
 import { Component, provideZoneChangeDetection } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { filter } from 'rxjs';
@@ -22,7 +21,11 @@ import { ThemeService } from './app/services/theme.service';
         <router-outlet></router-outlet>
       </main>
       <app-chan-trang *ngIf="!laTrangAdmin"></app-chan-trang>
-      <app-chatbot *ngIf="!laTrangAdmin"></app-chatbot>
+      @if (!laTrangAdmin) {
+        @defer (on idle) {
+          <app-chatbot></app-chatbot>
+        }
+      }
     </div>
   `,
   styles: [`
@@ -77,7 +80,6 @@ bootstrapApplication(AppComponent, {
   providers: [
     provideZoneChangeDetection({ eventCoalescing: true }),
     provideRouter(routes, withInMemoryScrolling({ scrollPositionRestoration: 'top' })),
-    provideHttpClient(),
-    provideAnimations()
+    provideHttpClient()
   ]
 });

@@ -48,14 +48,14 @@ namespace RestaurantApi.Services
         }
 
         public static IQueryable<DonDatBan> DonDangPhucVu(IQueryable<DonDatBan> don, DateTime homNay) =>
-            ThoiHanCoc.LocDonThat(don).Where(d => d.TrangThai == "DangAn" &&
+            ThoiHanCoc.LocDonVanHanh(don).Where(d => d.TrangThai == "DangAn" &&
                 (d.BatDauPhucVuLuc ?? d.NgayDen) >= homNay);
 
         public static IQueryable<BanAn> BanDangPhucVuHomNay(AppDbContext db, DateTime hienTai)
         {
             var homNay = hienTai.Date;
             var dangAn = DonDangPhucVu(db.DonDatBans, homNay);
-            var donCu = ThoiHanCoc.LocDonThat(db.DonDatBans).Where(d => d.TrangThai == "DangAn" &&
+            var donCu = ThoiHanCoc.LocDonVanHanh(db.DonDatBans).Where(d => d.TrangThai == "DangAn" &&
                 (d.BatDauPhucVuLuc ?? d.NgayDen) < homNay);
             return db.BanAns.Where(b => dangAn.Any(d => d.BanAnId == b.Id) ||
                 (b.TrangThai == "DangPhucVu" &&

@@ -37,6 +37,8 @@ namespace RestaurantApi.Models
         public string TrangThaiCoc { get; set; } = "ChuaThanhToan";
 
         public bool? VietQrDemo { get; set; }
+        public bool DaPhanLoaiCoc { get; set; }
+        public DateTime? HanCocLuc { get; set; }
         public string? VietQrMaNganHang { get; set; }
         public string? VietQrTenNganHang { get; set; }
         public string? VietQrSoTaiKhoan { get; set; }

@@ -27,15 +27,17 @@ namespace RestaurantApi.Controllers
         {
             var q = _db.MonAns.AsNoTracking().AsQueryable();
 
-            if (!string.IsNullOrEmpty(danhMuc) && danhMuc != "TatCa")
+            if (danhMuc == "HomNay")
+                q = q.Where(m => m.ConHang && m.NgayPhucVu == LichDatBan.GioHienTai().Date);
+            else if (!string.IsNullOrEmpty(danhMuc) && danhMuc != "TatCa")
                 q = q.Where(m => m.DanhMuc == danhMuc);
 
             if (!string.IsNullOrWhiteSpace(tuKhoa))
             {
-                var kw = tuKhoa.Trim().ToLower();
+                var kw = tuKhoa.Trim().ToLowerInvariant().Replace('đ', 'd');
                 q = q.Where(m =>
-                    m.TenMon.ToLower().Contains(kw) ||
-                    (m.MoTa != null && m.MoTa.ToLower().Contains(kw)));
+                    EF.Functions.Collate(m.TenMon.ToLower().Replace("đ", "d"), "Latin1_General_100_CI_AI").Contains(kw) ||
+                    (m.MoTa != null && EF.Functions.Collate(m.MoTa.ToLower().Replace("đ", "d"), "Latin1_General_100_CI_AI").Contains(kw)));
             }
 
             q = sapXep switch
@@ -46,7 +48,7 @@ namespace RestaurantApi.Controllers
             };
 
             var ds = await q
-                .Select(m => new { m.Id, m.TenMon, m.DanhMuc, m.Gia, m.Hinh, m.MoTa, m.NoiBat, m.ConHang })
+                .Select(m => new { m.Id, m.TenMon, m.DanhMuc, m.Gia, m.Hinh, m.MoTa, m.NoiBat, m.ConHang, m.NgayPhucVu })
                 .ToListAsync();
             return Ok(ds);
         }
@@ -94,6 +96,7 @@ namespace RestaurantApi.Controllers
                 Hinh = dto.Hinh?.Trim() ?? "",
                 MoTa = dto.MoTa?.Trim() ?? "",
                 NoiBat = dto.NoiBat,
+                NgayPhucVu = dto.NgayPhucVu?.ToDateTime(TimeOnly.MinValue),
                 ConHang = dto.ConHang
             };
             _db.MonAns.Add(mon);
@@ -126,6 +129,8 @@ namespace RestaurantApi.Controllers
             mon.Hinh = dto.Hinh?.Trim() ?? "";
             mon.MoTa = dto.MoTa?.Trim() ?? "";
             mon.NoiBat = dto.NoiBat;
+            if (dto.CoNgayPhucVu)
+                mon.NgayPhucVu = dto.NgayPhucVu?.ToDateTime(TimeOnly.MinValue);
             mon.ConHang = dto.ConHang;
 
             await _db.SaveChangesAsync();
@@ -154,12 +159,24 @@ namespace RestaurantApi.Controllers
 
     public class MonAnDto
     {
+        private DateOnly? _ngayPhucVu;
+
         public string TenMon { get; set; } = "";
         public string DanhMuc { get; set; } = "MonChinh";
         public decimal Gia { get; set; }
         public string? Hinh { get; set; }
         public string? MoTa { get; set; }
         public bool NoiBat { get; set; }
+        public DateOnly? NgayPhucVu
+        {
+            get => _ngayPhucVu;
+            set
+            {
+                _ngayPhucVu = value;
+                CoNgayPhucVu = true;
+            }
+        }
+        internal bool CoNgayPhucVu { get; private set; }
         public bool ConHang { get; set; } = true;
     }
 }

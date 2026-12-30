@@ -163,12 +163,25 @@ namespace RestaurantApi.Controllers
             if (dto.TienCoc < 0)
                 return BadRequest(new { thongBao = "Tiền cọc không được âm!" });
 
+            await using var tx = await _context.Database.BeginTransactionAsync(IsolationLevel.ReadCommitted);
+            if (!await _context.KhoaDatBanAsync(id))
+                return Conflict(new { thongBao = "Bàn đang được xử lý. Vui lòng thử lại sau giây lát!" });
+
             var ban = await _context.BanAns.FindAsync(id);
             if (ban == null)
                 return NotFound(new { thongBao = "Không tìm thấy bàn!" });
 
             if (dto.TienCoc != ban.TienCoc && !decimal.IsInteger(dto.TienCoc))
                 return BadRequest(new { thongBao = "Tiền cọc phải là số nguyên theo đơn vị đồng!" });
+
+            if (dto.SucChua < ban.SucChua)
+            {
+                var hienTai = LichDatBan.GioHienTai();
+                var donGiuBan = LichDatBan.DonGiuBanHienTai(_context, hienTai, DateTime.Now);
+                if (await donGiuBan.AnyAsync(d => d.BanAnId == id && d.SoNguoi > dto.SucChua &&
+                    (d.TrangThai == "DangAn" || d.NgayDen.AddHours(2) > hienTai)))
+                    return Conflict(new { thongBao = "Bàn có đơn còn hiệu lực vượt sức chứa mới. Vui lòng xử lý đơn trước khi giảm số ghế!" });
+            }
 
             string loai = !string.IsNullOrWhiteSpace(dto.Loai) && LoaiBanHopLe.Contains(dto.Loai.Trim())
                 ? dto.Loai.Trim()
@@ -182,6 +195,7 @@ namespace RestaurantApi.Controllers
             ban.TienCoc = dto.TienCoc;
 
             await _context.SaveChangesAsync();
+            await tx.CommitAsync();
             return Ok(new { thongBao = "Cập nhật bàn thành công!" });
         }
 

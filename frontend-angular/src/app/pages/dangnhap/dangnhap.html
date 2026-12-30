@@ -16,8 +16,9 @@
         </div>
         <button type="submit" class="nut-auth">Đăng nhập</button>
       </form>
-      <div class="divider"><span>Hoặc</span></div>
-      <div id="google-btn" style="display:flex;justify-content:center;"></div>
+      <div *ngIf="hienNutGoogle" class="divider"><span>Hoặc</span></div>
+      <div #nutGoogle id="google-btn" style="display:flex;justify-content:center;"></div>
+      <p *ngIf="thongBaoGoogle" class="sub-auth" role="status">{{ thongBaoGoogle }}</p>
       <p class="link-chuyen">Chưa có tài khoản? <a href="#" (click)="$event.preventDefault(); dangMoDangKy=true">Đăng ký</a></p>
     </div>
 

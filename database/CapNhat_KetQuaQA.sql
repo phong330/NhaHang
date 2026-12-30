@@ -1,0 +1,20 @@
+USE NhaHangDB;
+GO
+
+SET XACT_ABORT ON;
+BEGIN TRANSACTION;
+
+IF COL_LENGTH('dbo.TaiKhoan', 'MatKhauDaBam') IS NULL
+    ALTER TABLE dbo.TaiKhoan ADD MatKhauDaBam BIT NOT NULL CONSTRAINT DF_TaiKhoan_MatKhauDaBam DEFAULT 0;
+
+IF COL_LENGTH('dbo.DonDatBan', 'DaPhanLoaiCoc') IS NULL
+    ALTER TABLE dbo.DonDatBan ADD DaPhanLoaiCoc BIT NOT NULL CONSTRAINT DF_DonDatBan_DaPhanLoaiCoc DEFAULT 0;
+
+IF COL_LENGTH('dbo.DonDatBan', 'HanCocLuc') IS NULL
+    ALTER TABLE dbo.DonDatBan ADD HanCocLuc DATETIME2 NULL;
+
+IF COL_LENGTH('dbo.MonAn', 'NgayPhucVu') IS NULL
+    ALTER TABLE dbo.MonAn ADD NgayPhucVu DATE NULL;
+
+COMMIT TRANSACTION;
+GO

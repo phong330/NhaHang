@@ -108,12 +108,13 @@
                   </span>
                   <button
                     type="button"
-                    *ngIf="don.tienCoc > 0 && don.trangThaiCoc !== 'DaThanhToan' && (don.trangThai !== 'DaHuy' || don.trangThaiCoc === 'HetHan')"
+                    *ngIf="!don.canPhanLoaiCoc && don.tienCoc > 0 && don.trangThaiCoc !== 'DaThanhToan' && (don.trangThai !== 'DaHuy' || don.trangThaiCoc === 'HetHan')"
                     (click)="xacNhanCoc(don)"
                     class="btn-xacnhan-coc"
                     title="Xác nhận đã nhận tiền cọc VietQR">
                     Nhận cọc
                   </button>
+                  <small *ngIf="don.canPhanLoaiCoc">Cọc cũ chờ quản trị phân loại</small>
                 </div>
               </td>
               <td>
@@ -183,11 +184,12 @@
               </span>
               <button
                 type="button"
-                *ngIf="chiTietDon.tienCoc > 0 && chiTietDon.trangThaiCoc !== 'DaThanhToan' && (chiTietDon.trangThai !== 'DaHuy' || chiTietDon.trangThaiCoc === 'HetHan')"
+                *ngIf="!chiTietDon.canPhanLoaiCoc && chiTietDon.tienCoc > 0 && chiTietDon.trangThaiCoc !== 'DaThanhToan' && (chiTietDon.trangThai !== 'DaHuy' || chiTietDon.trangThaiCoc === 'HetHan')"
                 (click)="xacNhanCoc(chiTietDon)"
                 class="btn-xacnhan-coc">
                 Xác nhận đã nhận cọc
               </button>
+              <small *ngIf="chiTietDon.canPhanLoaiCoc">Cọc cũ chờ quản trị phân loại</small>
             </span>
           </div>
           <div class="info-row" *ngIf="chiTietDon.ghiChu">
