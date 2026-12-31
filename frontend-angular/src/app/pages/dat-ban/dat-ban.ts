@@ -436,11 +436,36 @@ export class DatBanComponent {
     this.cdr.detectChanges();
   }
 
+  get batBuocDatCoc(): boolean {
+    if (this.tamTinhServer?.batBuocCoc !== undefined) {
+      return this.tamTinhServer.batBuocCoc;
+    }
+    if (!this.banDaChon || (this.banDaChon.tienCoc || 0) <= 0) return false;
+    const soNguoi = Number(this.formThongTin?.get('soNguoi')?.value) || 1;
+    return this.laVip(this.banDaChon.loai) || soNguoi >= 6 || (this.banDaChon.sucChua || 0) >= 6 || this.monDaChon.length > 0;
+  }
+
+  get lyDoBatBuocCoc(): string {
+    if (this.tamTinhServer?.lyDoBatBuocCoc) return this.tamTinhServer.lyDoBatBuocCoc;
+    if (!this.banDaChon || (this.banDaChon.tienCoc || 0) <= 0) return '';
+    const soNguoi = Number(this.formThongTin?.get('soNguoi')?.value) || 1;
+    const lyDo: string[] = [];
+    if (this.laVip(this.banDaChon.loai)) lyDo.push('phòng VIP');
+    if (soNguoi >= 6 || (this.banDaChon.sucChua || 0) >= 6) lyDo.push('bàn lớn / đoàn từ 6 khách');
+    if (this.monDaChon.length > 0) lyDo.push('có đặt món trước');
+    return lyDo.length > 0
+      ? `Đơn này bắt buộc đặt cọc VietQR (${lyDo.join(', ')}) để đảm bảo giữ bàn và chuẩn bị món.`
+      : '';
+  }
+
   sangBuoc4() {
     if (!this.banDaChon) {
       this.buoc = 2;
       this.cuonLenDau();
       return;
+    }
+    if (this.batBuocDatCoc) {
+      this.phuongThucThanhToan = 'qr';
     }
     this.buoc = 4;
     this.cuonLenDau();
@@ -450,6 +475,7 @@ export class DatBanComponent {
 
   doiPhuongThucThanhToan(phuongThuc: 'taiquan' | 'qr') {
     if (this.dangTai || this.choKetQuaDatBan || this.idDonDaLuu !== null) return;
+    if (phuongThuc === 'taiquan' && this.batBuocDatCoc) return;
     this.phuongThucThanhToan = phuongThuc;
     this.capNhatTamTinhTuBackend();
   }
@@ -462,13 +488,17 @@ export class DatBanComponent {
     this.loiTamTinh = '';
     const payload = {
       banAnId: this.banDaChon.id,
-      phuongThucThanhToan: this.phuongThucThanhToan,
+      soNguoi: Number(this.formThongTin?.get('soNguoi')?.value) || 1,
+      phuongThucThanhToan: this.batBuocDatCoc ? 'qr' : this.phuongThucThanhToan,
       danhSachMon: this.monDaChon.map(x => ({ monAnId: x.mon.id, soLuong: x.soLuong, donGia: x.mon.gia }))
     };
     this.datbanService.tinhTamTinh(payload).subscribe({
       next: res => {
         if (soYeuCau !== this.soYeuCauTamTinh) return;
         this.tamTinhServer = res;
+        if (res.batBuocCoc) {
+          this.phuongThucThanhToan = 'qr';
+        }
         this.dangTinhTamTinh = false;
         this.cdr.detectChanges();
       },
@@ -692,7 +722,7 @@ export class DatBanComponent {
         this.cdr.detectChanges();
         const msg = err.error?.thongBao || 'Đặt bàn thất bại!';
         alert(msg);
-        if (err.status === 409) {
+        if (err.status === 409 && err.error?.maLoi !== 'vuot-gioi-han-khong-coc') {
           this.banDaChon = null;
           this.tamTinhServer = null;
           this.timBanTrong();

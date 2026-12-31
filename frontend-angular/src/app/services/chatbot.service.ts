@@ -25,10 +25,32 @@ export interface ChatbotDishCard {
   conHang: boolean;
 }
 
+export interface ChatbotTableCard {
+  id: number;
+  maBan: string;
+  tenBan: string;
+  loai: string;
+  khuVucTen: string;
+  sucChua: number;
+  tienCoc: number;
+  hinh: string;
+  moTa: string;
+}
+
+export interface ChatbotBookingContext {
+  ngay?: string;
+  gio?: string;
+  soNguoi?: number;
+  khuVuc?: string;
+}
+
 export interface ChatbotResponse {
   reply: string;
   intent?: string;
   dishes?: ChatbotDishCard[];
+  tables?: ChatbotTableCard[];
+  bookingContext?: ChatbotBookingContext | null;
+  estimatedTotal?: number | null;
   sources?: string[];
   toolsCalled?: string[];
   suggestions?: string[];

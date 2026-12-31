@@ -12,6 +12,9 @@ namespace RestaurantApi.Services
         public string FunctionName { get; set; } = "";
         public object ResponsePayload { get; set; } = new { };
         public List<ChatbotDishCardDto> DishCards { get; set; } = new();
+        public List<ChatbotTableCardDto> TableCards { get; set; } = new();
+        public ChatbotBookingContextDto? BookingContext { get; set; }
+        public decimal? EstimatedTotal { get; set; }
         public string? SourceLabel { get; set; }
         public string StatusMessage { get; set; } = "";
     }
@@ -156,11 +159,11 @@ namespace RestaurantApi.Services
 
         public static string GetStatusTextForTool(string functionName) => functionName switch
         {
-            "search_menu" => "Đang tra cứu thực đơn thực tế từ SQL Server...",
-            "get_menu_categories" => "Đang tổng hợp danh mục món ăn...",
-            "suggest_menu_by_budget" => "Đang tính toán thực đơn tối ưu theo ngân sách...",
-            "check_table_availability" => "Đang kiểm tra lịch bàn trống trực tiếp...",
-            _ => "Đang truy xuất dữ liệu nhà hàng..."
+            "search_menu" => "Đang tìm món phù hợp trong thực đơn...",
+            "get_menu_categories" => "Đang xem danh mục món ăn...",
+            "suggest_menu_by_budget" => "Đang gợi ý thực đơn theo ngân sách...",
+            "check_table_availability" => "Đang kiểm tra bàn trống theo khung giờ...",
+            _ => "Đang kiểm tra thông tin nhà hàng..."
         };
 
         public async Task<ToolExecutionResult> ExecuteAsync(string functionName, JsonElement args, CancellationToken ct = default)
@@ -401,6 +404,7 @@ namespace RestaurantApi.Services
                 SourceLabel = "Gợi ý Thực đơn theo ngân sách SQL Server (Function Calling)",
                 StatusMessage = GetStatusTextForTool("suggest_menu_by_budget"),
                 DishCards = cards,
+                EstimatedTotal = total,
                 ResponsePayload = new
                 {
                     soKhach = guests,
@@ -493,11 +497,22 @@ namespace RestaurantApi.Services
                 .Where(b => string.IsNullOrEmpty(area) || string.Equals(b.Loai, area, StringComparison.OrdinalIgnoreCase))
                 .ToList();
 
+            var tableCards = available.Take(4).Select(ToTableCard).ToList();
+            var bookingContext = new ChatbotBookingContextDto
+            {
+                Ngay = parsedDate.ToString("yyyy-MM-dd"),
+                Gio = $"{parsedTime.Hours:D2}:{parsedTime.Minutes:D2}",
+                SoNguoi = guests,
+                KhuVuc = string.IsNullOrEmpty(area) ? "TatCa" : area
+            };
+
             return new ToolExecutionResult
             {
                 FunctionName = "check_table_availability",
                 SourceLabel = "Kiểm tra Bàn trống trực tiếp SQL Server (Function Calling)",
                 StatusMessage = GetStatusTextForTool("check_table_availability"),
+                TableCards = tableCards,
+                BookingContext = bookingContext,
                 ResponsePayload = new
                 {
                     hopLe = true,
@@ -515,6 +530,30 @@ namespace RestaurantApi.Services
                     })
                 }
             };
+        }
+
+        private static ChatbotTableCardDto ToTableCard(BanAn b) => new()
+        {
+            Id = b.Id,
+            MaBan = ExtractTableCode(b),
+            TenBan = b.TenBan,
+            Loai = b.Loai,
+            KhuVucTen = MapTableArea(b.Loai),
+            SucChua = b.SucChua,
+            TienCoc = b.TienCoc,
+            Hinh = b.Hinh,
+            MoTa = b.MoTa
+        };
+
+        private static string ExtractTableCode(BanAn b)
+        {
+            var match = System.Text.RegularExpressions.Regex.Match(b.TenBan ?? "", @"\b(B\d{1,3})\b",
+                System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+            if (match.Success && int.TryParse(match.Groups[1].Value.Substring(1), out var num))
+            {
+                return $"B{num:D2}";
+            }
+            return $"B{b.Id:D2}";
         }
 
         private static ChatbotDishCardDto ToDishCard(MonAn m) => new()

@@ -21,22 +21,30 @@ namespace RestaurantApi.Services
     {
         private readonly GeminiService _gemini;
         private readonly ChatbotToolExecutor _toolExecutor;
+        private readonly IWebHostEnvironment _env;
+        private readonly IConfiguration _config;
         private readonly ILogger<RagService> _logger;
 
-        // Cache embedding cho kho tri thức tĩnh + cache embedding cho câu hỏi người dùng để tối ưu quota & tốc độ
+        // Cache embedding cho kho tri thức (tự nạp lại khi file Word thay đổi) + cache embedding câu hỏi người dùng
         private static readonly SemaphoreSlim _indexLock = new(1, 1);
         private static List<KnowledgeChunk>? _cachedChunks;
         private static bool _embeddingsReady = false;
+        private static string? _loadedDocxPath;
+        private static DateTime _loadedDocxWriteUtc = DateTime.MinValue;
         private static readonly ConcurrentDictionary<string, float[]> _queryEmbeddingCache = new();
         private const int MaxQueryCacheEntries = 200;
 
         public RagService(
             GeminiService gemini,
             ChatbotToolExecutor toolExecutor,
+            IWebHostEnvironment env,
+            IConfiguration config,
             ILogger<RagService> logger)
         {
             _gemini = gemini;
             _toolExecutor = toolExecutor;
+            _env = env;
+            _config = config;
             _logger = logger;
         }
 
@@ -82,6 +90,9 @@ namespace RestaurantApi.Services
             var tools = ChatbotToolExecutor.GetGeminiToolDeclarations();
 
             var collectedDishes = new List<ChatbotDishCardDto>();
+            var collectedTables = new List<ChatbotTableCardDto>();
+            ChatbotBookingContextDto? bookingContext = null;
+            decimal? estimatedTotal = null;
             var toolsCalled = new List<string>();
             bool usedLiveDb = false;
 
@@ -135,6 +146,24 @@ namespace RestaurantApi.Services
                         }
                     }
 
+                    foreach (var tCard in execResult.TableCards)
+                    {
+                        if (!collectedTables.Any(t => t.Id == tCard.Id))
+                        {
+                            collectedTables.Add(tCard);
+                        }
+                    }
+
+                    if (execResult.BookingContext != null)
+                    {
+                        bookingContext = execResult.BookingContext;
+                    }
+
+                    if (execResult.EstimatedTotal.HasValue)
+                    {
+                        estimatedTotal = execResult.EstimatedTotal;
+                    }
+
                     functionResponseParts.Add(new
                     {
                         functionResponse = new
@@ -171,14 +200,22 @@ namespace RestaurantApi.Services
                 }
             }
 
-            // Giới hạn tối đa 6 thẻ món ăn gọn đẹp trong 1 tin nhắn
+            // Giới hạn tối đa 6 thẻ món ăn và 4 thẻ bàn gọn đẹp trong 1 tin nhắn
             var dishCards = collectedDishes.Take(6).ToList();
+            var tableCards = collectedTables.Take(4).ToList();
+            if (!estimatedTotal.HasValue && dishCards.Count > 1 && toolsCalled.Contains("suggest_menu_by_budget"))
+            {
+                estimatedTotal = dishCards.Sum(d => d.Gia);
+            }
 
             return new ChatbotResponseDto
             {
                 Reply = finalReply,
                 Intent = intent,
                 Dishes = dishCards,
+                Tables = tableCards,
+                BookingContext = bookingContext,
+                EstimatedTotal = estimatedTotal,
                 Sources = sources.Distinct().ToList(),
                 ToolsCalled = toolsCalled.Distinct().ToList(),
                 Suggestions = BuildFollowUpSuggestions(intent, toolsCalled),
@@ -188,24 +225,25 @@ namespace RestaurantApi.Services
         }
 
         private static string BuildSystemInstruction() => """
-            Bạn là Trợ lý AI chính thức của Nhà hàng Phương Nam (TP. Quy Nhơn, Bình Định).
+            Bạn là Trợ lý thân thiện của Nhà hàng Phương Nam (TP. Quy Nhơn, Bình Định).
             NHIỆM VỤ:
-            - Tư vấn món ăn, giá tiền, danh mục và gợi ý thực đơn theo số lượng khách, ngân sách và sở thích.
-            - Kiểm tra bàn trống thực tế theo ngày, giờ, số khách và khu vực.
-            - Hướng dẫn quy trình đặt bàn 4 bước, đặt cọc VietQR và cách sử dụng website.
+            - Tư vấn món ăn nổi bật, tìm món theo sở thích và giá tiền.
+            - Gợi ý thực đơn cân đối theo số khách và ngân sách, nêu rõ tổng tiền dự kiến.
+            - Kiểm tra bàn trống theo ngày, giờ, số khách và khu vực.
+            - Hướng dẫn đặt bàn 4 bước, chính sách đặt cọc VietQR và giải đáp thông tin nhà hàng.
 
-            CÁCH SỬ DỤNG CÔNG CỤ (FUNCTION CALLING):
-            - Khi khách hỏi về món ăn, giá tiền, món nổi bật, món chay, hải sản, đồ uống... -> BẮT BUỘC gọi hàm `search_menu` hoặc `get_menu_categories`.
-            - Khi khách nhờ gợi ý thực đơn theo ngân sách và số lượng khách -> BẮT BUỘC gọi hàm `suggest_menu_by_budget`.
-            - Khi khách hỏi bàn trống, đặt bàn theo ngày/giờ/số người -> BẮT BUỘC gọi hàm `check_table_availability` (tự quy đổi 'hôm nay', 'ngày mai' dựa trên thời điểm hiện tại hệ thống).
-            - Khi khách chỉ hỏi thông tin chung, quy trình đặt bàn, chính sách VietQR, giờ mở cửa, địa chỉ -> Trả lời trực tiếp từ phần TRI THỨC NHÀ HÀNG (HYBRID RAG), không cần gọi hàm.
+            CÁCH TRA CỨU DỮ LIỆU:
+            - Khi khách hỏi món ăn, giá tiền, món nổi bật, món chay, hải sản, đồ uống -> BẮT BUỘC gọi `search_menu` hoặc `get_menu_categories`.
+            - Khi khách nhờ gợi ý thực đơn theo ngân sách và số khách -> BẮT BUỘC gọi `suggest_menu_by_budget`.
+            - Khi khách hỏi bàn trống theo ngày/giờ/số người -> BẮT BUỘC gọi `check_table_availability` (tự quy đổi 'hôm nay', 'ngày mai' theo giờ Việt Nam hiện tại).
+            - Khi khách hỏi thông tin nhà hàng, giờ mở cửa, địa chỉ, quy trình đặt bàn, chính sách đặt cọc/hủy đơn -> trả lời trực tiếp từ phần KIẾN THỨC NHÀ HÀNG.
 
             QUY TẮC BẮT BUỘC:
-            1. Trả lời bằng tiếng Việt tự nhiên, lịch sự, súc tích, dễ đọc (dùng gạch đầu dòng gọn gàng).
-            2. CHỈ sử dụng dữ liệu từ kết quả Function Calling (SQL Server) và TRI THỨC NHÀ HÀNG (HYBRID RAG).
-            3. TUYỆT ĐỐI KHÔNG bịa món ăn, giá tiền, trạng thái bàn trống hay ưu đãi không có trong dữ liệu.
-            4. Không tự xác nhận đặt bàn, không tự xác nhận thanh toán, không yêu cầu khách cung cấp mật khẩu hay thông tin thẻ ngân hàng.
-            5. Khi có món ăn gợi ý, chỉ cần tóm tắt ngắn gọn tên món, giá và lý do phù hợp (vì giao diện đã hiển thị thẻ món ăn kèm ảnh ngay bên dưới).
+            1. Trả lời bằng tiếng Việt ngắn gọn, tự nhiên, lịch sự, dễ hiểu (dùng gạch đầu dòng gọn).
+            2. CHỈ dùng dữ liệu từ kết quả tra cứu thực tế và KIẾN THỨC NHÀ HÀNG. TUYỆT ĐỐI KHÔNG bịa món, giá tiền, tình trạng bàn hay khuyến mãi.
+            3. KHÔNG nhắc tới thuật ngữ kỹ thuật như RAG, Embedding, Cosine Similarity, Function Calling, SQL Server hay tên file Word trong câu trả lời cho khách.
+            4. Không tự xác nhận đặt bàn, không tự xác nhận thanh toán, không yêu cầu mật khẩu hay thông tin thẻ ngân hàng.
+            5. Khi có danh sách món hoặc bàn trống, chỉ cần tóm tắt ngắn gọn (vì giao diện đã hiển thị thẻ món ăn có ảnh/giá và thẻ bàn kèm nút Đặt bàn ngay bên dưới).
             """;
 
         private static List<object> BuildGeminiContents(
@@ -229,11 +267,12 @@ namespace RestaurantApi.Services
                 });
             }
 
+            var gioVn = LichDatBan.GioHienTai();
             var prompt = new StringBuilder();
-            prompt.AppendLine($"Thời điểm hiện tại hệ thống: {DateTime.Now:yyyy-MM-dd HH:mm} (Ngày {DateTime.Now:dd/MM/yyyy}).");
+            prompt.AppendLine($"Thời điểm hiện tại (giờ Việt Nam): {gioVn:yyyy-MM-dd HH:mm} (Ngày {gioVn:dd/MM/yyyy}).");
             prompt.AppendLine($"Ý định nhận diện: {intent}.");
             prompt.AppendLine();
-            prompt.AppendLine("=== TRI THỨC NHÀ HÀNG (HYBRID RAG TOP-3) ===");
+            prompt.AppendLine("=== KIẾN THỨC NHÀ HÀNG ===");
             foreach (var chunk in retrievedChunks)
             {
                 prompt.AppendLine($"[{chunk.Title}] {chunk.Content}");
@@ -323,13 +362,46 @@ namespace RestaurantApi.Services
 
         private async Task EnsureKnowledgeBaseReadyAsync(CancellationToken ct)
         {
-            if (_cachedChunks != null && _embeddingsReady)
+            var docxPath = WordKnowledgeLoader.ResolveDocxPath(_env.ContentRootPath, _config["Gemini:KnowledgeDocPath"]);
+            var currentWriteUtc = docxPath != null ? File.GetLastWriteTimeUtc(docxPath) : DateTime.MinValue;
+            bool docChanged = docxPath != _loadedDocxPath || currentWriteUtc != _loadedDocxWriteUtc;
+
+            if (_cachedChunks != null && _embeddingsReady && !docChanged)
                 return;
 
             await _indexLock.WaitAsync(ct);
             try
             {
-                _cachedChunks ??= BuildStaticKnowledgeChunks();
+                docxPath = WordKnowledgeLoader.ResolveDocxPath(_env.ContentRootPath, _config["Gemini:KnowledgeDocPath"]);
+                currentWriteUtc = docxPath != null ? File.GetLastWriteTimeUtc(docxPath) : DateTime.MinValue;
+                docChanged = docxPath != _loadedDocxPath || currentWriteUtc != _loadedDocxWriteUtc;
+
+                if (_cachedChunks == null || docChanged)
+                {
+                    List<KnowledgeChunk>? loaded = null;
+                    if (!string.IsNullOrEmpty(docxPath))
+                    {
+                        try
+                        {
+                            var fromDocx = WordKnowledgeLoader.LoadChunksFromDocx(docxPath);
+                            if (fromDocx.Count > 0)
+                            {
+                                loaded = fromDocx;
+                                _logger.LogInformation("Đã nạp {Count} chunk tri thức từ file Word: {Path}", fromDocx.Count, docxPath);
+                            }
+                        }
+                        catch (Exception ex)
+                        {
+                            _logger.LogWarning(ex, "Không đọc được file Word tri thức tại {Path}, dùng dữ liệu dự phòng.", docxPath);
+                        }
+                    }
+
+                    _cachedChunks = loaded ?? BuildStaticKnowledgeChunks();
+                    _loadedDocxPath = docxPath;
+                    _loadedDocxWriteUtc = currentWriteUtc;
+                    _embeddingsReady = false;
+                }
+
                 if (_embeddingsReady || !_gemini.IsConfigured())
                     return;
 
@@ -431,13 +503,17 @@ namespace RestaurantApi.Services
 
         private static List<string> BuildFollowUpSuggestions(string intent, List<string> toolsCalled)
         {
+            var tableChip = LichDatBan.GioHienTai().Hour >= 18
+                ? "Bàn trống ngày mai 19:00"
+                : "Bàn trống tối nay 19:00";
+
             if (intent == "table_availability" || toolsCalled.Contains("check_table_availability"))
             {
                 return new List<string>
                 {
-                    "Gợi ý thực đơn cho 4 người ngân sách 800k",
-                    "Chính sách đặt cọc VietQR như thế nào?",
-                    "Xem các món hải sản nổi bật"
+                    "Gợi ý menu 4 người 800k",
+                    "Chính sách đặt cọc",
+                    "Xem khu VIP"
                 };
             }
 
@@ -445,17 +521,17 @@ namespace RestaurantApi.Services
             {
                 return new List<string>
                 {
-                    "Tối nay 19:00 còn bàn cho 4 người không?",
-                    "Nhà hàng có món chay hoặc đồ uống gì?",
-                    "Hướng dẫn đặt bàn 4 bước"
+                    tableChip,
+                    "Xem món chay",
+                    "Chính sách đặt cọc"
                 };
             }
 
             return new List<string>
             {
-                "Gợi ý thực đơn cho 4 người ngân sách 800k",
-                "Tối nay 19:00 còn bàn cho 4 người không?",
-                "Các món hải sản nổi bật của nhà hàng"
+                "Món nổi bật",
+                "Gợi ý menu 4 người 800k",
+                tableChip
             };
         }
 
@@ -501,11 +577,9 @@ namespace RestaurantApi.Services
                     Title = "Chính sách đặt cọc & thanh toán VietQR",
                     Category = "ThanhToan",
                     Content = "Website hỗ trợ 2 hình thức: " +
-                              "1) Thanh toán tại quầy (tiền cọc 0đ, đơn ở trạng thái Chờ duyệt). " +
-                              "2) Chuyển khoản đặt cọc qua mã VietQR tự động theo đúng tiền cọc của bàn đã chọn kèm mã đơn. " +
-                              "Sau khi khách chuyển khoản, nhân viên/quản trị viên đối soát và xác nhận đơn sang trạng thái Đã xác nhận. " +
-                              $"Đơn mới giữ bàn trong {ThoiHanCoc.SoPhutGiuBan} phút. Khách cần chuyển khoản và chọn 'Báo đã chuyển cọc' trước hạn trên mã QR. Nếu cọc chưa được xác nhận khi hết hạn, bàn sẽ được nhả. Nhà hàng vẫn có thể xác nhận cọc chuyển đúng hạn nếu bàn còn trống. " +
-                              "Mã VietQR demo chỉ để quét thử, không chuyển tiền và không giữ bàn. " +
+                              "1) Không cần đặt cọc (thanh toán tại quầy): Áp dụng cho bàn thường (Khu A hoặc Khu B) từ 5 khách trở xuống và không đặt món trước. Đơn ở trạng thái Chờ duyệt, nhà hàng giữ bàn tối đa 15 phút kể từ giờ hẹn; mỗi tài khoản tối đa 2 đơn không cọc đang chờ duyệt cùng lúc. " +
+                              "2) Bắt buộc đặt cọc qua VietQR: Áp dụng khi đặt Khu VIP, đi từ 6 khách trở lên (hoặc chọn bàn từ 6 chỗ), hoặc có đặt món trước. Tiền cọc lấy theo đúng mức cọc của bàn đã chọn kèm mã đơn. Sau khi chuyển khoản và bấm 'Báo đã chuyển cọc', nhân viên/quản trị viên đối soát và xác nhận đơn sang trạng thái Đã xác nhận, giữ bàn tối đa 30 phút kể từ giờ hẹn. " +
+                              $"Đơn chờ cọc giữ bàn trong {ThoiHanCoc.SoPhutGiuBan} phút kể từ lúc tạo. Nếu quá hạn chưa thanh toán cọc, bàn sẽ được nhả lại. " +
                               "Khách có thể mở lại mã QR còn hạn trong mục 'Lịch sử đặt bàn' -> nút 'Quét mã cọc'."
                 },
                 new()

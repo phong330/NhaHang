@@ -2,8 +2,15 @@ import { Component, ElementRef, ViewChild, ChangeDetectorRef, OnDestroy } from '
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
-import { ChatbotService, ChatHistoryMessage, ChatbotDishCard } from '../../services/chatbot.service';
+import {
+  ChatbotService,
+  ChatHistoryMessage,
+  ChatbotDishCard,
+  ChatbotTableCard,
+  ChatbotBookingContext
+} from '../../services/chatbot.service';
 import { ANH_DU_PHONG_LOCAL, layAnhMonLocal } from '../../services/mon-an-hinh-anh.helper';
+import { layAnhBanLocal } from '../../services/ban-hinh-anh.helper';
 
 export interface UiChatMessage {
   role: 'user' | 'model';
@@ -13,9 +20,52 @@ export interface UiChatMessage {
   isStreaming?: boolean;
   errorCode?: string | null;
   dishes?: ChatbotDishCard[];
-  sources?: string[];
-  toolsCalled?: string[];
+  tables?: ChatbotTableCard[];
+  bookingContext?: ChatbotBookingContext | null;
+  estimatedTotal?: number | null;
 }
+
+const CHATBOT_SESSION_KEY = 'phuongnam_chatbot_session_v1';
+
+export interface WelcomeQuickCard {
+  id: 'menu' | 'combo' | 'table' | 'policy';
+  title: string;
+  subtitle: string;
+  prompt: string;
+}
+
+const WELCOME_CARDS: WelcomeQuickCard[] = [
+  {
+    id: 'menu',
+    title: 'Món nổi bật',
+    subtitle: 'Hải sản & đặc sản Nam Bộ',
+    prompt: 'Các món nổi bật của nhà hàng'
+  },
+  {
+    id: 'combo',
+    title: 'Gợi ý thực đơn',
+    subtitle: 'Theo số khách & ngân sách',
+    prompt: 'Gợi ý thực đơn 4 người tầm 800k'
+  },
+  {
+    id: 'table',
+    title: 'Kiểm tra bàn trống',
+    subtitle: 'Khu A, sân vườn & VIP',
+    prompt: 'Tối nay 19:00 còn bàn cho 4 người không?'
+  },
+  {
+    id: 'policy',
+    title: 'Đặt bàn & Cọc',
+    subtitle: 'Quy trình & VietQR',
+    prompt: 'Chính sách đặt bàn và đặt cọc'
+  }
+];
+
+const DEFAULT_SUGGESTIONS: string[] = [
+  'Món nổi bật',
+  'Gợi ý menu 4 người 800k',
+  'Bàn trống tối nay 19:00'
+];
 
 @Component({
   selector: 'app-chatbot',
@@ -36,25 +86,44 @@ export class ChatbotComponent implements OnDestroy {
   private streamController: AbortController | null = null;
 
   readonly fallbackDishImg = ANH_DU_PHONG_LOCAL;
+  readonly fallbackTableImg = '/images/tables/b01.jpg';
 
   anhMon(dish: ChatbotDishCard): string {
     return layAnhMonLocal(dish);
   }
 
-  goiYNhanh: string[] = [
-    'Gợi ý thực đơn cho 4 người ngân sách 800k',
-    'Tối nay 19:00 còn bàn cho 4 người không?',
-    'Các món hải sản nổi bật của nhà hàng',
-    'Hướng dẫn đặt bàn và đặt cọc VietQR'
-  ];
+  anhBan(table: ChatbotTableCard): string {
+    return layAnhBanLocal(table);
+  }
+
+  get welcomeCards(): WelcomeQuickCard[] {
+    const quaGioToi = new Date().getHours() >= 18;
+    return WELCOME_CARDS.map(card =>
+      card.id === 'table'
+        ? {
+            ...card,
+            prompt: quaGioToi
+              ? 'Ngày mai 19:00 còn bàn cho 4 người không?'
+              : 'Tối nay 19:00 còn bàn cho 4 người không?'
+          }
+        : card
+    );
+  }
+  goiYNhanh: string[] = [...DEFAULT_SUGGESTIONS];
 
   danhSachTinNhan: UiChatMessage[] = [this.taoTinChao()];
+
+  get laTrangThaiChao(): boolean {
+    return this.danhSachTinNhan.length === 1 && !this.dangTai;
+  }
 
   constructor(
     private chatbotService: ChatbotService,
     private router: Router,
     private cdr: ChangeDetectorRef
-  ) {}
+  ) {
+    this.khoiPhucPhienChat();
+  }
 
   ngOnDestroy(): void {
     this.streamController?.abort();
@@ -63,9 +132,44 @@ export class ChatbotComponent implements OnDestroy {
   private taoTinChao(): UiChatMessage {
     return {
       role: 'model',
-      text: 'Xin chào! Tôi là **Trợ lý AI Nhà hàng Phương Nam**.\nTôi có thể giúp bạn tra cứu món ăn & giá thực tế, gợi ý thực đơn theo ngân sách/số khách, kiểm tra bàn trống theo ngày giờ và hướng dẫn đặt bàn / đặt cọc VietQR. Bạn cần hỗ trợ gì ạ?',
+      text: 'Xin chào! Tôi là **Trợ lý Nhà hàng Phương Nam**.\nTôi có thể tư vấn món ăn nổi bật, gợi ý thực đơn theo ngân sách, kiểm tra bàn trống theo ngày giờ và hướng dẫn đặt bàn / đặt cọc. Bạn cần hỗ trợ gì ạ?',
       time: this.layGioHienTai()
     };
+  }
+
+  private khoiPhucPhienChat(): void {
+    try {
+      const raw = sessionStorage.getItem(CHATBOT_SESSION_KEY);
+      if (!raw) return;
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed?.messages) && parsed.messages.length > 0) {
+        const clean = parsed.messages
+          .filter((m: UiChatMessage) => m && !m.isStreaming && typeof m.text === 'string' && m.text.trim().length > 0)
+          .slice(-30);
+        if (clean.length > 0) {
+          this.danhSachTinNhan = clean;
+        }
+      }
+      if (Array.isArray(parsed?.suggestions) && parsed.suggestions.length > 0) {
+        this.goiYNhanh = parsed.suggestions.slice(0, 3);
+      }
+    } catch {
+      // Bỏ qua lỗi đọc sessionStorage
+    }
+  }
+
+  private luuPhienChat(): void {
+    try {
+      const messages = this.danhSachTinNhan
+        .filter(m => !m.isStreaming && m.text.trim().length > 0)
+        .slice(-30);
+      sessionStorage.setItem(
+        CHATBOT_SESSION_KEY,
+        JSON.stringify({ messages, suggestions: this.goiYNhanh })
+      );
+    } catch {
+      // Bỏ qua lỗi ghi sessionStorage
+    }
   }
 
   private layGioHienTai(): string {
@@ -87,12 +191,10 @@ export class ChatbotComponent implements OnDestroy {
     this.trangThaiXuLy = '';
     this.danhSachTinNhan = [this.taoTinChao()];
     this.tinNhanCuoiLoi = '';
-    this.goiYNhanh = [
-      'Gợi ý thực đơn cho 4 người ngân sách 800k',
-      'Tối nay 19:00 còn bàn cho 4 người không?',
-      'Các món hải sản nổi bật của nhà hàng',
-      'Hướng dẫn đặt bàn và đặt cọc VietQR'
-    ];
+    this.goiYNhanh = [...DEFAULT_SUGGESTIONS];
+    try {
+      sessionStorage.removeItem(CHATBOT_SESSION_KEY);
+    } catch { }
     this.cdr.detectChanges();
     this.cuonXuongCuoi();
   }
@@ -117,6 +219,30 @@ export class ChatbotComponent implements OnDestroy {
     }
   }
 
+  datBanNgay(table?: ChatbotTableCard, ctx?: ChatbotBookingContext | null): void {
+    const queryParams: Record<string, string | number> = {};
+    if (ctx?.ngay) queryParams['ngay'] = ctx.ngay;
+    if (ctx?.gio) queryParams['gio'] = ctx.gio;
+    if (ctx?.soNguoi && ctx.soNguoi > 0) queryParams['soNguoi'] = ctx.soNguoi;
+    if (table?.loai) {
+      queryParams['khuVuc'] = table.loai;
+    } else if (ctx?.khuVuc && ctx.khuVuc !== 'TatCa') {
+      queryParams['khuVuc'] = ctx.khuVuc;
+    }
+
+    this.router.navigate(['/dat-ban'], { queryParams });
+    if (window.innerWidth <= 640) {
+      this.dangMo = false;
+    }
+  }
+
+  tongTienDuKien(msg: UiChatMessage): number {
+    if (msg.estimatedTotal && msg.estimatedTotal > 0) {
+      return msg.estimatedTotal;
+    }
+    return 0;
+  }
+
   formatGia(gia: number): string {
     return (gia || 0).toLocaleString('vi-VN') + 'đ';
   }
@@ -125,6 +251,13 @@ export class ChatbotComponent implements OnDestroy {
     const img = event.target as HTMLImageElement | null;
     if (img && img.src !== this.fallbackDishImg) {
       img.src = this.fallbackDishImg;
+    }
+  }
+
+  onTableImgError(event: Event): void {
+    const img = event.target as HTMLImageElement | null;
+    if (img && img.src !== this.fallbackTableImg) {
+      img.src = this.fallbackTableImg;
     }
   }
 
@@ -151,11 +284,12 @@ export class ChatbotComponent implements OnDestroy {
       text,
       time: this.layGioHienTai()
     });
+    this.luuPhienChat();
 
     this.noiDungNhap = '';
     this.tinNhanCuoiLoi = '';
     this.dangTai = true;
-    this.trangThaiXuLy = 'Đang phân tích câu hỏi...';
+    this.trangThaiXuLy = 'Đang tìm thông tin phù hợp...';
 
     // Tạo tin nhắn bot rỗng để nhận nội dung streaming theo thời gian thực
     const botMsg: UiChatMessage = {
@@ -198,16 +332,20 @@ export class ChatbotComponent implements OnDestroy {
         if (res.dishes && res.dishes.length > 0) {
           botMsg.dishes = res.dishes;
         }
-        if (res.sources && res.sources.length > 0) {
-          botMsg.sources = res.sources;
+        if (res.tables && res.tables.length > 0) {
+          botMsg.tables = res.tables;
         }
-        if (res.toolsCalled && res.toolsCalled.length > 0) {
-          botMsg.toolsCalled = res.toolsCalled;
+        if (res.bookingContext) {
+          botMsg.bookingContext = res.bookingContext;
+        }
+        if (res.estimatedTotal && res.estimatedTotal > 0) {
+          botMsg.estimatedTotal = res.estimatedTotal;
         }
         if (res.suggestions && res.suggestions.length > 0) {
-          this.goiYNhanh = res.suggestions;
+          this.goiYNhanh = res.suggestions.slice(0, 3);
         }
 
+        this.luuPhienChat();
         this.cdr.detectChanges();
         this.cuonXuongCuoi();
       },
@@ -223,6 +361,7 @@ export class ChatbotComponent implements OnDestroy {
         botMsg.text = errorMsg;
         botMsg.time = this.layGioHienTai();
 
+        this.luuPhienChat();
         this.cdr.detectChanges();
         this.cuonXuongCuoi();
       }

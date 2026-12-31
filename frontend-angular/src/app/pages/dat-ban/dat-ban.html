@@ -9,11 +9,14 @@
 
   <div class="container booking-container">
     <section *ngIf="choKetQuaDatBan && !hienQR" class="hop-buoc" aria-live="polite" style="margin-bottom: 18px;">
-      <h2>Yêu cầu đặt bàn đang chờ kết quả{{ dsKhoaChoKetQua.length > 1 ? ' (' + dsKhoaChoKetQua.length + ' yêu cầu)' : '' }}</h2>
+      <h2>Yêu cầu đặt bàn đang chờ kết quả{{ dsKhoaChoKetQua.length > 1 ? ' (' + dsKhoaChoKetQua.length + ' yêu cầu)' :
+        '' }}</h2>
       <p>{{thongBaoYeuCau || 'Bạn có thể kiểm tra đơn đã lưu hoặc hủy yêu cầu trước khi đặt tiếp.'}}</p>
       <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px;">
-        <button type="button" class="nut-chinh" [disabled]="dangTai || dangXuLyDon" (click)="kiemTraYeuCau()">Kiểm tra đơn</button>
-        <button type="button" class="nut-phu" [disabled]="dangTai || dangXuLyDon" (click)="huyDatBan()">Hủy yêu cầu</button>
+        <button type="button" class="nut-chinh" [disabled]="dangTai || dangXuLyDon" (click)="kiemTraYeuCau()">Kiểm tra
+          đơn</button>
+        <button type="button" class="nut-phu" [disabled]="dangTai || dangXuLyDon" (click)="huyDatBan()">Hủy yêu
+          cầu</button>
       </div>
     </section>
     <!-- STEPPER MÀU VÀNG 4 BƯỚC -->
@@ -454,25 +457,30 @@
           <div *ngIf="thongBaoMonTuThucDon" class="canh-bao-loi" style="margin-top:12px;">
             <span>{{ thongBaoMonTuThucDon }}</span>
           </div>
-          <div *ngIf="loiTamTinh || (dangChoMonTuThucDon && !loiTaiThucDon)" class="canh-bao-loi" style="margin-top:12px;">
+          <div *ngIf="loiTamTinh || (dangChoMonTuThucDon && !loiTaiThucDon)" class="canh-bao-loi"
+            style="margin-top:12px;">
             <span *ngIf="loiTamTinh">{{ loiTamTinh }}</span>
             <p *ngIf="dangChoMonTuThucDon && !loiTaiThucDon" style="margin:0;">Đang tải món đã chọn từ thực đơn…</p>
-            <button *ngIf="loiTamTinh && !tamTinhServer" type="button" class="nut-phu" [disabled]="dangTinhTamTinh || dangXuLyDon"
-              (click)="capNhatTamTinhTuBackend()">Thử tính lại</button>
+            <button *ngIf="loiTamTinh && !tamTinhServer" type="button" class="nut-phu"
+              [disabled]="dangTinhTamTinh || dangXuLyDon" (click)="capNhatTamTinhTuBackend()">Thử tính lại</button>
           </div>
         </div>
 
         <!-- Phương thức thanh toán -->
         <div class="chon-thanh-toan-wrap">
           <h3>Phương thức thanh toán cọc</h3>
+          <div *ngIf="batBuocDatCoc && lyDoBatBuocCoc" class="thong-bao-bat-buoc-coc">
+            <span>{{ lyDoBatBuocCoc }}</span>
+          </div>
           <div class="ds-phuong-thuc-grid">
-            <label class="phuong-thuc-card" [class.active]="phuongThucThanhToan==='taiquan'">
+            <label class="phuong-thuc-card" [class.active]="phuongThucThanhToan==='taiquan'" [class.disabled]="batBuocDatCoc">
               <input type="radio" [ngModel]="phuongThucThanhToan" (ngModelChange)="doiPhuongThucThanhToan($event)"
-                [disabled]="dangXuLyDon || choKetQuaDatBan"
+                [disabled]="dangXuLyDon || choKetQuaDatBan || batBuocDatCoc"
                 value="taiquan">
               <div class="pt-info">
-                <strong>Thanh toán tại nhà hàng</strong>
-                <p>Không cần chuyển khoản trước. Nhân viên sẽ liên hệ xác nhận lịch hẹn của bạn.</p>
+                <strong>Thanh toán tại nhà hàng (0đ cọc)</strong>
+                <p *ngIf="!batBuocDatCoc">Miễn cọc cho bàn thường (2–4 khách, không đặt món trước). Lễ tân sẽ gọi xác nhận và giữ bàn tối đa <strong>15 phút</strong> sau giờ hẹn.</p>
+                <p *ngIf="batBuocDatCoc">Không áp dụng cho phòng VIP, bàn/đoàn từ 6 khách hoặc đơn có đặt món trước.</p>
               </div>
               <div class="pt-check">
                 <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"
@@ -483,16 +491,15 @@
             </label>
 
             <label class="phuong-thuc-card" [class.active]="phuongThucThanhToan==='qr'">
-              <input type="radio" [ngModel]="phuongThucThanhToan" (ngModelChange)="doiPhuongThucThanhToan($event)"
-                [disabled]="dangXuLyDon || choKetQuaDatBan"
+              <input type="radio" [(ngModel)]="phuongThucThanhToan" (ngModelChange)="capNhatTamTinhTuBackend()"
                 value="qr">
               <div class="pt-info">
-                <strong>{{ tamTinhServer?.cheDoVietQrDemo ? 'VietQR demo' : 'VietQR' }}</strong>
-                <p *ngIf="phuongThucThanhToan !== 'qr'">Chọn để xem chế độ VietQR và số tiền áp dụng.</p>
+                <strong>{{ tamTinhServer?.cheDoVietQrDemo ? 'VietQR demo' : 'Chuyển khoản VietQR đặt cọc' }}</strong>
+                <p *ngIf="phuongThucThanhToan !== 'qr'">Ưu tiên giữ bàn chắc chắn (giữ tới <strong>30 phút</strong> sau giờ hẹn). Tiền cọc được trừ trực tiếp vào hóa đơn khi dùng bữa.</p>
                 <p *ngIf="phuongThucThanhToan === 'qr' && dangTinhTamTinh">Đang kiểm tra chế độ VietQR…</p>
                 <p *ngIf="tamTinhServer?.cheDoVietQrDemo">Chỉ dùng để quét thử. Không chuyển tiền. Đơn demo không giữ bàn.</p>
                 <p *ngIf="phuongThucThanhToan === 'qr' && tamTinhServer && !tamTinhServer.cheDoVietQrDemo && tamTinhServer.tienCoc > 0">
-                  Hãy chuyển cọc và báo đã chuyển trong {{ tamTinhServer.soPhutGiuBan }} phút. Bàn sẽ được nhả khi hết hạn nếu cọc chưa được xác nhận.
+                  Ưu tiên giữ bàn tới <strong>30 phút</strong> sau giờ hẹn, tiền cọc <strong>{{ formatGia(tamTinhServer.tienCoc) }}</strong> trừ trực tiếp vào hóa đơn. Vui lòng chuyển cọc và báo đã chuyển trong {{ tamTinhServer.soPhutGiuBan || 10 }} phút.
                 </p>
               </div>
               <div class="pt-check">

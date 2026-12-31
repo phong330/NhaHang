@@ -1034,6 +1034,22 @@
   background-color: var(--gold-soft);
 }
 
+.phuong-thuc-card.disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.thong-bao-bat-buoc-coc {
+  margin-bottom: 12px;
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-color);
+  background-color: var(--gold-soft);
+  color: var(--text-primary);
+  font-size: 0.84rem;
+  line-height: 1.5;
+}
+
 .pt-info strong {
   display: block;
   font-size: 0.94rem;

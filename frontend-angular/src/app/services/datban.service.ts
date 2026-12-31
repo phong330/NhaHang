@@ -8,6 +8,9 @@ export interface TamTinhDatBan {
   tienCoc: number;
   tienCocChuan: number;
   tongTienMon: number;
+  phuongThucThanhToan?: 'taiquan' | 'qr';
+  batBuocCoc?: boolean;
+  lyDoBatBuocCoc?: string | null;
   cheDoVietQrDemo: boolean;
   soPhutGiuBan: number;
   chiTietMon: { monAnId: number; soLuong: number; donGia: number }[];

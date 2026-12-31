@@ -184,21 +184,35 @@ namespace RestaurantApi.Services
             try
             {
                 var client = _httpClientFactory.CreateClient("GeminiClient");
-                using var req = new HttpRequestMessage(HttpMethod.Post, url)
-                {
-                    Content = new StringContent(JsonSerializer.Serialize(payloadDict), Encoding.UTF8, "application/json")
-                };
-                req.Headers.Add("x-goog-api-key", apiKey);
+                var jsonPayload = JsonSerializer.Serialize(payloadDict);
 
-                using var res = await client.SendAsync(req, ct);
-                var body = await res.Content.ReadAsStringAsync(ct);
-
-                if (!res.IsSuccessStatusCode)
+                for (int attempt = 0; attempt < 2; attempt++)
                 {
-                    ThrowFriendlyGeminiError(res.StatusCode, body, "chat");
+                    using var req = new HttpRequestMessage(HttpMethod.Post, url)
+                    {
+                        Content = new StringContent(jsonPayload, Encoding.UTF8, "application/json")
+                    };
+                    req.Headers.Add("x-goog-api-key", apiKey);
+
+                    using var res = await client.SendAsync(req, ct);
+                    var body = await res.Content.ReadAsStringAsync(ct);
+
+                    if (res.StatusCode == HttpStatusCode.ServiceUnavailable && attempt == 0)
+                    {
+                        _logger.LogWarning("Gemini 503 tạm thời quá tải, tự động thử lại lần 2...");
+                        await Task.Delay(800, ct);
+                        continue;
+                    }
+
+                    if (!res.IsSuccessStatusCode)
+                    {
+                        ThrowFriendlyGeminiError(res.StatusCode, body, "chat");
+                    }
+
+                    return ParseTurnResponse(body);
                 }
 
-                return ParseTurnResponse(body);
+                throw new GeminiApiException("UPSTREAM_ERROR", "Dịch vụ AI đang quá tải tạm thời. Vui lòng thử lại sau giây lát.", HttpStatusCode.ServiceUnavailable);
             }
             catch (TaskCanceledException)
             {
@@ -252,21 +266,38 @@ namespace RestaurantApi.Services
             try
             {
                 var client = _httpClientFactory.CreateClient("GeminiClient");
-                using var req = new HttpRequestMessage(HttpMethod.Post, url)
-                {
-                    Content = new StringContent(JsonSerializer.Serialize(payload), Encoding.UTF8, "application/json")
-                };
-                req.Headers.Add("x-goog-api-key", apiKey);
+                var jsonPayload = JsonSerializer.Serialize(payload);
 
-                using var res = await client.SendAsync(req, HttpCompletionOption.ResponseHeadersRead, ct);
-                if (!res.IsSuccessStatusCode)
+                HttpResponseMessage? res = null;
+                for (int attempt = 0; attempt < 2; attempt++)
                 {
-                    var errBody = await res.Content.ReadAsStringAsync(ct);
-                    ThrowFriendlyGeminiError(res.StatusCode, errBody, "stream");
+                    using var req = new HttpRequestMessage(HttpMethod.Post, url)
+                    {
+                        Content = new StringContent(jsonPayload, Encoding.UTF8, "application/json")
+                    };
+                    req.Headers.Add("x-goog-api-key", apiKey);
+
+                    res = await client.SendAsync(req, HttpCompletionOption.ResponseHeadersRead, ct);
+                    if (res.StatusCode == HttpStatusCode.ServiceUnavailable && attempt == 0)
+                    {
+                        _logger.LogWarning("Gemini stream 503 tạm thời quá tải, tự động thử lại lần 2...");
+                        res.Dispose();
+                        res = null;
+                        await Task.Delay(800, ct);
+                        continue;
+                    }
+                    break;
+                }
+
+                using var finalRes = res!;
+                if (!finalRes.IsSuccessStatusCode)
+                {
+                    var errBody = await finalRes.Content.ReadAsStringAsync(ct);
+                    ThrowFriendlyGeminiError(finalRes.StatusCode, errBody, "stream");
                 }
 
                 var fullText = new StringBuilder();
-                using var stream = await res.Content.ReadAsStreamAsync(ct);
+                using var stream = await finalRes.Content.ReadAsStreamAsync(ct);
                 using var reader = new StreamReader(stream, Encoding.UTF8);
 
                 while (!reader.EndOfStream && !ct.IsCancellationRequested)

@@ -37,13 +37,6 @@
         [class.hero-photo-hien]="hienTai && anh.id !== 0" />
     }
     <div class="hero-photo-scrim" aria-hidden="true"></div>
-    <div class="dieu-khien-anh-hero" *ngIf="dsMonCoAnh.length > 1" role="group" aria-label="Ảnh món đặc biệt">
-      <button type="button" (click)="doiAnhNoiBat(-1)" aria-label="Món trước">‹</button>
-      <button type="button" (click)="tamDungAnh = !tamDungAnh">
-        {{ tamDungAnh ? 'Tự chuyển' : 'Tạm dừng' }}
-      </button>
-      <button type="button" (click)="doiAnhNoiBat(1)" aria-label="Món tiếp theo">›</button>
-    </div>
 
     <!-- THẺ NỀN KEM NỔI Ở GÓC DƯỚI ẢNH -->
     <a [routerLink]="monDacBiet ? '/dat-ban' : '/thuc-don'" [queryParams]="monDacBiet ? { monId: monDacBiet.id } : null" class="special-card-cream">

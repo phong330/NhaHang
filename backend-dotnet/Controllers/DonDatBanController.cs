@@ -194,7 +194,9 @@ namespace RestaurantApi.Controllers
             if (ban == null)
                 return NotFound(new { thongBao = "Không tìm thấy bàn ăn!" });
 
-            bool dungQr = string.Equals(dto.PhuongThucThanhToan, "qr", StringComparison.OrdinalIgnoreCase);
+            bool coDatMon = dto.DanhSachMon != null && dto.DanhSachMon.Any(x => x.MonAnId > 0 && x.SoLuong > 0);
+            var (batBuocCoc, lyDoBatBuocCoc) = KiemTraBatBuocCoc(ban, dto.SoNguoi, coDatMon);
+            bool dungQr = batBuocCoc || string.Equals(dto.PhuongThucThanhToan, "qr", StringComparison.OrdinalIgnoreCase);
             decimal tienCoc = dungQr ? ban.TienCoc : 0m;
             var taiKhoanVietQr = tienCoc > 0 ? CauHinhVietQr.LayTaiKhoan(_cfg) : null;
             var loiVietQr = KiemTraCocVietQr(tienCoc, taiKhoanVietQr);
@@ -247,6 +249,8 @@ namespace RestaurantApi.Controllers
                 tongTienMon,
                 tongDuKien = tongTienMon,
                 phuongThucThanhToan = dungQr ? "qr" : "taiquan",
+                batBuocCoc,
+                lyDoBatBuocCoc,
                 cheDoVietQrDemo = taiKhoanVietQr?.CheDoDemo == true,
                 soPhutGiuBan = ThoiHanCoc.SoPhutGiuBan,
                 chiTietMon
@@ -359,6 +363,34 @@ namespace RestaurantApi.Controllers
                 bool yeuCauCoc = !string.IsNullOrWhiteSpace(phuongThuc)
                     ? (laVietQrTrucTiep || laVnPayTrucTiep)
                     : dto.TienCoc > 0;
+
+                // Quy tắc bắt buộc cọc: phòng VIP, bàn lớn/đoàn từ 6 khách, hoặc đơn có đặt món trước
+                var (batBuocCoc, lyDoBatBuocCoc) = KiemTraBatBuocCoc(ban, dto.SoNguoi, monGop.Count > 0);
+                if (batBuocCoc && !yeuCauCoc)
+                {
+                    await tx.RollbackAsync();
+                    return BadRequest(new { maLoi = "bat-buoc-coc", thongBao = lyDoBatBuocCoc });
+                }
+
+                // Chống spam đặt bàn ảo với đơn không cọc: tối đa 2 đơn không cọc đang ChoDuyet cùng lúc mỗi tài khoản khách
+                if (!yeuCauCoc && !AuthHelper.LaStaff(Request))
+                {
+                    const int GioiHanDonKhongCocChoDuyet = 2;
+                    int soDonKhongCocChoDuyet = await ThoiHanCoc.LocDonVanHanh(_db.DonDatBans)
+                        .CountAsync(d => d.TaiKhoanId == targetUserId
+                            && d.TrangThai == "ChoDuyet"
+                            && d.TienCoc <= 0
+                            && d.NgayDen >= hienTai.Date);
+                    if (soDonKhongCocChoDuyet >= GioiHanDonKhongCocChoDuyet)
+                    {
+                        await tx.RollbackAsync();
+                        return Conflict(new {
+                            maLoi = "vuot-gioi-han-khong-coc",
+                            thongBao = $"Bạn đang có {soDonKhongCocChoDuyet} đơn không cọc chờ duyệt. Vui lòng chờ nhà hàng xác nhận, hủy đơn cũ hoặc chọn đặt cọc VietQR để đặt thêm bàn!"
+                        });
+                    }
+                }
+
                 decimal tienCocThucTe = yeuCauCoc ? ban.TienCoc : 0m;
 
                 // Chỉ ép cấu hình VietQR khi client chọn rõ phương thức VietQR; client cũ bỏ phương thức thanh toán
@@ -491,6 +523,22 @@ namespace RestaurantApi.Controllers
                 await tx.RollbackAsync();
                 throw;
             }
+        }
+
+        private static (bool BatBuocCoc, string? LyDo) KiemTraBatBuocCoc(BanAn ban, int soNguoi, bool coDatMonTruoc)
+        {
+            if (ban.TienCoc <= 0m) return (false, null);
+
+            var lyDo = new List<string>();
+            if (string.Equals(ban.Loai, "VIP", StringComparison.OrdinalIgnoreCase))
+                lyDo.Add("phòng VIP");
+            if (soNguoi >= 6 || ban.SucChua >= 6)
+                lyDo.Add("bàn lớn / đoàn từ 6 khách");
+            if (coDatMonTruoc)
+                lyDo.Add("có đặt món trước");
+
+            if (lyDo.Count == 0) return (false, null);
+            return (true, $"Đơn này bắt buộc đặt cọc VietQR ({string.Join(", ", lyDo)}) để đảm bảo giữ bàn và chuẩn bị món.");
         }
 
         private static string? KiemTraCocVietQr(decimal tienCoc, TaiKhoanVietQr? taiKhoan)
@@ -853,6 +901,7 @@ namespace RestaurantApi.Controllers
     public class TinhTamTinhDto
     {
         public int BanAnId { get; set; }
+        public int SoNguoi { get; set; } = 1;
         public string? PhuongThucThanhToan { get; set; } = "taiquan";
         public List<MonDatDto>? DanhSachMon { get; set; }
     }

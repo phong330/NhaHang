@@ -15,9 +15,9 @@
           </svg>
         </div>
         <div class="chatbot-title-wrap">
-          <h3>Trợ lý AI Phương Nam</h3>
+          <h3>Trợ lý Phương Nam</h3>
           <span class="chatbot-status">
-            <span class="status-dot"></span> Hybrid RAG • Tra cứu trực tiếp
+            <span class="status-dot"></span> Trực tuyến • Hỗ trợ thực đơn & đặt bàn
           </span>
         </div>
       </div>
@@ -41,7 +41,7 @@
     <!-- DANH SÁCH TIN NHẮN -->
     <div class="chatbot-messages" #messagesContainer>
       <div
-        *ngFor="let msg of danhSachTinNhan"
+        *ngFor="let msg of danhSachTinNhan; let isLast = last"
         class="msg-row"
         [class.msg-user]="msg.role === 'user'"
         [class.msg-bot]="msg.role === 'model'">
@@ -69,7 +69,7 @@
             </div>
           </ng-template>
 
-          <!-- THẺ MÓN ĂN CÓ HÌNH ẢNH, TÊN, GIÁ & NÚT XEM THỰC ĐƠN -->
+          <!-- THẺ MÓN ĂN CÓ HÌNH ẢNH, TÊN, GIÁ & TỔNG TIỀN -->
           <div *ngIf="!msg.isStreaming && msg.dishes && msg.dishes.length > 0" class="dish-cards-strip">
             <article *ngFor="let dish of msg.dishes" class="chat-dish-card">
               <div class="chat-dish-img-wrap">
@@ -92,19 +92,90 @@
               </div>
             </article>
           </div>
+
+          <!-- TỔNG TIỀN DỰ KIẾN KHI GỢI Ý COMBO / NHIỀU MÓN -->
+          <div *ngIf="!msg.isStreaming && tongTienDuKien(msg) > 0" class="chat-combo-total">
+            <div class="chat-combo-total-info">
+              <span class="chat-combo-label">Tổng dự kiến ({{ msg.dishes?.length }} món)</span>
+              <strong class="chat-combo-amount">{{ formatGia(tongTienDuKien(msg)) }}</strong>
+            </div>
+            <button type="button" class="chat-table-btn" (click)="datBanNgay(undefined, msg.bookingContext)">
+              Đặt bàn ngay
+            </button>
+          </div>
+
+          <!-- THẺ BÀN PHÙ HỢP & NÚT CHUYỂN SANG TRANG ĐẶT BÀN -->
+          <div *ngIf="!msg.isStreaming && msg.tables && msg.tables.length > 0" class="table-cards-strip">
+            <article *ngFor="let table of msg.tables" class="chat-table-card">
+              <div class="chat-table-img-wrap">
+                <img
+                  [src]="anhBan(table)"
+                  [alt]="table.tenBan"
+                  loading="lazy"
+                  (error)="onTableImgError($event)" />
+                <span class="chat-table-badge">{{ table.maBan }}</span>
+                <span class="chat-table-cap">{{ table.sucChua }} khách</span>
+              </div>
+              <div class="chat-table-body">
+                <span class="chat-dish-cat">{{ table.khuVucTen }}</span>
+                <h4 class="chat-dish-name" [title]="table.tenBan">{{ table.tenBan }}</h4>
+                <div class="chat-dish-footer">
+                  <span class="chat-dish-price">Cọc {{ formatGia(table.tienCoc) }}</span>
+                  <button type="button" class="chat-table-btn" (click)="datBanNgay(table, msg.bookingContext)">
+                    Đặt bàn ngay
+                  </button>
+                </div>
+              </div>
+            </article>
+          </div>
+
+          <!-- GỢI Ý NGẮN THEO NGỮ CẢNH SAU CÂU TRẢ LỜI MỚI NHẤT -->
+          <div
+            *ngIf="isLast && !laTrangThaiChao && !dangTai && msg.role === 'model' && !msg.isStreaming && goiYNhanh.length > 0"
+            class="followup-chips">
+            <button
+              type="button"
+              *ngFor="let s of goiYNhanh"
+              class="suggestion-chip"
+              (click)="chonGoiY(s)">
+              {{ s }}
+            </button>
+          </div>
         </div>
       </div>
-    </div>
 
-    <!-- GỢI Ý NHANH -->
-    <div class="chatbot-suggestions" *ngIf="!dangTai && goiYNhanh.length > 0">
-      <button
-        type="button"
-        *ngFor="let s of goiYNhanh"
-        class="suggestion-chip"
-        (click)="chonGoiY(s)">
-        {{ s }}
-      </button>
+      <!-- 4 THẺ CHÀO 2x2 LÚC MỚI MỞ CHAT -->
+      <div *ngIf="laTrangThaiChao" class="welcome-cards-grid" aria-label="Gợi ý nhanh">
+        <button
+          type="button"
+          *ngFor="let card of welcomeCards"
+          class="welcome-card"
+          (click)="chonGoiY(card.prompt)">
+          <span class="welcome-card-icon" aria-hidden="true">
+            <svg *ngIf="card.id === 'menu'" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"></path>
+              <path d="M7 2v20"></path>
+              <path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"></path>
+            </svg>
+            <svg *ngIf="card.id === 'combo'" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 2v20"></path>
+              <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
+            </svg>
+            <svg *ngIf="card.id === 'table'" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="4" width="18" height="18" rx="2"></rect>
+              <line x1="16" y1="2" x2="16" y2="6"></line>
+              <line x1="8" y1="2" x2="8" y2="6"></line>
+              <line x1="3" y1="10" x2="21" y2="10"></line>
+            </svg>
+            <svg *ngIf="card.id === 'policy'" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+              <polyline points="9 12 11 14 15 10"></polyline>
+            </svg>
+          </span>
+          <span class="welcome-card-title">{{ card.title }}</span>
+          <span class="welcome-card-sub">{{ card.subtitle }}</span>
+        </button>
+      </div>
     </div>
 
     <!-- Ô NHẬP TIN NHẮN -->

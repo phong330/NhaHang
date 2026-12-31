@@ -140,36 +140,6 @@
   pointer-events: none;
 }
 
-.dieu-khien-anh-hero {
-  position: absolute;
-  top: 16px;
-  right: 16px;
-  z-index: 3;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.dieu-khien-anh-hero button {
-  min-width: 44px;
-  min-height: 44px;
-  padding: 0 12px;
-  border: 1px solid rgba(244, 239, 228, .55);
-  border-radius: var(--radius-md);
-  background: rgba(14, 13, 11, .76);
-  color: #F4EFE4;
-  font-size: .85rem;
-  cursor: pointer;
-}
-
-.dieu-khien-anh-hero button:first-child,
-.dieu-khien-anh-hero button:last-child { font-size: 1.35rem; }
-
-.dieu-khien-anh-hero button:focus-visible {
-  outline: 2px solid #F4EFE4;
-  outline-offset: 2px;
-}
-
 @media (prefers-reduced-motion: reduce) {
   .hero-photo-hien { animation: none; }
 }
