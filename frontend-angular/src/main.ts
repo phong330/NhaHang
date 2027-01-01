@@ -1,5 +1,5 @@
 import { bootstrapApplication } from '@angular/platform-browser';
-import { provideRouter, RouterOutlet, Router, NavigationEnd, withInMemoryScrolling } from '@angular/router';
+import { provideRouter, RouterOutlet, Router, NavigationEnd, withInMemoryScrolling, withPreloading, PreloadAllModules } from '@angular/router';
 import { provideHttpClient } from '@angular/common/http';
 import { Component, provideZoneChangeDetection } from '@angular/core';
 import { CommonModule } from '@angular/common';
@@ -46,6 +46,8 @@ import { ThemeService } from './app/services/theme.service';
 })
 export class AppComponent {
   laTrangAdmin = false;
+  private revealObserver: IntersectionObserver | null = null;
+
   constructor(private router: Router, private themeService: ThemeService) {
     this.laTrangAdmin = this.router.url.startsWith('/admin') || this.router.url.startsWith('/staff');
     this.router.events.pipe(filter(e => e instanceof NavigationEnd)).subscribe(() => {
@@ -58,20 +60,21 @@ export class AppComponent {
   private khoiTaoScrollReveal(): void {
     if (typeof window === 'undefined' || !('IntersectionObserver' in window)) return;
     setTimeout(() => {
+      this.revealObserver?.disconnect();
       const els = document.querySelectorAll('.reveal-section:not(.is-visible)');
       if (!els.length) return;
-      const io = new IntersectionObserver(
+      this.revealObserver = new IntersectionObserver(
         entries => {
           entries.forEach(entry => {
             if (entry.isIntersecting) {
               entry.target.classList.add('is-visible');
-              io.unobserve(entry.target);
+              this.revealObserver?.unobserve(entry.target);
             }
           });
         },
         { threshold: 0.08, rootMargin: '0px 0px -30px 0px' }
       );
-      els.forEach(el => io.observe(el));
+      els.forEach(el => this.revealObserver?.observe(el));
     }, 60);
   }
 }
@@ -79,7 +82,11 @@ export class AppComponent {
 bootstrapApplication(AppComponent, {
   providers: [
     provideZoneChangeDetection({ eventCoalescing: true }),
-    provideRouter(routes, withInMemoryScrolling({ scrollPositionRestoration: 'top' })),
+    provideRouter(
+      routes,
+      withInMemoryScrolling({ scrollPositionRestoration: 'top' }),
+      withPreloading(PreloadAllModules)
+    ),
     provideHttpClient()
   ]
 });

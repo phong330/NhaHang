@@ -277,34 +277,39 @@
   51%, 100% { opacity: 0; }
 }
 
-/* DISH CARDS INSIDE CHAT */
-.dish-cards-strip {
+/* COMPACT HORIZONTAL DISH ROWS INSIDE CHAT */
+.dish-cards-list {
   display: flex;
-  gap: 10px;
-  overflow-x: auto;
-  padding-bottom: 4px;
+  flex-direction: column;
+  gap: 7px;
 }
 
-.chat-dish-card {
-  width: 196px;
-  flex-shrink: 0;
+.chat-dish-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 9px;
   background-color: var(--bg-page);
   border: 1px solid var(--border-color);
   border-radius: var(--radius-md);
-  overflow: hidden;
-  display: flex;
-  flex-direction: column;
+  transition: border-color 180ms ease;
 }
 
-.chat-dish-img-wrap {
+.chat-dish-row:hover {
+  border-color: var(--gold);
+}
+
+.chat-dish-thumb {
   position: relative;
-  width: 100%;
-  aspect-ratio: 4 / 3;
+  width: 60px;
+  height: 46px;
+  border-radius: 6px;
   overflow: hidden;
+  flex-shrink: 0;
   background-color: var(--bg-surface);
 }
 
-.chat-dish-img-wrap img {
+.chat-dish-thumb img {
   width: 100%;
   height: 100%;
   object-fit: cover;
@@ -312,67 +317,70 @@
 
 .chat-dish-badge {
   position: absolute;
-  top: 6px;
-  left: 6px;
-  padding: 2px 7px;
+  top: 3px;
+  left: 3px;
+  width: 16px;
+  height: 16px;
   border-radius: 4px;
   background-color: var(--gold);
   color: var(--gold-ink);
-  font-size: 0.68rem;
+  font-size: 0.62rem;
   font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 }
 
-.chat-dish-body {
-  padding: 9px 10px;
+.chat-dish-info {
+  flex: 1;
+  min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  flex: 1;
-}
-
-.chat-dish-cat {
-  font-size: 0.7rem;
-  color: var(--text-muted);
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
+  gap: 2px;
 }
 
 .chat-dish-name {
   font-family: var(--font-serif);
-  font-size: 0.88rem;
+  font-size: 0.82rem;
   color: var(--text-primary);
   margin: 0;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  line-clamp: 2;
-  -webkit-box-orient: vertical;
+  white-space: nowrap;
   overflow: hidden;
+  text-overflow: ellipsis;
 }
 
-.chat-dish-footer {
-  margin-top: auto;
-  padding-top: 6px;
+.chat-dish-sub {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 6px;
+  gap: 4px;
+  font-size: 0.72rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.chat-dish-cat {
+  color: var(--text-muted);
 }
 
 .chat-dish-price {
-  font-size: 0.82rem;
+  font-size: 0.76rem;
   font-weight: 700;
   color: var(--gold);
 }
 
 .chat-dish-btn {
-  padding: 4px 8px;
-  border-radius: 4px;
+  padding: 5px 10px;
+  border-radius: 6px;
   border: 1px solid var(--border-color);
   background: transparent;
   color: var(--text-primary);
   font-size: 0.72rem;
   font-weight: 600;
   cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease;
 }
 
 .chat-dish-btn:hover {
@@ -410,34 +418,39 @@
   color: var(--gold);
 }
 
-/* TABLE CARDS INSIDE CHAT */
-.table-cards-strip {
+/* COMPACT HORIZONTAL TABLE ROWS INSIDE CHAT */
+.table-cards-list {
   display: flex;
-  gap: 10px;
-  overflow-x: auto;
-  padding-bottom: 4px;
+  flex-direction: column;
+  gap: 7px;
 }
 
-.chat-table-card {
-  width: 210px;
-  flex-shrink: 0;
+.chat-table-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 9px;
   background-color: var(--bg-page);
   border: 1px solid var(--border-color);
   border-radius: var(--radius-md);
-  overflow: hidden;
-  display: flex;
-  flex-direction: column;
+  transition: border-color 180ms ease;
 }
 
-.chat-table-img-wrap {
+.chat-table-row:hover {
+  border-color: var(--gold);
+}
+
+.chat-table-thumb {
   position: relative;
-  width: 100%;
-  aspect-ratio: 4 / 3;
+  width: 64px;
+  height: 48px;
+  border-radius: 6px;
   overflow: hidden;
+  flex-shrink: 0;
   background-color: var(--bg-surface);
 }
 
-.chat-table-img-wrap img {
+.chat-table-thumb img {
   width: 100%;
   height: 100%;
   object-fit: cover;
@@ -445,39 +458,55 @@
 
 .chat-table-badge {
   position: absolute;
-  top: 6px;
-  left: 6px;
-  padding: 2px 7px;
-  border-radius: 4px;
+  bottom: 3px;
+  left: 3px;
+  padding: 1px 5px;
+  border-radius: 3px;
   background-color: var(--gold);
   color: var(--gold-ink);
-  font-size: 0.68rem;
+  font-size: 0.62rem;
   font-weight: 700;
+  line-height: 1.2;
 }
 
-.chat-table-cap {
-  position: absolute;
-  top: 6px;
-  right: 6px;
-  padding: 2px 7px;
-  border-radius: 4px;
-  background-color: rgba(14, 13, 11, 0.78);
-  color: #f4efe4;
-  font-size: 0.68rem;
-  font-weight: 600;
-}
-
-.chat-table-body {
-  padding: 9px 10px;
+.chat-table-info {
+  flex: 1;
+  min-width: 0;
   display: flex;
   flex-direction: column;
+  gap: 2px;
+}
+
+.chat-table-top {
+  display: flex;
+  align-items: center;
   gap: 4px;
-  flex: 1;
+  font-size: 0.76rem;
+  color: var(--text-primary);
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.chat-table-dot {
+  color: var(--text-muted);
+}
+
+.chat-table-seats {
+  color: var(--text-muted);
+  font-weight: 500;
+}
+
+.chat-table-deposit {
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--gold);
 }
 
 .chat-table-btn {
   padding: 5px 10px;
-  border-radius: 4px;
+  border-radius: 6px;
   border: 1px solid var(--gold);
   background-color: var(--gold);
   color: var(--gold-ink);
@@ -485,6 +514,7 @@
   font-weight: 700;
   cursor: pointer;
   white-space: nowrap;
+  flex-shrink: 0;
   transition: background-color 180ms ease;
 }
 
@@ -493,84 +523,51 @@
   border-color: var(--gold-hover);
 }
 
-/* WELCOME 2x2 ACTION CARDS */
-.welcome-cards-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
-  margin-top: 4px;
-}
-
-.welcome-card {
+/* COMPACT LEFT-ALIGNED WELCOME TABS */
+.welcome-tabs-list {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 3px;
-  padding: 10px 11px;
-  border-radius: var(--radius-md);
-  border: 1px solid var(--border-color);
-  background-color: var(--bg-page);
-  text-align: left;
-  cursor: pointer;
-  transition: border-color 180ms ease, background-color 180ms ease, transform 180ms ease;
-}
-
-.welcome-card:hover {
-  border-color: var(--gold);
-  background-color: var(--gold-soft);
-  transform: translateY(-1px);
-}
-
-.welcome-card-icon {
-  width: 26px;
-  height: 26px;
-  border-radius: 6px;
-  background-color: var(--gold-soft);
-  border: 1px solid var(--border-subtle);
-  color: var(--gold);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  margin-bottom: 3px;
-}
-
-.welcome-card-title {
-  font-size: 0.8rem;
-  font-weight: 700;
-  color: var(--text-primary);
-  line-height: 1.25;
-}
-
-.welcome-card-sub {
-  font-size: 0.7rem;
-  color: var(--text-muted);
-  line-height: 1.3;
-}
-
-/* CONTEXTUAL FOLLOW-UP CHIPS */
-.followup-chips {
-  display: flex;
-  flex-wrap: wrap;
   gap: 6px;
   margin-top: 2px;
 }
 
-.suggestion-chip {
-  padding: 5px 10px;
+.welcome-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px 6px 8px;
   border-radius: 999px;
   border: 1px solid var(--border-color);
   background-color: var(--bg-page);
-  color: var(--text-body);
-  font-size: 0.74rem;
+  color: var(--text-primary);
+  font-size: 0.78rem;
   font-weight: 500;
   cursor: pointer;
-  transition: border-color 180ms ease, color 180ms ease, background-color 180ms ease;
+  transition: border-color 180ms ease, background-color 180ms ease, color 180ms ease, transform 180ms ease;
 }
 
-.suggestion-chip:hover {
+.welcome-tab:hover {
   border-color: var(--gold);
   background-color: var(--gold-soft);
   color: var(--gold);
+  transform: translateX(3px);
+}
+
+.welcome-tab-icon {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background-color: var(--gold-soft);
+  color: var(--gold);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.welcome-tab-label {
+  line-height: 1.2;
 }
 
 /* INPUT BAR */

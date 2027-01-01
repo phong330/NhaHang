@@ -86,6 +86,7 @@ export class DatBanComponent {
   loiTamTinh = '';
   private soYeuCauTamTinh = 0;
   private idDonDaLuu: number | null = null;
+  private banIdTuChatbot: number | null = null;
   private readonly destroyRef = inject(DestroyRef);
   private timBanSub?: Subscription;
   private taiMonSub?: Subscription;
@@ -217,6 +218,15 @@ export class DatBanComponent {
       this.tuDongChonMonTuThucDon();
       if (p['khuVuc'] && ['TatCa', 'KhuA', 'KhuB', 'VIP'].includes(p['khuVuc'])) {
         this.khuVucLoc = p['khuVuc'];
+      }
+      const banId = Number(p['banId']);
+      if (Number.isInteger(banId) && banId > 0) {
+        this.banIdTuChatbot = banId;
+        setTimeout(() => {
+          if (this.formThongTin.valid && !this.dangXuLyDon && !this.choKetQuaDatBan && this.idDonDaLuu === null) {
+            this.timBanTrong();
+          }
+        }, 0);
       }
     });
 
@@ -370,8 +380,17 @@ export class DatBanComponent {
         const danhSach = Array.isArray(ds) ? ds : [];
         this.dsBanTrong = locVaSapXepBanDat(danhSach, 'TatCa', Number(soNguoi) || 2);
 
-        // Kiểm tra lại bàn đã chọn trước đó có còn hợp lệ cho ngày/giờ/số khách mới không
-        if (banTruocDoId) {
+        // Kiểm tra lại bàn đã chọn trước đó hoặc bàn được chọn trực tiếp từ Chatbot
+        if (this.banIdTuChatbot) {
+          const banGoiY = this.dsBanTrong.find(b => b.id === this.banIdTuChatbot) || null;
+          this.banIdTuChatbot = null;
+          if (banGoiY) {
+            this.banDaChon = banGoiY;
+          } else {
+            this.banDaChon = null;
+            this.thongBaoBanThayDoi = 'Bàn bạn vừa chọn không còn trống ở khung giờ này. Vui lòng chọn bàn trống khác phù hợp bên dưới.';
+          }
+        } else if (banTruocDoId) {
           const vanHopLe = this.dsBanTrong.find(b => b.id === banTruocDoId) || null;
           if (vanHopLe) {
             this.banDaChon = vanHopLe;

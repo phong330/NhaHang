@@ -1,4 +1,6 @@
+using System.IO.Compression;
 using Microsoft.AspNetCore.Authentication.BearerToken;
+using Microsoft.AspNetCore.ResponseCompression;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.FileProviders;
 using RestaurantApi.Data;
@@ -8,6 +10,15 @@ bool nangCapTaiKhoan = args.Contains(BaoTriTaiKhoan.LenhNangCap, StringComparer.
 var builder = WebApplication.CreateBuilder(args.Where(arg => arg != BaoTriTaiKhoan.LenhNangCap).ToArray());
 
 builder.Services.AddControllers();
+builder.Services.AddResponseCompression(options =>
+{
+    options.EnableForHttps = true;
+    options.Providers.Add<BrotliCompressionProvider>();
+    options.Providers.Add<GzipCompressionProvider>();
+    options.MimeTypes = ResponseCompressionDefaults.MimeTypes.Where(m => m != "text/event-stream");
+});
+builder.Services.Configure<BrotliCompressionProviderOptions>(opt => opt.Level = CompressionLevel.Fastest);
+builder.Services.Configure<GzipCompressionProviderOptions>(opt => opt.Level = CompressionLevel.Fastest);
 builder.Services.AddAuthentication(BearerTokenDefaults.AuthenticationScheme)
     .AddBearerToken(options => options.BearerTokenExpiration = TimeSpan.FromHours(8));
 builder.Services.AddAuthorization();
@@ -35,6 +46,7 @@ if (nangCapTaiKhoan)
     return;
 }
 
+app.UseResponseCompression();
 app.UseCors("ChoPhepAngular");
 app.UseAuthentication();
 app.UseAuthorization();
@@ -62,7 +74,24 @@ if (!string.IsNullOrEmpty(spaPath))
 {
     var fileProvider = new PhysicalFileProvider(spaPath);
     app.UseDefaultFiles(new DefaultFilesOptions { FileProvider = fileProvider });
-    app.UseStaticFiles(new StaticFileOptions { FileProvider = fileProvider });
+    app.UseStaticFiles(new StaticFileOptions
+    {
+        FileProvider = fileProvider,
+        OnPrepareResponse = ctx =>
+        {
+            var path = ctx.Context.Request.Path.Value ?? "";
+            if (path.EndsWith("index.html", StringComparison.OrdinalIgnoreCase))
+            {
+                ctx.Context.Response.Headers.CacheControl = "no-cache, no-store, must-revalidate";
+            }
+            else if (path.StartsWith("/images/", StringComparison.OrdinalIgnoreCase) ||
+                     path.EndsWith(".js", StringComparison.OrdinalIgnoreCase) ||
+                     path.EndsWith(".css", StringComparison.OrdinalIgnoreCase))
+            {
+                ctx.Context.Response.Headers.CacheControl = "public, max-age=604800";
+            }
+        }
+    });
 
     app.MapFallback(async context =>
     {

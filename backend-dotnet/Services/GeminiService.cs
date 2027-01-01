@@ -170,8 +170,8 @@ namespace RestaurantApi.Services
                 ["contents"] = contents,
                 ["generationConfig"] = new
                 {
-                    temperature = 0.3,
-                    topP = 0.9,
+                    temperature = 0.55,
+                    topP = 0.92,
                     maxOutputTokens = 950
                 }
             };
@@ -257,8 +257,8 @@ namespace RestaurantApi.Services
                 contents,
                 generationConfig = new
                 {
-                    temperature = 0.3,
-                    topP = 0.9,
+                    temperature = 0.55,
+                    topP = 0.92,
                     maxOutputTokens = 950
                 }
             };

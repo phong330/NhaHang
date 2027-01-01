@@ -10,7 +10,7 @@ import {
   ChatbotBookingContext
 } from '../../services/chatbot.service';
 import { ANH_DU_PHONG_LOCAL, layAnhMonLocal } from '../../services/mon-an-hinh-anh.helper';
-import { layAnhBanLocal } from '../../services/ban-hinh-anh.helper';
+import { layAnhBanLocal, tenKhuVucChuan } from '../../services/ban-hinh-anh.helper';
 
 export interface UiChatMessage {
   role: 'user' | 'model';
@@ -37,26 +37,26 @@ export interface WelcomeQuickCard {
 const WELCOME_CARDS: WelcomeQuickCard[] = [
   {
     id: 'menu',
-    title: 'Món nổi bật',
-    subtitle: 'Hải sản & đặc sản Nam Bộ',
+    title: 'Món đặc sắc',
+    subtitle: '',
     prompt: 'Các món nổi bật của nhà hàng'
   },
   {
     id: 'combo',
     title: 'Gợi ý thực đơn',
-    subtitle: 'Theo số khách & ngân sách',
+    subtitle: '',
     prompt: 'Gợi ý thực đơn 4 người tầm 800k'
   },
   {
     id: 'table',
     title: 'Kiểm tra bàn trống',
-    subtitle: 'Khu A, sân vườn & VIP',
+    subtitle: '',
     prompt: 'Tối nay 19:00 còn bàn cho 4 người không?'
   },
   {
     id: 'policy',
-    title: 'Đặt bàn & Cọc',
-    subtitle: 'Quy trình & VietQR',
+    title: 'Hướng dẫn đặt bàn',
+    subtitle: '',
     prompt: 'Chính sách đặt bàn và đặt cọc'
   }
 ];
@@ -96,6 +96,10 @@ export class ChatbotComponent implements OnDestroy {
     return layAnhBanLocal(table);
   }
 
+  tenKhuVucNgan(table: ChatbotTableCard): string {
+    return tenKhuVucChuan(table.loai);
+  }
+
   get welcomeCards(): WelcomeQuickCard[] {
     const quaGioToi = new Date().getHours() >= 18;
     return WELCOME_CARDS.map(card =>
@@ -132,7 +136,7 @@ export class ChatbotComponent implements OnDestroy {
   private taoTinChao(): UiChatMessage {
     return {
       role: 'model',
-      text: 'Xin chào! Tôi là **Trợ lý Nhà hàng Phương Nam**.\nTôi có thể tư vấn món ăn nổi bật, gợi ý thực đơn theo ngân sách, kiểm tra bàn trống theo ngày giờ và hướng dẫn đặt bàn / đặt cọc. Bạn cần hỗ trợ gì ạ?',
+      text: 'Chào bạn đến với **Nhà hàng Phương Nam**.\nMình có thể tư vấn món ngon, gợi ý thực đơn theo ngân sách hoặc kiểm tra bàn trống giúp bạn ngay nhé!',
       time: this.layGioHienTai()
     };
   }
@@ -224,6 +228,9 @@ export class ChatbotComponent implements OnDestroy {
     if (ctx?.ngay) queryParams['ngay'] = ctx.ngay;
     if (ctx?.gio) queryParams['gio'] = ctx.gio;
     if (ctx?.soNguoi && ctx.soNguoi > 0) queryParams['soNguoi'] = ctx.soNguoi;
+    if (table?.id && table.id > 0) {
+      queryParams['banId'] = table.id;
+    }
     if (table?.loai) {
       queryParams['khuVuc'] = table.loai;
     } else if (ctx?.khuVuc && ctx.khuVuc !== 'TatCa') {
@@ -342,7 +349,10 @@ export class ChatbotComponent implements OnDestroy {
           botMsg.estimatedTotal = res.estimatedTotal;
         }
         if (res.suggestions && res.suggestions.length > 0) {
-          this.goiYNhanh = res.suggestions.slice(0, 3);
+          const normLast = text.toLowerCase();
+          this.goiYNhanh = res.suggestions
+            .filter(s => s.toLowerCase() !== normLast)
+            .slice(0, 3);
         }
 
         this.luuPhienChat();

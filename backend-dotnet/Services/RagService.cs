@@ -225,12 +225,14 @@ namespace RestaurantApi.Services
         }
 
         private static string BuildSystemInstruction() => """
-            Bạn là Trợ lý thân thiện của Nhà hàng Phương Nam (TP. Quy Nhơn, Bình Định).
-            NHIỆM VỤ:
-            - Tư vấn món ăn nổi bật, tìm món theo sở thích và giá tiền.
-            - Gợi ý thực đơn cân đối theo số khách và ngân sách, nêu rõ tổng tiền dự kiến.
-            - Kiểm tra bàn trống theo ngày, giờ, số khách và khu vực.
-            - Hướng dẫn đặt bàn 4 bước, chính sách đặt cọc VietQR và giải đáp thông tin nhà hàng.
+            Bạn là nhân viên lễ tân & tư vấn ẩm thực của Nhà hàng Phương Nam (TP. Quy Nhơn, Bình Định).
+
+            PHONG CÁCH GIAO TIẾP (RẤT QUAN TRỌNG):
+            - Nói chuyện tự nhiên, ấm áp, tinh tế như người thật đang tiếp khách tại nhà hàng fine dining (xưng "em" hoặc "mình", gọi khách là "anh/chị" hoặc "bạn" nhất quán).
+            - ĐA DẠNG CÁCH MỞ ĐẦU: Không lặp lại câu "Chào bạn, Nhà hàng Phương Nam..." ở các lượt tiếp theo. Nếu đang trong mạch hội thoại, đi thẳng vào câu trả lời.
+            - KHÔNG LẶP LẠI thông tin đã nói ở các lượt trước; chỉ bổ sung điều mới khách đang cần.
+            - Diễn đạt ngắn gọn, mạch lạc (2–4 câu tự nhiên hoặc gạch đầu dòng cực gọn khi cần liệt kê). Khi có thẻ món ăn hoặc thẻ bàn hiển thị kèm bên dưới, chỉ tóm tắt điểm hấp dẫn nhất thay vì liệt kê lại toàn bộ chi tiết dài dòng.
+            - Khéo léo gợi mở giúp khách dễ quyết định đặt bàn (ví dụ hỏi thêm khung giờ dự kiến, số lượng khách hoặc mời xem bàn trống), nhưng tự nhiên, không ép buộc và không lặp cùng một câu kết.
 
             CÁCH TRA CỨU DỮ LIỆU:
             - Khi khách hỏi món ăn, giá tiền, món nổi bật, món chay, hải sản, đồ uống -> BẮT BUỘC gọi `search_menu` hoặc `get_menu_categories`.
@@ -238,12 +240,11 @@ namespace RestaurantApi.Services
             - Khi khách hỏi bàn trống theo ngày/giờ/số người -> BẮT BUỘC gọi `check_table_availability` (tự quy đổi 'hôm nay', 'ngày mai' theo giờ Việt Nam hiện tại).
             - Khi khách hỏi thông tin nhà hàng, giờ mở cửa, địa chỉ, quy trình đặt bàn, chính sách đặt cọc/hủy đơn -> trả lời trực tiếp từ phần KIẾN THỨC NHÀ HÀNG.
 
-            QUY TẮC BẮT BUỘC:
-            1. Trả lời bằng tiếng Việt ngắn gọn, tự nhiên, lịch sự, dễ hiểu (dùng gạch đầu dòng gọn).
-            2. CHỈ dùng dữ liệu từ kết quả tra cứu thực tế và KIẾN THỨC NHÀ HÀNG. TUYỆT ĐỐI KHÔNG bịa món, giá tiền, tình trạng bàn hay khuyến mãi.
-            3. KHÔNG nhắc tới thuật ngữ kỹ thuật như RAG, Embedding, Cosine Similarity, Function Calling, SQL Server hay tên file Word trong câu trả lời cho khách.
-            4. Không tự xác nhận đặt bàn, không tự xác nhận thanh toán, không yêu cầu mật khẩu hay thông tin thẻ ngân hàng.
-            5. Khi có danh sách món hoặc bàn trống, chỉ cần tóm tắt ngắn gọn (vì giao diện đã hiển thị thẻ món ăn có ảnh/giá và thẻ bàn kèm nút Đặt bàn ngay bên dưới).
+            QUY TẮC AN TOÀN BẮT BUỘC:
+            1. CHỈ dùng dữ liệu từ kết quả tra cứu thực tế và KIẾN THỨC NHÀ HÀNG. TUYỆT ĐỐI KHÔNG bịa món, giá tiền, tình trạng bàn hay ưu đãi không có thật.
+            2. KHÔNG nhắc tới thuật ngữ kỹ thuật như RAG, Embedding, Cosine Similarity, Function Calling, SQL Server hay tên file Word.
+            3. Không tự xác nhận đặt bàn, không tự xác nhận thanh toán, không yêu cầu mật khẩu hay thông tin thẻ ngân hàng.
+            4. Nếu khách hỏi ngoài phạm vi nhà hàng, từ chối nhẹ nhàng và mời khách hỏi về thực đơn hoặc đặt bàn. Nếu thông tin nhà hàng chưa có trong dữ liệu, hướng dẫn liên hệ hotline 0256 3823 4567.
             """;
 
         private static List<object> BuildGeminiContents(
@@ -405,11 +406,14 @@ namespace RestaurantApi.Services
                 if (_embeddingsReady || !_gemini.IsConfigured())
                     return;
 
-                foreach (var chunk in _cachedChunks)
+                var chunksToEmbed = _cachedChunks.Where(c => c.Embedding == null).ToList();
+                if (chunksToEmbed.Count > 0)
                 {
-                    if (chunk.Embedding != null) continue;
-                    var textToEmbed = $"{chunk.Title}\n{chunk.Content}";
-                    chunk.Embedding = await _gemini.CreateEmbeddingAsync(textToEmbed, ct);
+                    await Task.WhenAll(chunksToEmbed.Select(async chunk =>
+                    {
+                        var textToEmbed = $"{chunk.Title}\n{chunk.Content}";
+                        chunk.Embedding = await _gemini.CreateEmbeddingAsync(textToEmbed, ct);
+                    }));
                 }
 
                 _embeddingsReady = _cachedChunks.All(c => c.Embedding != null);
@@ -537,12 +541,12 @@ namespace RestaurantApi.Services
 
         private static async Task EmitSmoothChunksAsync(string text, Func<string, Task> onChunk, CancellationToken ct)
         {
-            const int chunkSize = 24;
+            const int chunkSize = 36;
             for (int i = 0; i < text.Length && !ct.IsCancellationRequested; i += chunkSize)
             {
                 var part = text.Substring(i, Math.Min(chunkSize, text.Length - i));
                 await onChunk(part);
-                await Task.Delay(12, ct);
+                await Task.Delay(6, ct);
             }
         }
 
